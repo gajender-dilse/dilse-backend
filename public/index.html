@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DilSe — Dating App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff5f7; --surface:#ffffff; --surface2:#ffeef3; --ink:#2b1220; --muted:#7d5a6b;
+    --line:#f3d7e0; --rose:#e63e6d; --rose-dark:#c21847; --violet:#7c3aed; --amber:#f59e0b;
+    --green:#16a34a; --shadow:0 18px 45px rgba(194,24,71,.16);
+    --grad:linear-gradient(120deg,#f43f5e,#e63e6d 45%,#9333ea);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#170b12; --surface:#25121c; --surface2:#301826; --ink:#fce7f0; --muted:#c79cae;
+      --line:#472335; --shadow:0 18px 45px rgba(0,0,0,.5); }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  h1,h2,h3,.disp{font-family:'Outfit',sans-serif}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px}
+  input,select,textarea{font-family:inherit;color:inherit}
+  ::-webkit-scrollbar{width:0;height:0}
+
+  /* ---------- Desktop frame ---------- */
+  .stage{display:flex;align-items:stretch;justify-content:center;min-height:100dvh}
+  .side{display:none}
+  @media(min-width:960px){
+    .stage{gap:56px;padding:36px 48px;align-items:center;max-width:1240px;margin:0 auto}
+    .side{display:block;flex:1;max-width:520px}
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
+  .brand .name{font-family:'Outfit';font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .brand .name span{color:var(--rose)}
+  .side h1{font-size:52px;line-height:1.06;letter-spacing:-1px;margin:34px 0 16px}
+  .side h1 em{font-style:normal;color:var(--rose)}
+  .side .lede{font-size:18px;line-height:1.6;color:var(--muted);margin:0 0 28px}
+  .feats{display:grid;gap:14px;margin:0 0 30px}
+  .feat{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .feat .ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--surface2);color:var(--rose);display:grid;place-items:center}
+  .feat b{display:block;font-size:16px;margin-bottom:2px}
+  .feat p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+  .steps{display:flex;gap:10px;margin:0 0 26px}
+  .step{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .step .n{font-family:'Outfit';font-weight:800;color:var(--rose);font-size:20px}
+  .step p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+  .demo-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--muted);
+    border:1px dashed var(--line);border-radius:14px;padding:13px 15px;background:var(--surface)}
+  .demo-note svg{flex:none;color:var(--amber);margin-top:1px}
+
+  /* ---------- Phone / app ---------- */
+  .phone{position:relative;width:100%;max-width:430px;height:100dvh;background:var(--bg);
+    display:flex;flex-direction:column;overflow:hidden}
+  @media(min-width:960px){
+    .phone{height:min(880px,calc(100dvh - 72px));border-radius:40px;border:1px solid var(--line);
+      box-shadow:0 30px 80px rgba(43,18,32,.28);flex:none}
+  }
+  .appbar{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
+  .appbar .logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff}
+  .appbar .name{font-family:'Outfit';font-size:24px;font-weight:800}
+  .appbar .name span{color:var(--rose)}
+  .free-pill{margin-left:auto;background:var(--surface2);color:var(--rose-dark);font-weight:800;font-size:12px;
+    padding:6px 11px;border-radius:999px;border:1px solid var(--line)}
+  @media (prefers-color-scheme: dark){.free-pill{color:#fda4c0}}
+  .icon-btn{width:40px;height:40px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--ink);flex:none}
+  .icon-btn:active{transform:scale(.94)}
+
+  .screens{flex:1;position:relative;overflow:hidden}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:6px 18px 18px;display:none;scrollbar-width:none}
+  .screen.active{display:block}
+  .screen.no-scroll{overflow:hidden;display:none;flex-direction:column}
+  .screen.no-scroll.active{display:flex}
+
+  /* Onboarding */
+  .hero-card{background:var(--grad);color:#fff;border-radius:24px;padding:22px;margin:6px 0 18px;position:relative;overflow:hidden}
+  .hero-card h2{margin:0 0 6px;font-size:27px;line-height:1.15}
+  .hero-card p{margin:0;font-size:14.5px;line-height:1.55;opacity:.94;max-width:92%}
+  .hero-card .big-heart{position:absolute;right:-18px;bottom:-26px;opacity:.22;transform:rotate(-14deg)}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-weight:800;font-size:13.5px;margin-bottom:7px}
+  .field input,.field select,.field textarea{width:100%;background:var(--surface);border:1.5px solid var(--line);
+    border-radius:14px;padding:13px 14px;font-size:16px;outline:none;min-height:48px}
+  .field textarea{min-height:76px;resize:none;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--rose)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);
+    font-size:14px;font-weight:700;min-height:40px}
+  .chip.on{background:var(--rose);border-color:var(--rose);color:#fff}
+  .age-confirm{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);
+    border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:14.5px;font-weight:700;line-height:1.4}
+  .age-confirm .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+  .age-confirm.on{border-color:var(--rose)}
+  .age-confirm.on .box{background:var(--rose);border-color:var(--rose)}
+  .cta{width:100%;background:var(--grad);color:#fff;font-family:'Outfit';font-weight:700;font-size:17px;
+    padding:16px;border-radius:16px;box-shadow:var(--shadow);min-height:54px}
+  .cta:active{transform:scale(.985)}
+  .cta[disabled]{opacity:.45;box-shadow:none}
+  .ghost{width:100%;padding:13px;font-weight:800;color:var(--rose);font-size:15px;min-height:48px}
+  .err{display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:12px;
+    padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.45}
+  @media (prefers-color-scheme: dark){.err{background:#3a1218;color:#fca5a5;border-color:#7f1d2d}}
+  .err.show{display:block}
+  .fine{font-size:12.5px;color:var(--muted);line-height:1.55;text-align:center;margin:10px 4px 0}
+
+  /* Discover */
+  .disc-head{display:flex;align-items:center;gap:10px;padding:2px 0 10px}
+  .disc-head h2{margin:0;font-size:21px}
+  .disc-head p{margin:1px 0 0;font-size:13px;color:var(--muted);font-weight:600}
+  .deck{position:relative;flex:1;min-height:0;margin-bottom:14px}
+  .card{position:absolute;inset:0;border-radius:26px;overflow:hidden;background:var(--surface);
+    border:1px solid var(--line);box-shadow:var(--shadow);touch-action:none;user-select:none}
+  .card .art{position:absolute;inset:0}
+  .card .art svg{width:100%;height:100%;display:block}
+  .card .shade{position:absolute;inset:auto 0 0 0;height:58%;
+    background:linear-gradient(transparent,rgba(20,4,12,.82))}
+  .card .info{position:absolute;left:0;right:0;bottom:0;padding:18px;color:#fff}
+  .card .nm{font-family:'Outfit';font-size:29px;font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.1}
+  .vbadge{flex:none;width:22px;height:22px;border-radius:50%;background:#0ea5e9;display:grid;place-items:center;color:#fff}
+  .card .meta{font-size:14.5px;font-weight:700;opacity:.95;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .card .bio{font-size:14.5px;line-height:1.5;margin:8px 0 10px;opacity:.96}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{background:rgba(255,255,255,.2);backdrop-filter:blur(4px);color:#fff;font-size:12.5px;font-weight:700;
+    padding:5px 10px;border-radius:999px}
+  .demo-chip{position:absolute;top:14px;left:14px;background:rgba(20,4,12,.55);color:#fff;font-size:11.5px;
+    font-weight:800;letter-spacing:.4px;padding:6px 10px;border-radius:999px;backdrop-filter:blur(4px)}
+  .stamp{position:absolute;top:26px;font-family:'Outfit';font-weight:800;font-size:30px;letter-spacing:2px;
+    padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;pointer-events:none}
+  .stamp.like{left:20px;color:#22c55e;border-color:#22c55e;transform:rotate(-14deg)}
+  .stamp.nope{right:20px;color:#f43f5e;border-color:#f43f5e;transform:rotate(14deg)}
+  .info-btn{position:absolute;right:14px;bottom:16px;width:42px;height:42px;border-radius:50%;
+    background:rgba(255,255,255,.92);color:#2b1220;display:grid;place-items:center;z-index:3}
+  .actions{display:flex;align-items:center;justify-content:center;gap:16px;padding-bottom:6px}
+  .act{border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;
+    box-shadow:0 8px 22px rgba(43,18,32,.14)}
+  .act:active{transform:scale(.92)}
+  .act.pass{width:62px;height:62px;color:#f43f5e}
+  .act.like{width:72px;height:72px;background:var(--grad);color:#fff;border:none}
+  .act.super{width:56px;height:56px;color:#0ea5e9}
+  .act.undo{width:48px;height:48px;color:var(--amber)}
+  .act[disabled]{opacity:.35}
+  .empty{text-align:center;padding:44px 22px}
+  .empty .ring{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;background:var(--surface2);
+    display:grid;place-items:center;color:var(--rose)}
+  .empty h3{margin:0 0 8px;font-size:22px}
+  .empty p{margin:0 0 20px;color:var(--muted);line-height:1.6;font-size:15px}
+  .empty .cta{max-width:280px;margin:0 auto}
+
+  /* Lists: matches / chats */
+  .sec-title{font-size:21px;margin:8px 0 4px}
+  .sec-sub{color:var(--muted);font-size:13.5px;font-weight:600;margin:0 0 16px;line-height:1.5}
+  .liked-row{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scrollbar-width:none}
+  .liked-item{flex:none;width:74px;text-align:center}
+  .liked-item .ava{width:68px;height:68px;border-radius:50%;overflow:hidden;margin:0 auto 6px;
+    border:3px solid var(--rose);padding:0;background:var(--surface2)}
+  .liked-item .ava svg{width:100%;height:100%;display:block}
+  .liked-item span{font-size:13px;font-weight:800;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list-item{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:var(--surface);
+    border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;min-height:72px}
+  .list-item:active{transform:scale(.99)}
+  .list-item .ava{flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;background:var(--surface2)}
+  .list-item .ava svg{width:100%;height:100%;display:block}
+  .list-item .tx{flex:1;min-width:0}
+  .list-item .tx b{font-size:16px;display:flex;align-items:center;gap:6px}
+  .list-item .tx p{margin:2px 0 0;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .unread{flex:none;background:var(--rose);color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;
+    border-radius:999px;display:grid;place-items:center;padding:0 6px}
+
+  /* Chat */
+  .chat-head{display:flex;align-items:center;gap:11px;padding:4px 0 12px;border-bottom:1px solid var(--line)}
+  .chat-head .ava{width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;background:var(--surface2)}
+  .chat-head .ava svg{width:100%;height:100%;display:block}
+  .chat-head b{font-size:17px;display:flex;gap:6px;align-items:center}
+  .chat-head small{display:block;color:var(--muted);font-weight:700;font-size:12.5px;margin-top:1px}
+  .msgs{flex:1;overflow-y:auto;padding:16px 2px;display:flex;flex-direction:column;gap:9px;scrollbar-width:none}
+  .bubble{max-width:78%;padding:11px 14px;border-radius:18px;font-size:15px;line-height:1.5;word-wrap:break-word}
+  .bubble.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+  .bubble.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .bubble.sys{align-self:center;background:var(--surface2);color:var(--muted);font-size:12.5px;font-weight:700;
+    text-align:center;border-radius:999px;padding:7px 13px}
+  .typing{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    border-bottom-left-radius:6px;padding:13px 16px;display:flex;gap:5px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.typing i{animation:none}}
+  .ice{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  .ice button{flex:none;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+    padding:9px 14px;font-size:13.5px;font-weight:700;min-height:40px}
+  .composer{display:flex;gap:9px;align-items:center;padding-bottom:4px}
+  .composer input{flex:1;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;
+    padding:13px 17px;font-size:16px;outline:none;min-height:50px;min-width:0}
+  .composer input:focus{border-color:var(--rose)}
+  .send{flex:none;width:50px;height:50px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center}
+  .send:active{transform:scale(.93)}
+
+  /* Profile */
+  .my-card{border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--surface);margin-bottom:16px}
+  .my-card .art{height:210px}
+  .my-card .art svg{width:100%;height:100%;display:block}
+  .my-card .body{padding:16px 18px 18px}
+  .my-card h3{margin:0;font-size:24px;display:flex;gap:8px;align-items:center}
+  .my-card .meta{color:var(--muted);font-weight:700;font-size:14px;margin-top:3px}
+  .my-card .bio{line-height:1.6;font-size:15px;margin:10px 0 12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+  .stat b{font-family:'Outfit';font-size:24px;display:block;color:var(--rose)}
+  .stat span{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .menu{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
+  .menu button,.menu .mrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 16px;
+    font-size:15.5px;font-weight:700;min-height:56px;border-bottom:1px solid var(--line)}
+  .menu button:last-child,.menu .mrow:last-child{border-bottom:none}
+  .menu .mic{flex:none;width:38px;height:38px;border-radius:11px;background:var(--surface2);color:var(--rose);display:grid;place-items:center}
+  .menu small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:1px}
+  .menu .grow{flex:1}
+  .switch{flex:none;width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;min-height:30px}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .switch.on{background:var(--rose)}
+  .switch.on::after{left:25px}
+  .safety{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+  .safety h4{margin:0 0 9px;font-family:'Outfit';font-size:16.5px;display:flex;gap:8px;align-items:center;color:var(--rose-dark)}
+  @media (prefers-color-scheme: dark){.safety h4{color:#fda4c0}}
+  .safety ul{margin:0;padding-left:19px;line-height:1.65;font-size:14px;color:var(--ink)}
+
+  /* Bottom nav */
+  .nav{display:none;border-top:1px solid var(--line);background:var(--surface);
+    padding:8px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .nav.show{display:flex}
+  .nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;
+    font-weight:800;color:var(--muted);padding:6px 0 2px;border-radius:14px;position:relative;min-height:52px}
+  .nav button.on{color:var(--rose)}
+  .nav .bdg{position:absolute;top:2px;right:calc(50% - 22px);background:var(--rose);color:#fff;font-size:10.5px;
+    font-weight:800;min-width:18px;height:18px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+
+  /* Sheets & modals */
+  .overlay{position:absolute;inset:0;background:rgba(24,5,14,.55);z-index:40;display:none;align-items:flex-end}
+  .overlay.show{display:flex}
+  .overlay.center{align-items:center;justify-content:center;padding:22px}
+  .sheet{background:var(--bg);width:100%;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;
+    padding:14px 20px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scrollbar-width:none}
+  .grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 16px}
+  .sheet h3{margin:0 0 14px;font-size:21px}
+  .detail-art{height:300px;border-radius:20px;overflow:hidden;position:relative;margin-bottom:16px}
+  .detail-art svg{width:100%;height:100%;display:block}
+  .prompt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+  .prompt small{font-weight:800;color:var(--rose);font-size:12px;letter-spacing:.4px;text-transform:uppercase}
+  .prompt p{margin:5px 0 0;font-size:16px;line-height:1.55;font-weight:600}
+  .danger-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .danger-row button{padding:14px;border-radius:14px;font-weight:800;font-size:15px;min-height:50px;
+    background:var(--surface);border:1.5px solid var(--line);color:#dc2626}
+  .modal-card{background:var(--bg);border-radius:28px;padding:28px 24px;text-align:center;width:100%;max-width:350px}
+  .match-avas{display:flex;justify-content:center;align-items:center;margin-bottom:16px}
+  .match-avas .ava{width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid var(--surface);background:var(--surface2)}
+  .match-avas .ava svg{width:100%;height:100%;display:block}
+  .match-avas .ava.b{margin-left:-22px}
+  .match-avas .mh{width:46px;height:46px;border-radius:50%;background:var(--grad);color:#fff;display:grid;
+    place-items:center;margin:0 -14px;z-index:2;border:4px solid var(--bg)}
+  .modal-card h3{font-size:30px;margin:0 0 8px}
+  .modal-card p{color:var(--muted);line-height:1.6;margin:0 0 20px;font-size:15px}
+  input[type=range]{width:100%;accent-color:var(--rose);height:40px}
+  .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(16px);background:#2b1220;
+    color:#fff;font-weight:700;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:.25s;z-index:60;max-width:88%;text-align:center;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- Desktop side panel -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.3 5c3.5 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg></div>
+      <div class="name">Dil<span>Se</span></div>
+    </div>
+    <h1>Serious rishta,<br><em>bina jhanjhat.</em></h1>
+    <p class="lede">Hindi-first dating app — verified profiles, apni bhasha mein baat, aur abhi sab kuch bilkul free. Pehle Delhi NCR se shuruaat.</p>
+    <div class="feats">
+      <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div><b>Abhi sab free hai</b><p>Profile, match, chat, likes — koi paywall nahi. Membership ka plan users aane ke baad banega.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><b>Verified log, safe mahaul</b><p>Selfie verification, report aur block — taaki ladkiyon ko bhi pura bharosa rahe.</p></div></div>
+      <div class="feat"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></div>
+        <div><b>Apni bhasha mein baat</b><p>Hinglish mein profile, Hinglish mein chat. English ki tension khatm.</p></div></div>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><p>Profile banao — 1 minute mein</p></div>
+      <div class="step"><div class="n">2</div><p>Pasand aaye to dil dabao, match banao</p></div>
+      <div class="step"><div class="n">3</div><p>Chat karo, phir milne ka plan banao</p></div>
+    </div>
+    <div class="demo-note">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
+      <span id="side-mode-note">Backend judte hi ye <b>live app</b> ban jayegi — asli profiles, asli match, chat save. Backend na mile to demo profiles dikhengi.</span>
+    </div>
+  </aside>
+
+  <!-- App -->
+  <div class="phone" id="phone">
+    <div class="appbar">
+      <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <div class="name">Dil<span>Se</span></div>
+      <div class="free-pill">SAB FREE</div><div class="free-pill" id="mode-pill" style="margin-left:6px;background:#6b7280">DEMO</div>
+    </div>
+
+    <div class="screens">
+      <!-- Onboarding -->
+      <section class="screen active" id="scr-onboard">
+        <div class="hero-card">
+          <h2>Apna wala<br>milne wala hai.</h2>
+          <p>1 minute mein profile banao. Match, chat, likes — sab free, koi membership nahi.</p>
+          <svg class="big-heart" width="150" height="150" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div class="err" id="ob-err"></div>
+        <div class="field"><label for="ob-name">Tumhara naam</label>
+          <input id="ob-name" type="text" placeholder="Jaise: Gajender" autocomplete="name" maxlength="30"></div>
+        <div class="row2">
+          <div class="field"><label for="ob-age">Umar</label>
+            <input id="ob-age" type="number" inputmode="numeric" placeholder="25" min="18" max="70"></div>
+          <div class="field"><label for="ob-city">Sheher</label>
+            <select id="ob-city">
+              <option>Delhi</option><option>Gurgaon</option><option>Noida</option>
+              <option>Ghaziabad</option><option>Faridabad</option><option>Greater Noida</option>
+            </select></div>
+        </div>
+        <div class="field"><label>Main hoon</label>
+          <div class="chips" id="ob-gender">
+            <button type="button" class="chip" data-v="Ladka">Ladka</button>
+            <button type="button" class="chip" data-v="Ladki">Ladki</button>
+          </div></div>
+        <div class="field"><label>Mujhe dikhao</label>
+          <div class="chips" id="ob-show">
+            <button type="button" class="chip on" data-v="Sab">Sab</button>
+            <button type="button" class="chip" data-v="Ladki">Ladkiyan</button>
+            <button type="button" class="chip" data-v="Ladka">Ladke</button>
+          </div></div>
+        <div class="field"><label>Kya dhoondh rahe ho?</label>
+          <div class="chips" id="ob-looking">
+            <button type="button" class="chip on" data-v="Serious relationship">Serious relationship</button>
+            <button type="button" class="chip" data-v="Shaadi ke liye">Shaadi ke liye</button>
+            <button type="button" class="chip" data-v="Dosti pehle">Dosti pehle</button>
+          </div></div>
+        <div class="field"><label>Interests chuno (3–5)</label>
+          <div class="chips" id="ob-interests"></div></div>
+        <div class="field"><label for="ob-bio">Apne baare mein 2 line</label>
+          <textarea id="ob-bio" maxlength="160" placeholder="Jaise: Delhi se hoon, chai aur purane gaane pasand hain. Serious rishta dhoondh raha hoon."></textarea></div>
+        <div class="field">
+          <button type="button" class="age-confirm" id="ob-adult">
+            <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+            <span>Main 18 saal se upar hoon aur app ke safety rules maanunga/maanungi.</span>
+          </button></div>
+        <div class="field" id="auth-fields"><label for="ob-identifier">Email ya mobile number</label>
+          <input id="ob-identifier" type="text" placeholder="Jaise: naam@example.com ya 9876543210" autocomplete="username" maxlength="60"></div>
+        <div class="field"><label for="ob-password">Password (kam se kam 6 akshar)</label>
+          <input id="ob-password" type="password" placeholder="Apna password banao" autocomplete="new-password" maxlength="60"></div>
+        <button class="cta" id="ob-start">Profile banao — bilkul free</button>
+        <button class="ghost" id="ob-login">Pehle se account hai? Login karo</button>
+        <button class="ghost" id="ob-demo">Bina profile banaye demo dekho</button>
+        <p class="fine" id="ob-mode-note">Backend check ho raha hai…</p>
+      </section>
+
+      <!-- Discover -->
+      <section class="screen no-scroll" id="scr-discover">
+        <div class="disc-head">
+          <div style="flex:1;min-width:0">
+            <h2 id="disc-title">Aas-paas ke log</h2>
+            <p id="disc-sub">Delhi NCR · Demo profiles</p>
+          </div>
+          <button class="icon-btn" id="btn-filter" aria-label="Filter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
+          </button>
+        </div>
+        <div class="deck" id="deck"></div>
+        <div class="actions" id="deck-actions">
+          <button class="act undo" id="act-undo" aria-label="Wapas lao">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
+          <button class="act pass" id="act-pass" aria-label="Pasand nahi">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          <button class="act super" id="act-super" aria-label="Super like">
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></button>
+          <button class="act like" id="act-like" aria-label="Pasand hai">
+            <svg width="31" height="31" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+        </div>
+      </section>
+
+      <!-- Matches -->
+      <section class="screen" id="scr-matches">
+        <h2 class="sec-title">Tumhare matches</h2>
+        <p class="sec-sub">Jinhe tumne pasand kiya aur unhone bhi tumhe — yahan chat shuru karo. Sab free hai.</p>
+        <div id="liked-wrap"></div>
+        <div id="match-list"></div>
+      </section>
+
+      <!-- Chat list -->
+      <section class="screen" id="scr-chats">
+        <h2 class="sec-title">Chats</h2>
+        <p class="sec-sub">Match ke baad hi chat khulti hai — bina matlab ke message nahi aayenge.</p>
+        <div id="chat-list"></div>
+      </section>
+
+      <!-- Chat thread -->
+      <section class="screen no-scroll" id="scr-thread">
+        <div class="chat-head">
+          <button class="icon-btn" id="thread-back" aria-label="Wapas">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="ava" id="thread-ava"></div>
+          <div style="flex:1;min-width:0"><b id="thread-name"></b><small id="thread-sub"></small></div>
+          <button class="icon-btn" id="thread-menu" aria-label="Report ya block">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="ice" id="ice"></div>
+        <div class="composer">
+          <input id="composer-input" type="text" placeholder="Message likho…" maxlength="500" autocomplete="off">
+          <button class="send" id="composer-send" aria-label="Bhejo">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="screen" id="scr-profile">
+        <h2 class="sec-title">Meri profile</h2>
+        <p class="sec-sub">Aisi dikhegi tumhari profile doosron ko.</p>
+        <div id="my-profile"></div>
+        <div class="stats">
+          <div class="stat"><b id="st-likes">0</b><span>Pasand kiye</span></div>
+          <div class="stat"><b id="st-matches">0</b><span>Matches</span></div>
+          <div class="stat"><b id="st-super">0</b><span>Super likes</span></div>
+        </div>
+        <div class="menu">
+          <button id="m-edit"><span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5z"/></svg></span>
+            <span class="grow">Profile badlo<small>Naam, sheher, bio, interests</small></span></button>
+          <button id="m-verify"><span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <span class="grow" id="verify-label">Verification karo<small>Selfie se neela tick milega, bharosa badhega</small></span></button>
+          <div class="mrow"><span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="grow">Profile dikhao<small>Band karne par tum kisi ko nahi dikhoge</small></span>
+            <button class="switch on" id="sw-visible" aria-label="Profile dikhao"></button></div>
+          <div class="mrow"><span class="mic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>
+            <span class="grow">Match ki khabar<small>Naya match aaye to batao</small></span>
+            <button class="switch on" id="sw-notify" aria-label="Match ki khabar"></button></div>
+        </div>
+        <div class="safety">
+          <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg> Safe rehne ke niyam</h4>
+          <ul>
+            <li>Pehli baar hamesha public jagah par milo, dost ko bata kar jao.</li>
+            <li>Paise, OTP ya bank ki jaankari kabhi mat do — jo maange, wo fraud hai.</li>
+            <li>Kuch galat lage to turant Report ya Block karo.</li>
+            <li>Apna number tabhi do jab pura bharosa ho jaye.</li>
+          </ul>
+        </div>
+        <p class="fine" id="profile-mode-note">DilSe · Shuruaat mein sab free rahega.</p>
+      </section>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="nav" id="nav">
+      <button data-scr="discover" class="on">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Dhoondho</span></button>
+      <button data-scr="matches">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21s-5.5-3.6-7.3-6.8C-.4 11.9 1 9 3.6 9c1.5 0 2.5.8 3.2 1.8h2.4C10 9.8 11 9 12.4 9c2.6 0 4 2.9 2.9 5.2C13.5 17.4 8 21 8 21z" transform="translate(2.5,0) scale(.95)"/><path d="M17.5 3.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L14.6 5.6l2-.3z" fill="currentColor" stroke="none"/></svg>
+        <span>Matches</span><span class="bdg" id="bdg-matches" style="display:none">0</span></button>
+      <button data-scr="chats">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>
+        <span>Chat</span><span class="bdg" id="bdg-chats" style="display:none">0</span></button>
+      <button data-scr="profile">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
+        <span>Profile</span></button>
+    </nav>
+
+    <!-- Filter sheet -->
+    <div class="overlay" id="ov-filter">
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3>Filter lagao</h3>
+        <div class="field"><label>Mujhe dikhao</label>
+          <div class="chips" id="f-show">
+            <button type="button" class="chip" data-v="Sab">Sab</button>
+            <button type="button" class="chip" data-v="Ladki">Ladkiyan</button>
+            <button type="button" class="chip" data-v="Ladka">Ladke</button>
+          </div></div>
+        <div class="field"><label for="f-city">Sheher</label>
+          <select id="f-city">
+            <option value="">Poora Delhi NCR</option><option>Delhi</option><option>Gurgaon</option>
+            <option>Noida</option><option>Ghaziabad</option><option>Faridabad</option><option>Greater Noida</option>
+          </select></div>
+        <div class="field"><label>Zyada se zyada umar: <span id="f-age-val">40</span> saal</label>
+          <input type="range" id="f-age" min="21" max="50" value="40"></div>
+        <div class="field"><label>Kya dhoondh rahe hain</label>
+          <div class="chips" id="f-looking">
+            <button type="button" class="chip on" data-v="">Kuch bhi</button>
+            <button type="button" class="chip" data-v="Serious relationship">Serious relationship</button>
+            <button type="button" class="chip" data-v="Shaadi ke liye">Shaadi ke liye</button>
+            <button type="button" class="chip" data-v="Dosti pehle">Dosti pehle</button>
+          </div></div>
+        <button class="cta" id="f-apply">Filter lagao</button>
+        <button class="ghost" id="f-close">Band karo</button>
+      </div>
+    </div>
+
+    <!-- Detail sheet -->
+    <div class="overlay" id="ov-detail">
+      <div class="sheet" id="detail-body"></div>
+    </div>
+
+    <!-- Match modal -->
+    <div class="overlay center" id="ov-match">
+      <div class="modal-card">
+        <div class="match-avas" id="match-avas"></div>
+        <h3>Match ho gaya!</h3>
+        <p id="match-text"></p>
+        <button class="cta" id="match-chat">Abhi chat karo</button>
+        <button class="ghost" id="match-more">Aur log dekho</button>
+      </div>
+    </div>
+
+    <!-- Verify modal -->
+    <div class="overlay center" id="ov-verify">
+      <div class="modal-card">
+        <div class="match-avas"><div class="mh" style="width:64px;height:64px;margin:0">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div></div>
+        <h3 style="font-size:25px">Selfie verification</h3>
+        <p>Real app mein ek selfie se tumhari photo match hogi aur profile par neela tick lagega. Demo mein button dabate hi tick mil jayega.</p>
+        <button class="cta" id="verify-do">Verify karo — free hai</button>
+        <button class="ghost" id="verify-close">Baad mein</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script>
+var INTERESTS = ["Chai","Purane gaane","Cricket","Filmein","Ghumna","Khana banana","Gym","Kitabein","Dance","Gaana gaana","Bike ride","Photography","Comedy","Mandir / Shanti","Shopping","Gaming"];
+var PROFILES = [
+ {id:1,name:"Priya",age:26,gender:"Ladki",city:"Delhi",area:"Paschim Vihar",dist:3,work:"School teacher",looking:"Serious relationship",verified:true,likesYou:true,
+  bio:"Delhi ki ladki, chai aur purane gaano ki deewani. Family ke saath rehti hoon, serious rishta dhoondh rahi hoon.",
+  interests:["Chai","Purane gaane","Kitabein","Khana banana"],
+  prompts:[["Meri perfect Sunday","Subah maa ke haath ke parathe, dopahar purani film, shaam ko park mein walk."],["Ek baat jo log galat samajhte hain","Main sharmili nahi hoon, bas pehle samajhti hoon phir khulti hoon."]],
+  art:{bg:"#fde2ec",skin:"#c68863",hair:"#2a1a12",style:"long",top:"#e63e6d",earring:true},
+  replies:["Hii! Profile dekhi tumhari, achhi lagi. Delhi mein kahan rehte ho?","Mujhe bhi chai bahut pasand hai. Tum kadak wali peete ho ya adrak wali?","Sunday ko kya karte ho aam taur par?","Baat karke achha laga. Kal phir baat karte hain?"]},
+ {id:2,name:"Rahul",age:28,gender:"Ladka",city:"Noida",area:"Sector 62",dist:14,work:"Software engineer",looking:"Shaadi ke liye",verified:true,likesYou:true,
+  bio:"Noida mein job, ghar UP mein. Shaadi ke liye serious hoon, timepass bilkul nahi. Cricket aur bike ride pasand hai.",
+  interests:["Cricket","Bike ride","Filmein","Gym"],
+  prompts:[["Main dhoondh raha hoon","Ek samajhdaar saathi, jiske saath zindagi aaram se guzre."],["Meri khaas baat","Khana banana aata hai — dal tadka mera special hai."]],
+  art:{bg:"#dbeafe",skin:"#a9714b",hair:"#171310",style:"short",top:"#2563eb",beard:true},
+  replies:["Hello! Kaise ho? Noida side aana hota hai kya?","Cricket dekhte ho? Kal ka match dekha tha?","Main shaadi ke liye serious hoon, isliye seedha bol raha hoon.","Tum apne baare mein kuch batao."]},
+ {id:3,name:"Sneha",age:24,gender:"Ladki",city:"Gurgaon",area:"Sector 29",dist:18,work:"Graphic designer",looking:"Dosti pehle",verified:true,likesYou:false,
+  bio:"Design wali ladki. Pehle dosti, phir jo hoga dekha jayega. Coffee, sketching aur nayi jagah ghumna pasand hai.",
+  interests:["Photography","Ghumna","Dance","Shopping"],
+  prompts:[["Meri perfect date","Kisi purani gali mein chai, phir bina plan ke ghumna."],["Log kehte hain main","Hamesha hasti rehti hoon — sach hai, thoda sa."]],
+  art:{bg:"#fef3c7",skin:"#d9a066",hair:"#3b2416",style:"bun",top:"#f59e0b",earring:true},
+  replies:["Heyy! Kya haal hai?","Tumhe ghumna pasand hai? Meri list mein Jaipur sabse upar hai.","Design ki baatein karun to rukti nahi main, pehle bata rahi hoon 😄","Weekend par kya plan rehta hai tumhara?"]},
+ {id:4,name:"Aman",age:27,gender:"Ladka",city:"Delhi",area:"Lajpat Nagar",dist:9,work:"Apna business",looking:"Serious relationship",verified:false,likesYou:true,
+  bio:"Delhi mein kapdon ka business hai. Kaam mein busy, lekin rishte ke liye time pakka nikalunga. Comedy reels ka shaukeen.",
+  interests:["Comedy","Filmein","Khana banana","Cricket"],
+  prompts:[["Meri superpower","Kisi ko bhi 2 minute mein hasa sakta hoon."],["Pehli mulakat kahan","Chandni Chowk ki chaat, bina soche samjhe."]],
+  art:{bg:"#dcfce7",skin:"#b97a52",hair:"#201612",style:"curly",top:"#16a34a",beard:true},
+  replies:["Bhai sahab, match ho gaya! Kya haal hai?","Comedy pasand hai? Main to roz reels dekhta hoon.","Delhi mein ho to kabhi chaat khane chalte hain.","Business ki baat baad mein, pehle tum batao apne baare mein."]},
+ {id:5,name:"Kavita",age:29,gender:"Ladki",city:"Ghaziabad",area:"Indirapuram",dist:16,work:"Bank officer",looking:"Shaadi ke liye",verified:true,likesYou:true,
+  bio:"Bank mein naukri, ghar Ghaziabad. Shaadi ke liye sahi insaan dhoondh rahi hoon. Kitabein aur shanti pasand hai.",
+  interests:["Kitabein","Mandir / Shanti","Chai","Purane gaane"],
+  prompts:[["Mere liye sabse zaroori","Izzat aur sachhai. Baaki sab baad mein."],["Shaam ka time","Balcony mein chai aur ek achhi kitab. Bas, din ban gaya."]],
+  art:{bg:"#ede9fe",skin:"#c98a5e",hair:"#241611",style:"long",top:"#7c3aed",earring:true,glasses:true},
+  replies:["Namaste. Profile achhi lagi aapki.","Main shaadi ke liye serious hoon, isliye pehle hi saaf bol rahi hoon.","Aap kya kaam karte hain?","Ghar par sab kaise hain?"]},
+ {id:6,name:"Vikram",age:30,gender:"Ladka",city:"Faridabad",area:"Sector 15",dist:22,work:"Sales manager",looking:"Serious relationship",verified:true,likesYou:false,
+  bio:"Faridabad se hoon, sales mein kaam karta hoon. Gym roz, jhooth kabhi nahi. Ek achha rishta chahiye bas.",
+  interests:["Gym","Bike ride","Cricket","Gaming"],
+  prompts:[["Mera rule","Jo bolta hoon, wahi karta hoon."],["Weekend matlab","Subah gym, dopahar dost, shaam family."]],
+  art:{bg:"#fee2e2",skin:"#9c6642",hair:"#120d0a",style:"short",top:"#dc2626"},
+  replies:["Hello, kaise ho?","Gym jaate ho kya? Main roz subah 6 baje.","Faridabad aana hua hai kabhi?","Batao, tumhe kaisa rishta chahiye?"]},
+ {id:7,name:"Anjali",age:25,gender:"Ladki",city:"Delhi",area:"Rohini",dist:6,work:"Nurse",looking:"Serious relationship",verified:true,likesYou:true,
+  bio:"Hospital mein nurse hoon, logo ki seva mera kaam hai. Thaki hui zindagi mein ek pyaara sa saath chahiye.",
+  interests:["Gaana gaana","Filmein","Chai","Dance"],
+  prompts:[["Main khush hoti hoon jab","Koi bina kahe chai bana de."],["Meri awaaz","Gaana gaati hoon, bathroom singer se thoda upar."]],
+  art:{bg:"#cffafe",skin:"#d29a6b",hair:"#33200f",style:"bun",top:"#0891b2",earring:true},
+  replies:["Hii! Duty se abhi free hui hoon.","Gaane sunna pasand hai tumhe? Purane ya naye?","Rohini side rehte ho kya?","Tumhari profile mein sabse achhi baat lagi — sachhai."]},
+ {id:8,name:"Deepak",age:26,gender:"Ladka",city:"Greater Noida",area:"Pari Chowk",dist:28,work:"Delivery supervisor",looking:"Dosti pehle",verified:false,likesYou:false,
+  bio:"Greater Noida mein rehta hoon. Pehle dosti karte hain, baat bane to aage badhenge. Gaane aur ghumna pasand hai.",
+  interests:["Ghumna","Purane gaane","Bike ride","Comedy"],
+  prompts:[["Meri khushi","Lambi bike ride aur purane gaane."],["Dosti mein zaroori","Time par aana aur baat sunna."]],
+  art:{bg:"#ffedd5",skin:"#b57a4e",hair:"#1c130d",style:"curly",top:"#ea580c"},
+  replies:["Hey! Kya chal raha hai?","Bike ride pasand hai?","Greater Noida kabhi aaye ho?","Dosti se shuruaat karte hain, theek hai?"]},
+ {id:9,name:"Neha",age:27,gender:"Ladki",city:"Noida",area:"Sector 18",dist:12,work:"Content writer",looking:"Serious relationship",verified:true,likesYou:true,
+  bio:"Likhna mera kaam bhi hai, shauk bhi. Baaton mein gehrai pasand hai, dikhawa nahi. Serious rishta chahiye.",
+  interests:["Kitabein","Photography","Chai","Filmein"],
+  prompts:[["Mujhe jeetna hai to","Ek achhi baat-cheet. Bas itna hi."],["Meri kamzori","Barish aur chai ek saath mil jaye to kaam gaya."]],
+  art:{bg:"#fce7f3",skin:"#cb8a5f",hair:"#2e1a10",style:"long",top:"#db2777",glasses:true,earring:true},
+  replies:["Hello! Tumhari bio padh kar smile aa gayi.","Kitabein padhte ho? Aakhri kaunsi padhi?","Noida Sector 18 ki chai pi hai kabhi?","Baat aaram se karte hain, jaldi koi nahi hai."]},
+ {id:10,name:"Sandeep",age:29,gender:"Ladka",city:"Delhi",area:"Dwarka",dist:11,work:"Govt. job ki taiyaari",looking:"Shaadi ke liye",verified:true,likesYou:false,
+  bio:"Dwarka mein rehta hoon, sarkari naukri ki taiyaari chal rahi hai. Seedha-saadha ladka, shaadi ke liye rishta dhoondh raha hoon.",
+  interests:["Kitabein","Cricket","Mandir / Shanti","Chai"],
+  prompts:[["Mera sapna","Ek sthir naukri aur khush parivaar."],["Log kehte hain","Main kam bolta hoon, lekin dil ka saaf hoon."]],
+  art:{bg:"#e0e7ff",skin:"#a9714b",hair:"#181008",style:"short",top:"#4f46e5",glasses:true},
+  replies:["Namaste, kaise hain aap?","Main taiyaari kar raha hoon, isliye zyada time nahi milta.","Aap kahan se hain?","Ghar walo ko bhi pata hai ki main rishta dhoondh raha hoon."]},
+ {id:11,name:"Ritu",age:23,gender:"Ladki",city:"Delhi",area:"Karol Bagh",dist:5,work:"Boutique chalati hoon",looking:"Dosti pehle",verified:false,likesYou:true,
+  bio:"Karol Bagh mein apna boutique hai. Fashion, shopping aur hasna — yahi meri duniya hai. Pehle dost bano!",
+  interests:["Shopping","Dance","Comedy","Filmein"],
+  prompts:[["Meri dukaan ki khaas baat","Har ladki ko uske hisaab ka suit milta hai."],["Perfect din","Shopping, golgappe, aur doston ke saath hasi."]],
+  art:{bg:"#fef9c3",skin:"#daa26e",hair:"#3a2113",style:"curly",top:"#ca8a04",earring:true},
+  replies:["Hiiiii! Match ho gaya, party kab hai?","Karol Bagh aaye ho kabhi shopping karne?","Golgappe khilao to dosti pakki 😄","Tum kya karte ho? Batao batao."]},
+ {id:12,name:"Arjun",age:25,gender:"Ladka",city:"Gurgaon",area:"Cyber City",dist:20,work:"Video editor",looking:"Serious relationship",verified:true,likesYou:true,
+  bio:"Video editing karta hoon, reels banata hoon. Creative kaam, serious dil. Ek aisi saathi chahiye jo samjhe.",
+  interests:["Photography","Comedy","Filmein","Gaming"],
+  prompts:[["Mera kaam","Din bhar video kaat-ta hoon, raat ko sapne jodta hoon."],["Pehli date","Koi achhi film aur uspar lambi baat."]],
+  art:{bg:"#d1fae5",skin:"#bb7f52",hair:"#211510",style:"bun",top:"#059669",beard:true},
+  replies:["Hey! Reels dekhte ho kya? Main wahi banata hoon.","Tumhari profile creative lagi mujhe.","Gurgaon side aana hota hai?","Film kaunsi aakhri dekhi thi?"]}
+];
+
+var state = {
+  me:null, verified:false, queue:[], swiped:{}, history:[],
+  matches:[], chats:{}, unread:{}, replyIdx:{},
+  likes:0, supers:0, filter:{show:"Sab",city:"",maxAge:40,looking:""},
+  threadId:null, onboarded:false
+};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* ---------- Illustrated avatar ---------- */
+function avatarSVG(a){
+  var hairBack="",hairTop="",extra="";
+  if(a.style==="long"){
+    hairBack='<path d="M118 300 C100 180 118 92 200 88 C282 92 300 180 282 300 L246 300 C258 220 252 150 200 146 C148 150 142 220 154 300 Z" fill="'+a.hair+'"/>';
+    hairTop='<path d="M126 208 C122 118 158 84 200 84 C242 84 278 118 274 208 C262 150 240 128 200 128 C160 128 138 150 126 208 Z" fill="'+a.hair+'"/>';
+  }else if(a.style==="bun"){
+    hairBack='<circle cx="200" cy="76" r="34" fill="'+a.hair+'"/>';
+    hairTop='<path d="M128 200 C126 116 160 86 200 86 C240 86 274 116 272 200 C260 146 238 126 200 126 C162 126 140 146 128 200 Z" fill="'+a.hair+'"/>';
+  }else if(a.style==="curly"){
+    var circles="";var pts=[[140,150],[132,196],[150,112],[182,92],[218,92],[250,112],[268,196],[260,150],[200,84]];
+    for(var i=0;i<pts.length;i++)circles+='<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="30" fill="'+a.hair+'"/>';
+    hairTop=circles+'<path d="M132 190 C140 128 168 112 200 112 C232 112 260 128 268 190 C252 148 230 136 200 136 C170 136 148 148 132 190 Z" fill="'+a.hair+'"/>';
+  }else{
+    hairTop='<path d="M130 196 C128 114 162 84 200 84 C238 84 272 114 270 196 C262 140 240 120 200 120 C160 120 138 140 130 196 Z" fill="'+a.hair+'"/>';
+  }
+  if(a.beard)extra+='<path d="M146 238 C150 300 172 322 200 322 C228 322 250 300 254 238 C244 282 226 296 200 296 C174 296 156 282 146 238 Z" fill="'+a.hair+'" opacity=".92"/>';
+  if(a.glasses)extra+='<g fill="none" stroke="#2b1220" stroke-width="5"><circle cx="168" cy="214" r="26"/><circle cx="232" cy="214" r="26"/><path d="M194 214h12M142 208l-14-6M258 208l14-6"/></g>';
+  if(a.earring)extra+='<circle cx="126" cy="238" r="6" fill="#f59e0b"/><circle cx="274" cy="238" r="6" fill="#f59e0b"/>';
+  return '<svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Profile illustration">'
+    +'<rect width="400" height="480" fill="'+a.bg+'"/>'
+    +'<circle cx="52" cy="70" r="46" fill="#ffffff" opacity=".35"/><circle cx="356" cy="120" r="62" fill="#ffffff" opacity=".3"/>'
+    +'<circle cx="330" cy="400" r="80" fill="#ffffff" opacity=".22"/><circle cx="40" cy="360" r="34" fill="#ffffff" opacity=".3"/>'
+    +'<path d="M86 480 C86 392 140 348 200 348 C260 348 314 392 314 480 Z" fill="'+a.top+'"/>'
+    +'<path d="M168 356 L200 402 L232 356 L216 348 L200 372 L184 348 Z" fill="#ffffff" opacity=".85"/>'
+    +'<rect x="182" y="292" width="36" height="66" rx="16" fill="'+a.skin+'"/>'
+    +hairBack
+    +'<ellipse cx="128" cy="222" rx="13" ry="19" fill="'+a.skin+'"/><ellipse cx="272" cy="222" rx="13" ry="19" fill="'+a.skin+'"/>'
+    +'<ellipse cx="200" cy="214" rx="72" ry="86" fill="'+a.skin+'"/>'
+    +hairTop
+    +'<path d="M148 196 q18-10 36-2M216 194 q18-8 36 2" stroke="'+a.hair+'" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="167" cy="216" rx="7" ry="9" fill="#241611"/><ellipse cx="233" cy="216" rx="7" ry="9" fill="#241611"/>'
+    +'<circle cx="169" cy="213" r="2.4" fill="#fff"/><circle cx="235" cy="213" r="2.4" fill="#fff"/>'
+    +'<path d="M200 224 q7 16-3 22" stroke="rgba(0,0,0,.28)" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'<ellipse cx="150" cy="250" rx="14" ry="8" fill="#f43f5e" opacity=".28"/><ellipse cx="250" cy="250" rx="14" ry="8" fill="#f43f5e" opacity=".28"/>'
+    +'<path d="M176 264 q24 20 48 0" stroke="#8a3b2e" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    +extra+'</svg>';
+}
+function myArt(){
+  var g=state.me&&state.me.gender;
+  return {bg:"#ffe4ec",skin:"#b97a52",hair:"#241611",style:g==="Ladki"?"long":"short",
+    top:"#e63e6d",beard:g!=="Ladki",earring:g==="Ladki"};
+}
+function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'}
+
+
+/* ---------- Backend (LIVE) layer ----------
+   API is pinned: same origin when served over http(s) (the normal case:
+   https://dilse-backend-p768.onrender.com/ ), otherwise the Render URL
+   (standalone file / APK). No ?api= or stored override, so a crafted link
+   cannot send passwords/tokens to another server. No backend -> DEMO. */
+var LIVE = { api:"", on:false, token:"", meId:null, matchIds:{} };
+function apiBase(){
+  if(location.protocol==="http:"||location.protocol==="https:") return location.origin;
+  return "https://dilse-backend-p768.onrender.com";
+}
+function api(path, opts){
+  opts = opts||{};
+  var headers = {"Content-Type":"application/json"};
+  if(LIVE.token) headers["Authorization"] = "Bearer "+LIVE.token;
+  return fetch(LIVE.api+path, {
+    method: opts.method||"GET", headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok || j.ok===false) throw new Error(j.error||("Server error "+r.status));
+      return j;
+    });
+  });
+}
+function setModeUI(){
+  var pill = $("mode-pill");
+  if(pill){ pill.textContent = LIVE.on ? "LIVE" : "DEMO";
+    pill.style.background = LIVE.on ? "#16a34a" : "#6b7280"; }
+  var note = $("ob-mode-note");
+  if(note) note.textContent = LIVE.on
+    ? "LIVE mode: account banega, profile aur chat save honge. Sab free hai."
+    : "DEMO mode: backend nahi mila, sample profiles dikhengi aur kuch save nahi hoga.";
+  var side = $("side-mode-note");
+  if(side) side.innerHTML = LIVE.on
+    ? "Ye <b>live version</b> hai — asli account, asli profiles, match aur chat save hote hain."
+    : "Ye abhi <b>demo version</b> hai — backend judte hi asli users, save hone wali profile aur chat aa jayenge.";
+  var pn = $("profile-mode-note");
+  if(pn) pn.textContent = LIVE.on
+    ? "DilSe LIVE · Profile aur chat server par save hote hain · Sab free hai."
+    : "DilSe demo version · Sample profiles ke saath · Backend judte hi sab save hoga, aur tab bhi sab free rahega.";
+}
+function artFor(p){
+  var girl = p.gender==="Ladki";
+  return {bg: girl?"#ffe4ec":"#e0ecff", skin:"#b97a52", hair:"#241611",
+    style: girl?"long":"short", top: girl?"#e63e6d":"#2563eb",
+    beard: !girl, earring: girl};
+}
+function liveProfile(p){
+  return { id:String(p.id), name:p.name, age:p.age, gender:p.gender,
+    city:p.city||"", area:p.area||p.city||"", dist:"—", work:p.work||"",
+    looking:p.looking||"", verified:!!p.verified, likesYou:false, demo:false,
+    bio:p.bio||"", interests:p.interests||[], prompts:[], replies:[], art:artFor(p) };
+}
+function loadLiveData(){
+  var f = state.filter;
+  var qs = "?limit=50&maxAge="+encodeURIComponent(f.maxAge||99)
+    + (f.city ? "&city="+encodeURIComponent(f.city) : "")
+    + (f.show && f.show!=="Sab" ? "&gender="+encodeURIComponent(f.show) : "")
+    + (f.looking ? "&looking="+encodeURIComponent(f.looking) : "");
+  return Promise.all([ api("/api/discover"+qs), api("/api/matches") ]).then(function(res){
+    var discovered = res[0].profiles.map(liveProfile);
+    var matches = res[1].matches;
+    LIVE.matchIds = {};
+    state.matches = [];
+    var merged = discovered.slice();
+    matches.forEach(function(m){
+      var p = liveProfile(m.profile);
+      LIVE.matchIds[p.id] = m.id;
+      state.matches.push(p.id);
+      if(!merged.some(function(x){return x.id===p.id})) merged.push(p);
+      if(!state.chats[p.id]) state.chats[p.id] = m.lastMessage
+        ? [{from: m.lastMessage.fromMe ? "me" : "them", text: m.lastMessage.text}] : [];
+    });
+    PROFILES.length = 0;
+    merged.forEach(function(p){ PROFILES.push(p); });
+    state.swiped = {}; state.history = [];
+  });
+}
+function checkBackend(){
+  LIVE.api = apiBase();
+  if(!LIVE.api){ LIVE.on=false; setModeUI(); return Promise.resolve(false); }
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ctrl.abort()}, 30000) : null;
+  return fetch(LIVE.api+"/api/health", ctrl?{signal:ctrl.signal}:undefined)
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(timer) clearTimeout(timer);
+      LIVE.on = !!(j && j.ok);
+      setModeUI();
+      return LIVE.on;
+    })
+    .catch(function(){ if(timer) clearTimeout(timer); LIVE.on=false; setModeUI(); return false; });
+}
+
+/* ---------- Onboarding ---------- */
+function chipGroup(id,multi){
+  var box=$(id);
+  box.addEventListener("click",function(e){
+    var b=e.target.closest(".chip");if(!b)return;
+    if(multi){b.classList.toggle("on")}
+    else{box.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on")}
+  });
+}
+function chipVal(id){var c=$(id).querySelector(".chip.on");return c?c.getAttribute("data-v"):""}
+function chipVals(id){var out=[];$(id).querySelectorAll(".chip.on").forEach(function(c){out.push(c.getAttribute("data-v"))});return out}
+function setChip(id,v){$(id).querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===v)})}
+
+$("ob-interests").innerHTML=INTERESTS.map(function(i){return '<button type="button" class="chip" data-v="'+esc(i)+'">'+esc(i)+'</button>'}).join("");
+chipGroup("ob-gender",false);chipGroup("ob-show",false);chipGroup("ob-looking",false);chipGroup("ob-interests",true);
+chipGroup("f-show",false);chipGroup("f-looking",false);
+$("ob-adult").addEventListener("click",function(){this.classList.toggle("on")});
+
+function startApp(me){
+  state.me=me;state.onboarded=true;
+  state.filter.show=me.show||"Sab";
+  buildQueue();renderDeck();renderMatches();renderChats();renderProfile();
+  $("nav").classList.add("show");
+  showScreen("discover");
+  toast("Welcome, "+me.name+"! Profile taiyaar hai.");
+}
+function formProfile(){
+  return {name:$("ob-name").value.trim(),age:parseInt($("ob-age").value,10),
+    city:$("ob-city").value,gender:chipVal("ob-gender"),show:chipVal("ob-show"),
+    looking:chipVal("ob-looking"),interests:chipVals("ob-interests"),
+    bio:$("ob-bio").value.trim()||"Naya hoon yahan. Serious rishta dhoondh raha/rahi hoon, baat karke dekho."};
+}
+function enterLive(me){
+  return loadLiveData().then(function(){
+    state.verified = !!me.verified;
+    startApp(me);
+  });
+}
+$("ob-login").addEventListener("click",function(){
+  var err=$("ob-err");
+  function bad(m){err.textContent=m;err.classList.add("show")}
+  if(!LIVE.on){ bad("Backend nahi mila — abhi DEMO mode hai, login nahi hoga."); return; }
+  var identifier=$("ob-identifier").value.trim(), password=$("ob-password").value;
+  if(!identifier||!password){ bad("Email/mobile aur password dono likho."); return; }
+  api("/api/auth/login",{method:"POST",body:{identifier:identifier,password:password}})
+    .then(function(j){
+      LIVE.token=j.token; LIVE.meId=j.user.id;
+      try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
+      if(j.profile){
+        var p=j.profile;
+        return enterLive({name:p.name,age:p.age,city:p.city,gender:p.gender,
+          show:chipVal("ob-show")||"Sab",looking:p.looking,interests:p.interests,
+          bio:p.bio,verified:p.verified});
+      }
+      toast("Login ho gaya! Ab profile bharo, phir 'Profile banao' dabao.");
+    })
+    .catch(function(e){ bad(e.message); });
+});
+$("ob-start").addEventListener("click",function(){
+  var name=$("ob-name").value.trim(),age=parseInt($("ob-age").value,10);
+  var gender=chipVal("ob-gender"),interests=chipVals("ob-interests");
+  var err=$("ob-err"),msg="";
+  if(!name)msg="Pehle apna naam likho.";
+  else if(!age||age<18)msg="DilSe sirf 18 saal se upar ke logo ke liye hai. Sahi umar likho.";
+  else if(age>70)msg="Umar sahi se likho.";
+  else if(!gender)msg="Batao, tum ladka ho ya ladki?";
+  else if(interests.length<3)msg="Kam se kam 3 interests chuno, taaki sahi log milein.";
+  else if(!$("ob-adult").classList.contains("on"))msg="18+ wala box tick karo, phir aage badho.";
+  if(LIVE.on && !LIVE.token){
+    var identifier=$("ob-identifier").value.trim(), password=$("ob-password").value;
+    if(!msg && !identifier) msg="Email ya mobile number likho — account isi se banega.";
+    if(!msg && password.length<6) msg="Password kam se kam 6 akshar ka rakho.";
+  }
+  if(msg){err.textContent=msg;err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"});return}
+  err.classList.remove("show");
+  var me=formProfile();
+  if(!LIVE.on){ startApp(me); return; }
+  var saveProfile=function(){
+    return api("/api/profile",{method:"PUT",body:me}).then(function(){ return enterLive(me); });
+  };
+  var flow;
+  if(LIVE.token){ flow=saveProfile(); }
+  else{
+    flow=api("/api/auth/register",{method:"POST",body:{
+        identifier:$("ob-identifier").value.trim(),
+        password:$("ob-password").value, age:age}})
+      .then(function(j){
+        LIVE.token=j.token; LIVE.meId=j.user.id;
+        try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
+        return saveProfile();
+      });
+  }
+  flow.catch(function(e){
+    err.textContent=e.message;err.classList.add("show");
+    err.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+});
+$("ob-demo").addEventListener("click",function(){
+  startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Sab",looking:"Serious relationship",
+    interests:["Chai","Cricket","Filmein"],bio:"Demo profile — bina naam diye app dekh raha hoon."});
+});
+
+/* ---------- Navigation ---------- */
+function showScreen(name){
+  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
+  $("scr-"+name).classList.add("active");
+  document.querySelectorAll("#nav button").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-scr")===name||(name==="thread"&&b.getAttribute("data-scr")==="chats"));
+  });
+  if(name==="matches")renderMatches();
+  if(name==="chats")renderChats();
+  if(name==="profile")renderProfile();
+}
+$("nav").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-scr]");if(!b)return;
+  showScreen(b.getAttribute("data-scr"));
+});
+function updateBadges(){
+  var m=state.matches.length,un=0;
+  Object.keys(state.unread).forEach(function(k){un+=state.unread[k]});
+  var bm=$("bdg-matches"),bc=$("bdg-chats");
+  bm.style.display=m?"grid":"none";bm.textContent=m;
+  bc.style.display=un?"grid":"none";bc.textContent=un;
+}
+
+/* ---------- Discover deck ---------- */
+function buildQueue(){
+  var f=state.filter;
+  state.queue=PROFILES.filter(function(p){
+    if(state.swiped[p.id])return false;
+    if(f.show!=="Sab"&&p.gender!==f.show)return false;
+    if(f.city&&p.city!==f.city)return false;
+    if(p.age>f.maxAge)return false;
+    if(f.looking&&p.looking!==f.looking)return false;
+    return true;
+  });
+}
+function cardHTML(p){
+  return '<div class="art">'+avatarSVG(p.art)+'</div><div class="shade"></div>'
+    +(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')
+    +'<div class="stamp like">PASAND</div><div class="stamp nope">NAHI</div>'
+    +'<div class="info"><div class="nm">'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</div>'
+    +'<div class="meta"><span>'+esc(p.area)+', '+esc(p.city)+'</span><span>·</span><span>'+p.dist+' km door</span><span>·</span><span>'+esc(p.work)+'</span></div>'
+    +'<p class="bio">'+esc(p.bio)+'</p>'
+    +'<div class="tags"><span class="tag">'+esc(p.looking)+'</span>'
+    +p.interests.slice(0,3).map(function(i){return '<span class="tag">'+esc(i)+'</span>'}).join("")
+    +'</div></div>'
+    +'<button class="info-btn" data-info="'+p.id+'" aria-label="Poori profile dekho">'
+    +'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6M12 7.5h.01"/></svg></button>';
+}
+function renderDeck(){
+  var deck=$("deck");
+  $("disc-sub").textContent=(state.filter.city||"Delhi NCR")+" · "+state.queue.length+(LIVE.on?" asli profiles":" demo profiles bache");
+  if(!state.queue.length){
+    deck.innerHTML='<div class="empty"><div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+      +'<h3>Abhi ke liye bas itne hi</h3><p>Is filter mein aur profiles nahi bachi. Filter badlo, ya deck dobara shuru karo. Real launch par roz naye log judenge.</p>'
+      +'<button class="cta" id="deck-reset">Deck dobara shuru karo</button></div>';
+    $("deck-actions").style.visibility="hidden";
+    var r=$("deck-reset");if(r)r.addEventListener("click",function(){
+      state.swiped={};state.history=[];buildQueue();renderDeck();toast("Deck phir se shuru!");
+    });
+    return;
+  }
+  $("deck-actions").style.visibility="visible";
+  var html="";
+  var show=state.queue.slice(0,3).reverse();
+  show.forEach(function(p,i){
+    var depth=show.length-1-i;
+    html+='<div class="card" data-id="'+p.id+'" style="transform:scale('+(1-depth*0.04)+') translateY('+(depth*12)+'px);z-index:'+(10-depth)+'">'+cardHTML(p)+'</div>';
+  });
+  deck.innerHTML=html;
+  attachDrag(deck.querySelector(".card:last-child"));
+  $("act-undo").disabled=!state.history.length;
+}
+function topProfile(){return state.queue[0]||null}
+function swipe(action){
+  var p=topProfile();if(!p)return;
+  var card=$("deck").querySelector(".card:last-child");
+  var dir=action==="pass"?-1:1;
+  if(card){card.style.transition="transform .32s ease,opacity .32s ease";
+    card.style.transform="translateX("+(dir*520)+"px) rotate("+(dir*18)+"deg)";
+    card.style.opacity="0";}
+  setTimeout(function(){finishSwipe(p,action)},card?300:0);
+}
+function finishSwipe(p,action){
+  state.swiped[p.id]=action;
+  state.history.push({id:p.id,action:action});
+  state.queue=state.queue.filter(function(q){return q.id!==p.id});
+  if(action!=="pass"){ state.likes++; if(action==="super")state.supers++; }
+  renderDeck();updateBadges();
+  if(LIVE.on){
+    api("/api/swipe",{method:"POST",body:{targetId:p.id,action:action}})
+      .then(function(j){
+        if(j.matched){
+          LIVE.matchIds[p.id]=j.match.id;
+          if(state.matches.indexOf(p.id)===-1)state.matches.push(p.id);
+          if(!state.chats[p.id])state.chats[p.id]=[{from:"sys",text:"Match ho gaya! Ab chat shuru kar sakte ho. Pehle salaam bolo."}];
+          updateBadges();showMatch(p);
+        }else if(action==="super")toast(p.name+" ko Super Like bheja gaya!");
+      })
+      .catch(function(e){ toast(e.message); });
+    return;
+  }
+  var matched=false;
+  if(action!=="pass"&&p.likesYou&&state.matches.indexOf(p.id)===-1){
+    state.matches.push(p.id);matched=true;
+    if(!state.chats[p.id])state.chats[p.id]=[{from:"sys",text:"Match ho gaya! Ab chat shuru kar sakte ho. Pehle salaam bolo."}];
+  }
+  renderDeck();updateBadges();
+  if(matched)showMatch(p);
+  else if(action==="super")toast(p.name+" ko Super Like bheja gaya!");
+}
+$("act-like").addEventListener("click",function(){swipe("like")});
+$("act-pass").addEventListener("click",function(){swipe("pass")});
+$("act-super").addEventListener("click",function(){swipe("super")});
+$("act-undo").addEventListener("click",function(){
+  var last=state.history.pop();if(!last)return;
+  delete state.swiped[last.id];
+  if(last.action!=="pass"){state.likes=Math.max(0,state.likes-1);
+    if(last.action==="super")state.supers=Math.max(0,state.supers-1);
+    state.matches=state.matches.filter(function(id){return id!==last.id});}
+  buildQueue();renderDeck();updateBadges();toast("Profile wapas aa gayi.");
+});
+function attachDrag(card){
+  if(!card)return;
+  var startX=0,startY=0,dx=0,dragging=false,moved=false;
+  var like=card.querySelector(".stamp.like"),nope=card.querySelector(".stamp.nope");
+  card.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".info-btn"))return;
+    dragging=true;moved=false;startX=e.clientX;startY=e.clientY;dx=0;
+    card.setPointerCapture(e.pointerId);card.style.transition="none";
+  });
+  card.addEventListener("pointermove",function(e){
+    if(!dragging)return;
+    dx=e.clientX-startX;var dy=e.clientY-startY;
+    if(Math.abs(dx)>6)moved=true;
+    card.style.transform="translate("+dx+"px,"+(dy*0.35)+"px) rotate("+(dx/14)+"deg)";
+    like.style.opacity=dx>24?Math.min(1,dx/110):0;
+    nope.style.opacity=dx<-24?Math.min(1,-dx/110):0;
+  });
+  function end(){
+    if(!dragging)return;dragging=false;
+    if(dx>95){swipe("like")}
+    else if(dx<-95){swipe("pass")}
+    else{card.style.transition="transform .28s ease";card.style.transform="";
+      like.style.opacity=0;nope.style.opacity=0;}
+    dx=0;
+  }
+  card.addEventListener("pointerup",end);
+  card.addEventListener("pointercancel",end);
+}
+$("deck").addEventListener("click",function(e){
+  var b=e.target.closest("[data-info]");if(!b)return;
+  var p=profileById(b.getAttribute("data-info"));
+  if(p)openDetail(p);
+});
+
+/* ---------- Detail sheet ---------- */
+function openDetail(p){
+  var common=p.interests.filter(function(i){return state.me&&state.me.interests.indexOf(i)>-1});
+  $("detail-body").innerHTML='<div class="grab"></div>'
+    +'<div class="detail-art">'+avatarSVG(p.art)+(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')+'</div>'
+    +'<h3 style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</h3>'
+    +'<p style="color:var(--muted);font-weight:700;margin:0 0 12px">'+esc(p.area)+', '+esc(p.city)+' · '+p.dist+' km door · '+esc(p.work)+'</p>'
+    +'<p style="line-height:1.65;margin:0 0 14px;font-size:15.5px">'+esc(p.bio)+'</p>'
+    +(common.length?'<p style="font-weight:800;color:var(--rose);margin:0 0 12px">Tum dono ko pasand hai: '+esc(common.join(", "))+'</p>':"")
+    +'<div class="tags" style="margin-bottom:16px"><span class="tag" style="background:var(--surface2);color:var(--rose-dark)">'+esc(p.looking)+'</span>'
+    +p.interests.map(function(i){return '<span class="tag" style="background:var(--surface);color:var(--ink);border:1px solid var(--line)">'+esc(i)+'</span>'}).join("")+'</div>'
+    +p.prompts.map(function(pr){return '<div class="prompt"><small>'+esc(pr[0])+'</small><p>'+esc(pr[1])+'</p></div>'}).join("")
+    +'<div class="danger-row"><button id="d-report">Report karo</button><button id="d-block">Block karo</button></div>'
+    +'<button class="ghost" id="d-close">Band karo</button>';
+  $("ov-detail").classList.add("show");
+  $("d-close").addEventListener("click",function(){$("ov-detail").classList.remove("show")});
+  $("d-report").addEventListener("click",function(){
+    $("ov-detail").classList.remove("show");
+    if(LIVE.on)api("/api/report",{method:"POST",body:{targetId:p.id,reason:"App se report"}})
+      .catch(function(e){toast(e.message)});
+    toast("Report mil gayi. Team is profile ko check karegi. Dhanyavaad!");
+  });
+  $("d-block").addEventListener("click",function(){
+    if(LIVE.on)api("/api/block",{method:"POST",body:{targetId:p.id}})
+      .catch(function(e){toast(e.message)});
+    state.swiped[p.id]="block";
+    state.queue=state.queue.filter(function(q){return q.id!==p.id});
+    state.matches=state.matches.filter(function(id){return id!==p.id});
+    $("ov-detail").classList.remove("show");
+    renderDeck();updateBadges();toast(p.name+" block ho gaya/gayi. Ab ye profile nahi dikhegi.");
+  });
+}
+$("ov-detail").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
+
+/* ---------- Filter ---------- */
+$("btn-filter").addEventListener("click",function(){
+  setChip("f-show",state.filter.show);setChip("f-looking",state.filter.looking);
+  $("f-city").value=state.filter.city;$("f-age").value=state.filter.maxAge;
+  $("f-age-val").textContent=state.filter.maxAge;
+  $("ov-filter").classList.add("show");
+});
+$("f-age").addEventListener("input",function(){$("f-age-val").textContent=this.value});
+$("f-close").addEventListener("click",function(){$("ov-filter").classList.remove("show")});
+$("ov-filter").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
+$("f-apply").addEventListener("click",function(){
+  state.filter={show:chipVal("f-show")||"Sab",city:$("f-city").value,
+    maxAge:+$("f-age").value,looking:chipVal("f-looking")};
+  $("ov-filter").classList.remove("show");
+  if(LIVE.on){
+    loadLiveData().then(function(){buildQueue();renderDeck();
+      toast(state.queue.length?state.queue.length+" profiles mili is filter mein.":"Is filter mein koi profile nahi mili.");
+    }).catch(function(e){toast(e.message)});
+    return;
+  }
+  buildQueue();renderDeck();
+  toast(state.queue.length?state.queue.length+" profiles mili is filter mein.":"Is filter mein koi profile nahi mili.");
+});
+
+/* ---------- Match modal ---------- */
+var matchProfile=null;
+function showMatch(p){
+  matchProfile=p;
+  $("match-avas").innerHTML='<div class="ava">'+avatarSVG(myArt())+'</div>'
+    +'<div class="mh"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+    +'<div class="ava b">'+avatarSVG(p.art)+'</div>';
+  $("match-text").textContent="Tumne aur "+p.name+" ne ek doosre ko pasand kiya. Ab chat bilkul free hai — pehla message tum bhejo!";
+  $("ov-match").classList.add("show");
+}
+$("match-more").addEventListener("click",function(){$("ov-match").classList.remove("show")});
+$("match-chat").addEventListener("click",function(){
+  $("ov-match").classList.remove("show");
+  if(matchProfile)openThread(matchProfile.id);
+});
+
+/* ---------- Matches & chat list ---------- */
+function profileById(id){return PROFILES.filter(function(p){return String(p.id)===String(id)})[0]}
+function lastMsg(id){
+  var c=state.chats[id]||[];
+  for(var i=c.length-1;i>=0;i--)if(c[i].from!=="sys")return c[i].text;
+  return "Chat shuru karo — salaam bolo!";
+}
+function renderMatches(){
+  var liked=LIVE.on?[]:PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"});
+  $("liked-wrap").innerHTML=liked.length
+    ?'<h3 style="margin:2px 0 10px;font-size:16.5px">Tumhe pasand karne wale <span style="color:var(--rose)">('+liked.length+')</span></h3>'
+     +'<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted);font-weight:600">Ye doosri apps mein paise se dikhta hai — DilSe mein free hai. Inhe pasand karo, match pakka.</p>'
+     +'<div class="liked-row">'+liked.map(function(p){
+        return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+avatarSVG(p.art)+'</button><span>'+esc(p.name)+'</span></div>';
+      }).join("")+'</div>'
+    :"";
+  var list=$("match-list");
+  if(!state.matches.length){
+    list.innerHTML='<div class="empty"><div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg></div>'
+      +'<h3>Abhi koi match nahi</h3><p>Dhoondho wale page par jaakar jinhe pasand karo, unmein se jo tumhe bhi pasand karenge, wo yahan aayenge.</p>'
+      +'<button class="cta" id="go-discover">Log dekho</button></div>';
+    var g=$("go-discover");if(g)g.addEventListener("click",function(){showScreen("discover")});
+    return;
+  }
+  list.innerHTML=state.matches.map(function(id){
+    var p=profileById(id);if(!p)return"";
+    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+      +'<span class="tx"><b>'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</b><p>'+esc(lastMsg(id))+'</p></span>'
+      +(state.unread[id]?'<span class="unread">'+state.unread[id]+'</span>':"")+'</button>';
+  }).join("");
+}
+function renderChats(){
+  var list=$("chat-list");
+  if(!state.matches.length){
+    list.innerHTML='<div class="empty"><div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg></div>'
+      +'<h3>Chat khaali hai</h3><p>Match hone ke baad hi chat khulti hai, taaki faltu message na aayein. Pehle kuch logo ko pasand karo.</p>'
+      +'<button class="cta" id="go-discover2">Log dekho</button></div>';
+    var g=$("go-discover2");if(g)g.addEventListener("click",function(){showScreen("discover")});
+    return;
+  }
+  list.innerHTML=state.matches.map(function(id){
+    var p=profileById(id);if(!p)return"";
+    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+      +'<span class="tx"><b>'+esc(p.name)+(p.verified?vbadge():"")+'</b><p>'+esc(lastMsg(id))+'</p></span>'
+      +(state.unread[id]?'<span class="unread">'+state.unread[id]+'</span>':"")+'</button>';
+  }).join("");
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-thread]");
+  if(t){openThread(t.getAttribute("data-thread"));return}
+  var l=e.target.closest("[data-liked]");
+  if(l){var p=profileById(l.getAttribute("data-liked"));if(p)openDetail(p)}
+});
+
+/* ---------- Chat thread ---------- */
+var ICEBREAKERS=["Hii! Kaise ho?","Tumhari profile bahut achhi lagi.","Chai pasand hai ya coffee?","Weekend par kya karte ho?"];
+function openThread(id){
+  var p=profileById(id);if(!p)return;
+  state.threadId=id;state.unread[id]=0;updateBadges();
+  if(LIVE.on&&LIVE.matchIds[id]){
+    api("/api/matches/"+LIVE.matchIds[id]+"/messages").then(function(j){
+      state.chats[id]=j.messages.length
+        ? j.messages.map(function(m){return {from:m.fromMe?"me":"them",text:m.text}})
+        : [{from:"sys",text:"Match ho gaya! Ab chat shuru kar sakte ho. Pehle salaam bolo."}];
+      if(state.threadId===id){renderMsgs();renderIce();}
+    }).catch(function(e){toast(e.message)});
+  }
+  $("thread-ava").innerHTML=avatarSVG(p.art);
+  $("thread-name").innerHTML=esc(p.name)+(p.verified?vbadge():"");
+  $("thread-sub").textContent=p.area+", "+p.city+(LIVE.on?" · LIVE chat":" · Demo profile");
+  renderMsgs();renderIce();
+  showScreen("thread");
+}
+function renderIce(){
+  var c=state.chats[state.threadId]||[];
+  var started=c.some(function(m){return m.from==="me"});
+  $("ice").style.display=started?"none":"flex";
+  $("ice").innerHTML=ICEBREAKERS.map(function(t){return '<button type="button">'+esc(t)+'</button>'}).join("");
+}
+$("ice").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  sendMsg(b.textContent);
+});
+function renderMsgs(){
+  var c=state.chats[state.threadId]||[];
+  $("msgs").innerHTML=c.map(function(m){
+    return '<div class="bubble '+m.from+'">'+esc(m.text)+'</div>';
+  }).join("");
+  var box=$("msgs");box.scrollTop=box.scrollHeight;
+}
+function sendMsg(text){
+  text=(text||"").trim();if(!text||!state.threadId)return;
+  var id=state.threadId,p=profileById(id);
+  if(!state.chats[id])state.chats[id]=[];
+  state.chats[id].push({from:"me",text:text});
+  renderMsgs();renderIce();
+  if(LIVE.on){
+    if(!LIVE.matchIds[id]){toast("Match ki jaankari nahi mili — Matches page se chat kholo.");return;}
+    api("/api/matches/"+LIVE.matchIds[id]+"/messages",{method:"POST",body:{text:text}})
+      .catch(function(e){toast("Message nahi gaya: "+e.message)});
+    return;
+  }
+  setTimeout(function(){
+    if(state.threadId!==id)return;
+    var t=document.createElement("div");t.className="typing";t.id="typing";
+    t.innerHTML="<i></i><i></i><i></i>";$("msgs").appendChild(t);
+    $("msgs").scrollTop=$("msgs").scrollHeight;
+  },650);
+  setTimeout(function(){
+    var idx=state.replyIdx[id]||0;
+    var reply=p.replies[Math.min(idx,p.replies.length-1)];
+    state.replyIdx[id]=idx+1;
+    state.chats[id].push({from:"them",text:reply});
+    var t=$("typing");if(t)t.remove();
+    if(state.threadId===id&&$("scr-thread").classList.contains("active"))renderMsgs();
+    else{state.unread[id]=(state.unread[id]||0)+1;updateBadges();
+      toast(p.name+" ka message aaya hai.");}
+  },2100);
+}
+$("composer-send").addEventListener("click",function(){
+  sendMsg($("composer-input").value);$("composer-input").value="";$("composer-input").focus();
+});
+$("composer-input").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){sendMsg(this.value);this.value=""}
+});
+$("thread-back").addEventListener("click",function(){showScreen("chats")});
+$("thread-menu").addEventListener("click",function(){
+  var p=profileById(state.threadId);if(p)openDetail(p);
+});
+
+/* ---------- Profile tab ---------- */
+function renderProfile(){
+  if(!state.me)return;
+  var me=state.me;
+  $("my-profile").innerHTML='<div class="my-card"><div class="art">'+avatarSVG(myArt())+'</div>'
+    +'<div class="body"><h3>'+esc(me.name)+', '+me.age+(state.verified?vbadge():"")+'</h3>'
+    +'<div class="meta">'+esc(me.city)+' · '+esc(me.looking)+'</div>'
+    +'<p class="bio">'+esc(me.bio)+'</p>'
+    +'<div class="tags">'+me.interests.map(function(i){
+        return '<span class="tag" style="background:var(--surface2);color:var(--rose-dark)">'+esc(i)+'</span>';
+      }).join("")+'</div></div></div>';
+  $("st-likes").textContent=state.likes;
+  $("st-matches").textContent=state.matches.length;
+  $("st-super").textContent=state.supers;
+  $("verify-label").innerHTML=state.verified
+    ?'Verified ho gaya<small>Neela tick tumhari profile par lag gaya hai</small>'
+    :'Verification karo<small>Selfie se neela tick milega, bharosa badhega</small>';
+}
+$("m-edit").addEventListener("click",function(){
+  var me=state.me;if(!me)return;
+  $("ob-name").value=me.name==="Guest"?"":me.name;
+  $("ob-age").value=me.age;$("ob-city").value=me.city;$("ob-bio").value=me.bio;
+  setChip("ob-gender",me.gender);setChip("ob-show",me.show);setChip("ob-looking",me.looking);
+  $("ob-interests").querySelectorAll(".chip").forEach(function(c){
+    c.classList.toggle("on",me.interests.indexOf(c.getAttribute("data-v"))>-1);
+  });
+  $("ob-adult").classList.add("on");
+  $("ob-start").textContent="Profile save karo";
+  showScreen("onboard");
+  $("scr-onboard").scrollTop=0;
+});
+$("m-verify").addEventListener("click",function(){
+  if(state.verified){toast("Tum pehle se verified ho. Neela tick laga hua hai.");return}
+  $("ov-verify").classList.add("show");
+});
+$("verify-close").addEventListener("click",function(){$("ov-verify").classList.remove("show")});
+$("verify-do").addEventListener("click",function(){
+  state.verified=true;$("ov-verify").classList.remove("show");
+  renderProfile();toast("Badhaai ho! Profile verified ho gayi.");
+});
+$("sw-visible").addEventListener("click",function(){
+  this.classList.toggle("on");
+  toast(this.classList.contains("on")?"Profile dikh rahi hai.":"Profile chhupa di. Ab tum kisi ko nahi dikhoge.");
+});
+checkBackend().then(function(on){
+  if(!on)return;
+  var saved=null;
+  try{ saved=localStorage.getItem("dilse_token"); }catch(e){}
+  if(!saved)return;
+  LIVE.token=saved;
+  api("/api/me").then(function(j){
+    LIVE.meId=j.user.id;
+    if(j.profile){
+      var p=j.profile;
+      return enterLive({name:p.name,age:p.age,city:p.city,gender:p.gender,
+        show:"Sab",looking:p.looking,interests:p.interests,bio:p.bio,verified:p.verified});
+    }
+  }).catch(function(){
+    LIVE.token="";
+    try{ localStorage.removeItem("dilse_token"); }catch(e){}
+  });
+});
+$("sw-notify").addEventListener("click",function(){
+  this.classList.toggle("on");
+  toast(this.classList.contains("on")?"Match ki khabar milegi.":"Match ki khabar band kar di.");
+});
+</script>
+</body>
+</html>
