@@ -131,6 +131,30 @@ async function main() {
     const demoMsg = await api('POST', `/api/matches/${demoSwipe.json.match.id}/messages`, { token: tokenA, body: { text: 'Hii!' } });
     check('demo chat canned reply', demoMsg.status === 201 && !!demoMsg.json.demoReply && demoMsg.json.demoReply.fromMe === false, demoMsg);
 
+    // gender-aware default: ladka ko ladkiyan, ladki ko ladke (demo samet)
+    const discMale = await api('GET', '/api/discover?limit=50', { token: tokenA });
+    check('male default discover sirf Ladki profiles', discMale.json.profiles.length > 0 && discMale.json.profiles.every((x) => x.gender === 'Ladki'), discMale.json.profiles.map((x) => x.name + '/' + x.gender));
+    const discFemale = await api('GET', '/api/discover?limit=50', { token: tokenB });
+    check('female default discover sirf Ladka profiles', discFemale.json.profiles.length > 0 && discFemale.json.profiles.every((x) => x.gender === 'Ladka'), discFemale.json.profiles.map((x) => x.name + '/' + x.gender));
+    const likedMale = await api('GET', '/api/liked-you', { token: tokenA });
+    check('male liked-you sirf ladkiyan, max 7 featured', likedMale.json.profiles.length > 0 && likedMale.json.profiles.length <= 7 && likedMale.json.profiles.every((x) => x.gender === 'Ladki' && x.featured), likedMale.json.profiles.map((x) => x.name));
+    const likedFemale = await api('GET', '/api/liked-you', { token: tokenB });
+    check('female liked-you sirf ladke, max 7 featured', likedFemale.json.profiles.length > 0 && likedFemale.json.profiles.length <= 7 && likedFemale.json.profiles.every((x) => x.gender === 'Ladka' && x.featured), likedFemale.json.profiles.map((x) => x.name));
+    const wrongDemo = await api('POST', '/api/swipe', { token: tokenA, body: { targetId: 'demo-kunal', action: 'like' } });
+    check('ladka ka ladka demo se match nahi banta', wrongDemo.json.matched === false && wrongDemo.json.demoMatchBlocked === true, wrongDemo);
+
+    // context-aware demo replies: har jawab alag, baat ke hisaab se
+    const seq = ['Bola na', 'Nhi', 'Shaadi ke baare mein kya sochti ho?', 'Main Delhi mein rehta hoon, mera business hai', 'Mujhe chai bahut pasand hai', 'Ok', 'Haan', 'Tum kahan rehti ho?', 'Film dekhna pasand hai'];
+    const replies = [demoMsg.json.demoReply.text];
+    for (const text of seq) {
+      const r = await api('POST', `/api/matches/${demoSwipe.json.match.id}/messages`, { token: tokenA, body: { text } });
+      check('demo reply aaya: ' + text, r.status === 201 && !!r.json.demoReply, r);
+      replies.push(r.json.demoReply.text);
+    }
+    check('demo replies kabhi repeat nahi hote', new Set(replies).size === replies.length, replies);
+    check('Bola na par sorry + topic badla', /sorry/i.test(replies[1]), replies[1]);
+    check('shaadi wala purana canned sawal repeat nahi', !replies.some((x) => x === 'Shaadi ko lekar aapke kya vichaar hain?'), replies);
+
     // profile ID, partner prefs, search by ID, spotlight, biodata, kundli, DOB
     check('register returns DilSe Profile ID', /^DS\d{6}$/.test(a.json.user.profileCode || ''), a.json.user);
     check('profile carries Profile ID + avatar field', profA.json.profile.profileCode === a.json.user.profileCode && 'avatar' in profA.json.profile, profA.json.profile);
@@ -140,6 +164,10 @@ async function main() {
     check('partner preferences read back', prefsGet.json.partnerPreferences.minAge === 21 && prefsGet.json.partnerPreferences.gender === 'Ladka', prefsGet);
     const discPrefs = await api('GET', '/api/discover', { token: tokenA });
     check('discover uses saved partner preferences', discPrefs.json.profiles.some((x) => x.id === c.json.user.id) && discPrefs.json.profiles.every((x) => x.city === 'Noida' && x.gender === 'Ladka'), discPrefs.json.profiles.map((x) => x.name));
+    const prefsSab = await api('PUT', '/api/partner-preferences', { token: tokenA, body: { minAge: 18, maxAge: 99, city: '', gender: 'Sab', looking: '' } });
+    check('explicit Sab partner preference save hoti hai', prefsSab.status === 200 && prefsSab.json.partnerPreferences.gender === 'Sab', prefsSab);
+    const discSab = await api('GET', '/api/discover?limit=50', { token: tokenA });
+    check('Sab chunne par dono gender dikhte hain', discSab.json.profiles.some((x) => x.gender === 'Ladka') && discSab.json.profiles.some((x) => x.gender === 'Ladki'), discSab.json.profiles.map((x) => x.gender));
     const byId = await api('GET', `/api/profile-by-id/${c.json.user.profileCode}`, { token: tokenA });
     check('search by Profile ID finds user', byId.status === 200 && byId.json.profile.id === c.json.user.id, byId);
     const byIdBad = await api('GET', '/api/profile-by-id/DS000000', { token: tokenA });
