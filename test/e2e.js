@@ -131,6 +131,34 @@ async function main() {
     const demoMsg = await api('POST', `/api/matches/${demoSwipe.json.match.id}/messages`, { token: tokenA, body: { text: 'Hii!' } });
     check('demo chat canned reply', demoMsg.status === 201 && !!demoMsg.json.demoReply && demoMsg.json.demoReply.fromMe === false, demoMsg);
 
+    // profile ID, partner prefs, search by ID, spotlight, biodata, kundli, DOB
+    check('register returns DilSe Profile ID', /^DS\d{6}$/.test(a.json.user.profileCode || ''), a.json.user);
+    check('profile carries Profile ID + avatar field', profA.json.profile.profileCode === a.json.user.profileCode && 'avatar' in profA.json.profile, profA.json.profile);
+    const prefs = await api('PUT', '/api/partner-preferences', { token: tokenA, body: { minAge: 21, maxAge: 35, city: 'Noida', gender: 'Ladka', looking: '' } });
+    check('partner preferences saved', prefs.status === 200 && prefs.json.partnerPreferences.city === 'Noida', prefs);
+    const prefsGet = await api('GET', '/api/partner-preferences', { token: tokenA });
+    check('partner preferences read back', prefsGet.json.partnerPreferences.minAge === 21 && prefsGet.json.partnerPreferences.gender === 'Ladka', prefsGet);
+    const discPrefs = await api('GET', '/api/discover', { token: tokenA });
+    check('discover uses saved partner preferences', discPrefs.json.profiles.some((x) => x.id === c.json.user.id) && discPrefs.json.profiles.every((x) => x.city === 'Noida' && x.gender === 'Ladka'), discPrefs.json.profiles.map((x) => x.name));
+    const byId = await api('GET', `/api/profile-by-id/${c.json.user.profileCode}`, { token: tokenA });
+    check('search by Profile ID finds user', byId.status === 200 && byId.json.profile.id === c.json.user.id, byId);
+    const byIdBad = await api('GET', '/api/profile-by-id/DS000000', { token: tokenA });
+    check('unknown Profile ID 404', byIdBad.status === 404, byIdBad);
+    const spot = await api('POST', '/api/spotlight', { token: c.json.token, body: {} });
+    check('spotlight activates free', spot.status === 200 && spot.json.spotlight === true, spot);
+    const discSpot = await api('GET', '/api/discover?city=Noida&gender=Ladka', { token: tokenA });
+    check('spotlight profile flagged in discover', discSpot.json.profiles.some((x) => x.id === c.json.user.id && x.spotlight === true), discSpot.json.profiles);
+    const biodata = await api('GET', '/api/biodata', { token: tokenA });
+    check('biodata text has name + Profile ID', biodata.status === 200 && biodata.json.biodata.includes('Gajender') && biodata.json.biodata.includes(a.json.user.profileCode), biodata);
+    const kundli = await api('GET', `/api/kundli/${c.json.user.id}`, { token: tokenA });
+    check('kundli basic score out of 36', kundli.status === 200 && kundli.json.kundli.score >= 18 && kundli.json.kundli.score <= 36 && kundli.json.kundli.outOf === 36, kundli);
+    const dobUnder = await api('POST', '/api/auth/register', { body: { identifier: 'dobchotu@example.com', password: 'secret1', dob: '2020-01-01' } });
+    check('DOB under-18 register rejected (400)', dobUnder.status === 400, dobUnder);
+    const dobOk = await api('POST', '/api/auth/register', { body: { identifier: 'dobok@example.com', password: 'secret1', dob: '2000-06-15' } });
+    check('DOB register works + Profile ID', dobOk.status === 201 && /^DS\d{6}$/.test(dobOk.json.user.profileCode || ''), dobOk);
+    const dobProf = await api('PUT', '/api/profile', { token: dobOk.json.token, body: { name: 'Dob User', dob: '2000-06-15', gender: 'Other', city: 'Delhi', avatar: 'curly|#7c3aed|#ede9fe', interests: ['Chai'] } });
+    check('profile from DOB computes age + avatar', dobProf.status === 200 && dobProf.json.profile.age >= 25 && dobProf.json.profile.avatar.startsWith('curly|'), dobProf);
+
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
     check('account delete works', del.status === 200 && del.json.deleted === true, del);
