@@ -97,6 +97,22 @@ async function main() {
     const badProf = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'X', age: 17, gender: 'Ladka' } });
     check('under-18 profile rejected (400)', badProf.status === 400, badProf);
 
+
+    // real photo upload: chhoti JPEG save + discover mein dikhe, badi/galat reject
+    const tinyJpeg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==';
+    const photoSave = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'Gajender', age: 26, gender: 'Ladka', city: 'Delhi', area: 'Paschim Vihar', bio: 'Chai aur dost.', interests: ['Chai', 'Cricket', 'Filmein'], looking: 'Serious relationship', photo: tinyJpeg } });
+    check('profile photo save hoti hai', photoSave.status === 200 && photoSave.json.profile.photo === tinyJpeg, photoSave.status);
+    const photoMe = await api('GET', '/api/me', { token: tokenA });
+    check('photo login/session ke baad bhi milti hai', photoMe.json.profile.photo === tinyJpeg, photoMe.json.profile && photoMe.json.profile.photo && photoMe.json.profile.photo.length);
+    const discPhoto = await api('GET', '/api/discover?limit=50', { token: tokenB });
+    check('discover card ke liye dusre user ko photo milti hai', discPhoto.json.profiles.some((x) => x.id === idA && x.photo === tinyJpeg), discPhoto.json.profiles.map((x) => x.name));
+    const hugePhoto = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'Gajender', age: 26, gender: 'Ladka', city: 'Delhi', photo: 'data:image/jpeg;base64,' + 'A'.repeat(300000) } });
+    check('bahut badi photo reject hoti hai (413)', hugePhoto.status === 413, hugePhoto.status);
+    const badPhoto = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'Gajender', age: 26, gender: 'Ladka', city: 'Delhi', photo: 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==' } });
+    check('galat type photo reject hoti hai (413)', badPhoto.status === 413, badPhoto.status);
+    const photoKeep = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'Gajender', age: 26, gender: 'Ladka', city: 'Delhi', area: 'Paschim Vihar', bio: 'Chai aur dost.', interests: ['Chai', 'Cricket', 'Filmein'], looking: 'Serious relationship' } });
+    check('photo na bhejne par purani photo bachi rehti hai', photoKeep.json.profile.photo === tinyJpeg, photoKeep.json.profile.photo && photoKeep.json.profile.photo.length);
+
     // discovery sees each other, not self
     const discA = await api('GET', '/api/discover?city=Delhi&gender=Ladki', { token: tokenA });
     check('A discovers B first, demo after (filtered)', discA.status === 200 && discA.json.profiles[0].id === idB && discA.json.profiles[0].demo === false && discA.json.profiles.slice(1).every((x) => x.demo === true), discA);
@@ -232,6 +248,16 @@ async function main() {
       && homeHtml.includes('sedel0866@gmail.com') && homeHtml.includes('/privacy')
       && !homeHtml.includes('SAB FREE') && !homeHtml.includes('bilkul free')
       && !homeHtml.includes('Server jaag raha hai') && !homeHtml.includes('Backend check ho raha hai'));
+
+
+    check('profile tab + photo upload + 5 bottom nav labels hain',
+      homeHtml.includes('id="ob-photo"') && homeHtml.includes('accept="image/*"')
+      && homeHtml.includes('Apni asli photo lagao') && homeHtml.includes('Photo insights')
+      && homeHtml.includes('Abhi sab free hai') && homeHtml.includes('Kya-kya shamil hai')
+      && homeHtml.includes('>Profile</span>') && homeHtml.includes('>Discover</span>')
+      && homeHtml.includes('>People</span>') && homeHtml.includes('>Liked You</span>')
+      && homeHtml.includes('>Chats</span>') && homeHtml.includes('profileCompleteness')
+      && homeHtml.includes('processPhotoFile') && homeHtml.includes('DEMO PROFILE'));
 
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
