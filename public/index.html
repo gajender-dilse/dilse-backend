@@ -4,7 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#e63e6d" />
+<meta name="description" content="DilSe — Hindi-first dating app. Serious rishta, bina jhanjhat. Abhi sab free." />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="DilSe" />
 <title>DilSe — Dating App</title>
 <style>
   :root{
@@ -291,6 +299,18 @@
   .short-btn.on{color:#f59e0b}
   .demo-banner{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:10px 13px;font-size:13px;font-weight:700;line-height:1.5;margin-bottom:12px}
   @media (prefers-color-scheme: dark){.demo-banner{background:#2a1f08;border-color:#713f12;color:#fcd34d}}
+
+  /* PWA install banner */
+  .install-bar{display:none;margin:4px 18px 4px;background:var(--grad);color:#fff;border-radius:18px;
+    padding:13px 15px;align-items:center;gap:12px;box-shadow:var(--shadow)}
+  .install-bar.show{display:flex}
+  .install-bar img{width:44px;height:44px;border-radius:12px;flex:none}
+  .install-bar .tx{flex:1;min-width:0}
+  .install-bar b{display:block;font-size:15px;line-height:1.25}
+  .install-bar span{display:block;font-size:12.5px;opacity:.94;line-height:1.45;margin-top:2px}
+  .install-bar .go{flex:none;background:#fff;color:var(--rose-dark);font-weight:800;font-size:14px;
+    padding:11px 16px;border-radius:999px;min-height:44px}
+  .install-bar .x{flex:none;color:#fff;opacity:.9;font-size:18px;width:32px;height:44px}
 </style>
 </head>
 <body>
@@ -335,6 +355,12 @@
       <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
       <div class="name">Dil<span>Se</span></div>
       <div class="free-pill">SAB FREE</div><div class="free-pill" id="mode-pill" style="margin-left:6px;background:#6b7280">DEMO</div>
+    </div>
+    <div class="install-bar" id="install-bar">
+      <img src="/icon-192.png" alt="DilSe" width="44" height="44">
+      <div class="tx"><b>DilSe app install karo</b><span id="install-hint">Phone par app jaisa khulega, bina koi file download kiye.</span></div>
+      <button type="button" class="go" id="install-go">Install</button>
+      <button type="button" class="x" id="install-x" aria-label="Band karo">✕</button>
     </div>
 
     <div class="screens">
@@ -1378,6 +1404,54 @@ $("sw-notify").addEventListener("click",function(){
   this.classList.toggle("on");
   toast(this.classList.contains("on")?"Match ki khabar milegi.":"Match ki khabar band kar di.");
 });
+</script>
+
+<script>
+/* PWA: service worker + install prompt (APK warning wala jhanjhat khatm) */
+(function(){
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('/sw.js').catch(function(){});
+    });
+  }
+  var bar=document.getElementById('install-bar'), go=document.getElementById('install-go'),
+      hint=document.getElementById('install-hint'), deferred=null;
+  if(!bar) return;
+  var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var dismissed=false; try{dismissed=localStorage.getItem('dilse_install_dismissed')==='1';}catch(e){}
+  if(standalone||dismissed) return;
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPhone|iPad|iPod/.test(ua);
+  var isSafari=isIOS&&/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua);
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e; bar.classList.add('show');
+  });
+  window.addEventListener('appinstalled',function(){ bar.classList.remove('show'); });
+  if(isSafari){
+    hint.textContent='Neeche Share button dabao, phir "Add to Home Screen" chuno.';
+    go.textContent='Samajh gaya';
+    setTimeout(function(){bar.classList.add('show');},1200);
+  } else if(/Android/.test(ua)){
+    hint.textContent='Install dabao, ya Chrome menu (⋮) se "Install app / Add to Home screen" chuno.';
+    setTimeout(function(){ if(!deferred) bar.classList.add('show'); },2500);
+  }
+  go.addEventListener('click',function(){
+    if(deferred){
+      deferred.prompt();
+      deferred.userChoice.then(function(c){
+        if(c&&c.outcome==='accepted') bar.classList.remove('show');
+        deferred=null;
+      }).catch(function(){});
+    } else {
+      bar.classList.remove('show');
+      try{localStorage.setItem('dilse_install_dismissed','1');}catch(e){}
+    }
+  });
+  document.getElementById('install-x').addEventListener('click',function(){
+    bar.classList.remove('show');
+    try{localStorage.setItem('dilse_install_dismissed','1');}catch(e){}
+  });
+})();
 </script>
 </body>
 </html>
