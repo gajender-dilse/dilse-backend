@@ -1,0 +1,34 @@
+name: Unzip backend
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract backend zip to repo root
+        run: |
+          set -e
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -o dilse-backend.zip -d /tmp/extract
+          find /tmp/extract -maxdepth 3 -print
+          SRC=/tmp/extract
+          if [ ! -f "$SRC/server.js" ]; then
+            FOUND=$(find /tmp/extract -name server.js | head -n 1)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          cp -a "$SRC"/. .
+          rm -f dilse-backend.zip .env
+          rm -f *.db *.sqlite *.sqlite3
+          rm -f .github/workflows/unzip.yml
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract DilSe backend files" || echo "No changes to commit"
+          git push
