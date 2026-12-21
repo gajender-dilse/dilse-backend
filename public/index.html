@@ -446,6 +446,79 @@
   .bubble.them{border-bottom-left-radius:6px}
   .empty .ring{border-radius:18px}
   .toast{border-radius:10px;background:#211a1d}
+
+  /* ---------- Profile tab + real photos ---------- */
+  .art img,.ava img,.detail-art img,.profile-photo img,.photo-preview img,.drawer-head .ava img{
+    width:100%;height:100%;object-fit:cover;display:block}
+  .card .art img{object-position:center 28%}
+  .profile-top{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+  .profile-top h2{flex:1;margin:0;font-size:30px}
+  .profile-identity{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+  .profile-photo-wrap{position:relative;flex:none;width:104px;height:104px}
+  .profile-photo{width:104px;height:104px;border-radius:50%;padding:5px;overflow:hidden;
+    background:conic-gradient(var(--rose) calc(var(--pct,0)*1%),var(--line) 0)}
+  .profile-photo-inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:var(--surface2);border:3px solid var(--bg)}
+  .profile-photo-inner svg{width:100%;height:100%;display:block}
+  .profile-pct{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:var(--ink);
+    color:var(--bg);font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .photo-plus{position:absolute;right:-2px;bottom:4px;width:34px;height:34px;border-radius:50%;
+    background:var(--rose);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;
+    border:3px solid var(--bg);box-shadow:0 4px 14px rgba(33,26,29,.22)}
+  .profile-name{min-width:0;flex:1}
+  .profile-name h3{margin:0;font-size:25px;line-height:1.15;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .profile-name p{margin:5px 0 11px;color:var(--muted);font-size:13.5px;font-weight:650;line-height:1.45}
+  .complete-btn{border:1.5px solid var(--ink);border-radius:999px;padding:9px 15px;font-weight:750;
+    font-size:14px;background:var(--surface);min-height:42px}
+  .profile-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:2px 18px 6px;scrollbar-width:none}
+  .profile-tabs button{flex:none;border-radius:999px;padding:10px 15px;font-size:14.5px;font-weight:750;
+    color:var(--muted);background:transparent;min-height:42px}
+  .profile-tabs button.on{background:var(--ink);color:var(--bg)}
+  .boost-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  .boost-card{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:16px 14px;display:flex;gap:12px;align-items:center;min-height:92px}
+  .boost-ic{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);
+    display:grid;place-items:center;font-size:23px}
+  .boost-card b{display:block;font-size:16.5px;line-height:1.2}
+  .boost-card small{display:block;color:var(--muted);font-size:13px;font-weight:650;line-height:1.35;margin-top:3px}
+  .member-card{background:linear-gradient(180deg,#f7dc8d,#f0cd68);color:#2b2110;border-radius:18px;
+    padding:20px;margin-bottom:18px;border:1px solid #e2bd4f}
+  @media (prefers-color-scheme: dark){.member-card{background:linear-gradient(180deg,#e8c766,#d9b84f);color:#241b08}}
+  .member-kicker{display:inline-block;background:#211a1d;color:#f7dc8d;font-weight:900;letter-spacing:.04em;
+    padding:6px 10px;border-radius:7px;font-size:14px;transform:skewX(-6deg)}
+  .member-card h3{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:22px;margin:14px 0 7px}
+  .member-card p{margin:0 0 16px;line-height:1.55;font-size:15px;font-weight:600}
+  .member-card button{width:100%;background:#211a1d;color:#fff;border-radius:999px;padding:15px;
+    font-size:16px;font-weight:750;min-height:52px}
+  .features-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 0 6px}
+  .features-head h3{margin:0;font-size:20px}.features-head span{font-weight:800;color:var(--rose-dark);font-size:13.5px}
+  @media (prefers-color-scheme: dark){.features-head span{color:#e79ab2}}
+  .feature-list{margin-bottom:16px}
+  .feature-row{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px dotted var(--line)}
+  .feature-row:last-child{border-bottom:none}
+  .feature-row .grow{flex:1;font-weight:700;font-size:15px;line-height:1.4}
+  .feature-row small{display:block;color:var(--muted);font-weight:600;font-size:13px;margin-top:1px}
+  .feature-check{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface2);
+    color:var(--green);display:grid;place-items:center;font-weight:900}
+  .feature-included{flex:none;color:var(--green);font-size:12.5px;font-weight:850}
+  .photo-insight{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+  .photo-insight h3{margin:0 0 6px;font-size:19px}
+  .photo-insight p{margin:0;color:var(--muted);line-height:1.55;font-size:14.5px;font-weight:600}
+  .photo-upload{border:1.5px dashed var(--rose);background:var(--surface);border-radius:16px;
+    padding:16px;margin:0 auto 16px;max-width:360px;text-align:center}
+  .photo-preview{width:132px;height:165px;border-radius:16px;overflow:hidden;margin:0 auto 12px;
+    background:var(--surface2);display:grid;place-items:center;color:var(--muted);font-weight:700}
+  .photo-preview svg{width:100%;height:100%;display:block}
+  .photo-upload label{display:inline-flex;align-items:center;justify-content:center;min-height:48px;
+    padding:12px 18px;border-radius:12px;background:var(--rose);color:#fff;font-weight:750;cursor:pointer}
+  .photo-upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .photo-upload p{margin:10px 0 0;color:var(--muted);font-size:13px;line-height:1.5;font-weight:600}
+  .photo-remove{color:#dc2626;font-weight:750;padding:10px;min-height:44px}
+  .nav{padding-left:4px;padding-right:4px}
+  .nav button{font-size:10.5px;gap:2px;padding-left:1px;padding-right:1px}
+  .nav svg{width:23px;height:23px}
+  .nav .bdg{right:calc(50% - 20px)}
+  @media(max-width:360px){.profile-identity{gap:12px}.profile-photo-wrap,.profile-photo{width:92px;height:92px}
+    .profile-name h3{font-size:22px}.boost-card{padding:13px 10px}.boost-ic{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -636,10 +709,18 @@
           <button class="cta wiz-next" data-next="avatar">Aage badho →</button>
         </div>
 
-        <!-- Step: Avatar -->
+        <!-- Step: Photo -->
         <div class="wiz-step" data-step="avatar">
-          <h2>Apni profile image chuno</h2>
-          <p class="sub">Apni pasand ki style chuno — yahi tumhari profile par dikhegi.</p>
+          <h2>Apni asli photo lagao</h2>
+          <p class="sub">Photo front card par badi dikhegi. Saaf, roshni wali aur chehra dikhne wali photo sabse achhi rahegi.</p>
+          <div class="photo-upload">
+            <div class="photo-preview" id="ob-photo-preview">Photo yahan dikhegi</div>
+            <label for="ob-photo">Photo chuno</label>
+            <input id="ob-photo" type="file" accept="image/*">
+            <p>Photo phone par hi chhoti ho jayegi, phir profile ke saath save hogi.</p>
+            <button type="button" class="photo-remove" id="ob-photo-remove" style="display:none">Photo hatao</button>
+          </div>
+          <p class="fine" style="margin:0 0 12px">Photo nahi lagana chahte? Neeche Ladies / Gents image chun lo.</p>
           <div class="avatar-opts" id="ob-avatar"></div>
           <button class="cta wiz-next" data-next="interests">Aage badho →</button>
         </div>
@@ -689,12 +770,19 @@
         </div>
       </section>
 
-      <!-- Matches -->
-      <section class="screen" id="scr-matches">
-        <h2 class="sec-title">Tumhare matches</h2>
-        <p class="sec-sub">Jahan dono taraf se pasand ho, wahi match hai. Yahan se chat shuru karo.</p>
-        <div id="liked-wrap"></div>
+      <!-- People -->
+      <section class="screen" id="scr-people">
+        <h2 class="sec-title">People</h2>
+        <p class="sec-sub">Tumhare matches aur shortlist kiye hue log yahan milenge.</p>
+        <div id="shortlist-wrap"></div>
         <div id="match-list"></div>
+      </section>
+
+      <!-- Liked You -->
+      <section class="screen" id="scr-liked">
+        <h2 class="sec-title">Liked You</h2>
+        <p class="sec-sub">Jinhone tumhe pasand kiya hai. Inhe pasand karoge to turant match ho jayega.</p>
+        <div id="liked-wrap"></div>
       </section>
 
       <!-- Chat list -->
@@ -725,8 +813,14 @@
 
       <!-- Profile -->
       <section class="screen" id="scr-profile">
-        <h2 class="sec-title">Meri profile</h2>
-        <p class="sec-sub">Aisi dikhegi tumhari profile doosron ko.</p>
+        <div class="profile-top">
+          <h2>Profile</h2>
+          <button class="icon-btn" id="profile-help" aria-label="Help">?</button>
+          <button class="icon-btn" id="profile-settings" aria-label="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+        <input id="profile-photo-input" type="file" accept="image/*" style="display:none" aria-label="Profile photo chuno">
         <div id="my-profile"></div>
         <div class="stats">
           <div class="stat"><b id="st-likes">0</b><span>Pasand kiye</span></div>
@@ -745,7 +839,7 @@
             <span class="grow">Match ki khabar<small>Naya match aaye to batao</small></span>
             <button class="switch on" id="sw-notify" aria-label="Match ki khabar"></button></div>
         </div>
-        <div class="safety">
+        <div class="safety" id="profile-safety">
           <h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/></svg> Safe rehne ke niyam</h4>
           <ul>
             <li>Pehli baar hamesha public jagah par milo, dost ko bata kar jao.</li>
@@ -759,19 +853,22 @@
     </div>
 
     <!-- Bottom nav -->
-    <nav class="nav" id="nav">
-      <button data-scr="discover" class="on">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <span>Dhoondho</span></button>
-      <button data-scr="matches">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21s-5.5-3.6-7.3-6.8C-.4 11.9 1 9 3.6 9c1.5 0 2.5.8 3.2 1.8h2.4C10 9.8 11 9 12.4 9c2.6 0 4 2.9 2.9 5.2C13.5 17.4 8 21 8 21z" transform="translate(2.5,0) scale(.95)"/><path d="M17.5 3.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L14.6 5.6l2-.3z" fill="currentColor" stroke="none"/></svg>
-        <span>Matches</span><span class="bdg" id="bdg-matches" style="display:none">0</span></button>
-      <button data-scr="chats">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>
-        <span>Chat</span><span class="bdg" id="bdg-chats" style="display:none">0</span></button>
+    <nav class="nav" id="nav" aria-label="Main">
       <button data-scr="profile">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>
         <span>Profile</span></button>
+      <button data-scr="discover" class="on">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>
+        <span>Discover</span></button>
+      <button data-scr="people">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v10l-7 4-7-4V7z"/><path d="M8.5 11.5h7M8.5 15h4.5"/></svg>
+        <span>People</span><span class="bdg" id="bdg-matches" style="display:none">0</span></button>
+      <button data-scr="liked">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span>Liked You</span><span class="bdg" id="bdg-liked" style="display:none">0</span></button>
+      <button data-scr="chats">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>
+        <span>Chats</span><span class="bdg" id="bdg-chats" style="display:none">0</span></button>
     </nav>
 
     <!-- Filter sheet -->
@@ -1033,6 +1130,15 @@ function artFromAvatar(avatar,gender){
   return (gender==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[1]).art;
 }
 function myArt(){ return artFromAvatar(state.me&&state.me.avatar, state.me&&state.me.gender); }
+function validPhoto(photo){return typeof photo==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo)}
+function profileVisual(p){
+  if(p&&validPhoto(p.photo))return '<img src="'+p.photo+'" alt="'+esc(p.name||"Profile")+' ki photo">';
+  return avatarSVG((p&&p.art)||artFromAvatar(p&&p.avatar,p&&p.gender));
+}
+function myVisual(){
+  if(state.me&&validPhoto(state.me.photo))return '<img src="'+state.me.photo+'" alt="'+esc(state.me.name||"Meri")+' ki photo">';
+  return avatarSVG(myArt());
+}
 function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'}
 
 
@@ -1111,7 +1217,7 @@ function liveProfile(p){
   return { id:String(p.id), name:p.name, age:p.age, gender:p.gender,
     city:p.city||"", area:p.area||p.city||"", dist:"—", work:p.work||"",
     looking:p.looking||"", verified:!!p.verified, likesYou:!!p.likesYou, demo:!!p.demo,
-    profileCode:p.profileCode||"", avatar:p.avatar||"", spotlight:!!p.spotlight,
+    profileCode:p.profileCode||"", avatar:p.avatar||"", photo:validPhoto(p.photo)?p.photo:"", spotlight:!!p.spotlight,
     bio:p.bio||"", interests:p.interests||[],
     prompts:p.demo?[["Demo profile","Ye sample profile hai. Asli member judne par unki profile yahan dikhegi."]]:[],
     replies:[], art:artFor(p) };
@@ -1338,6 +1444,90 @@ $("ob-gender").querySelectorAll(".chip").forEach(function(c){
 chipGroup("f-show",false);chipGroup("f-looking",false);
 $("ob-adult").addEventListener("click",function(){this.classList.toggle("on")});
 var selectedAvatar="";
+
+var selectedPhoto="";
+function renderPhotoPreview(){
+  var box=$("ob-photo-preview"),rm=$("ob-photo-remove");
+  if(!box)return;
+  if(validPhoto(selectedPhoto)){
+    box.innerHTML='<img src="'+selectedPhoto+'" alt="Tumhari chuni hui photo">';
+    if(rm)rm.style.display="";
+  }else{
+    var gender=chipVal("ob-gender");
+    box.innerHTML=avatarSVG(artFromAvatar(selectedAvatar,gender));
+    if(rm)rm.style.display="none";
+  }
+}
+function processPhotoFile(file){
+  return new Promise(function(resolve,reject){
+    if(!file)return reject(new Error("Photo chuno pehle."));
+    if(file.type&&file.type.indexOf("image/")!==0)return reject(new Error("Ye photo file nahi hai. Gallery se photo chuno."));
+    if(file.size>20*1024*1024)return reject(new Error("Photo bahut badi hai. Dusri photo chuno."));
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){
+      try{
+        var targetW=720,targetH=900,scale=Math.max(targetW/img.naturalWidth,targetH/img.naturalHeight);
+        var cropW=targetW/scale,cropH=targetH/scale;
+        var sx=Math.max(0,(img.naturalWidth-cropW)/2),sy=Math.max(0,(img.naturalHeight-cropH)*0.28);
+        var widths=[720,640,560,480],qualities=[0.84,0.78,0.72,0.66,0.6],out="";
+        for(var wi=0;wi<widths.length&&!out;wi++){
+          var canvas=document.createElement("canvas");
+          canvas.width=widths[wi];canvas.height=Math.round(widths[wi]*1.25);
+          var ctx=canvas.getContext("2d");
+          ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,sx,sy,cropW,cropH,0,0,canvas.width,canvas.height);
+          for(var qi=0;qi<qualities.length;qi++){
+            var candidate=canvas.toDataURL("image/jpeg",qualities[qi]);
+            if(candidate.length<=235000){out=candidate;break}
+          }
+        }
+        URL.revokeObjectURL(url);
+        if(!out)return reject(new Error("Photo chhoti nahi ho payi. Dusri photo chuno."));
+        resolve(out);
+      }catch(e){URL.revokeObjectURL(url);reject(new Error("Photo khul nahi payi. Dusri photo chuno."));}
+    };
+    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error("Photo khul nahi payi. Dusri photo chuno."));};
+    img.src=url;
+  });
+}
+$("ob-photo").addEventListener("change",function(){
+  var file=this.files&&this.files[0],input=this;
+  if(!file)return;
+  toast("Photo taiyaar ho rahi hai…");
+  processPhotoFile(file).then(function(photo){
+    selectedPhoto=photo;renderPhotoPreview();saveDraft();
+    toast("Photo lag gayi. Profile banne par save ho jayegi.");
+  }).catch(function(e){toast(e.message)}).then(function(){input.value=""});
+});
+$("ob-photo-remove").addEventListener("click",function(){
+  selectedPhoto="";renderPhotoPreview();saveDraft();toast("Photo hata di.");
+});
+function saveMyPhoto(photo){
+  if(!state.me)return Promise.resolve();
+  var previous=state.me.photo||"";
+  state.me.photo=photo;selectedPhoto=photo;renderPhotoPreview();renderProfile();renderDrawer();
+  if(!LIVE.on||!LIVE.token){toast(photo?"Photo lag gayi.":"Photo hata di.");return Promise.resolve();}
+  var me=state.me;
+  return api("/api/profile",{method:"PUT",body:{
+    name:me.name,age:me.age,dob:me.dob||"",gender:me.gender,city:me.city,area:me.area||"",
+    work:me.work||"",bio:me.bio||"",interests:me.interests||[],looking:me.looking||"",
+    avatar:me.avatar||"",photo:photo,visible:me.visible!==false
+  }}).then(function(j){
+    if(j.profile){var code=me.profileCode,show=me.show;state.me=meFromLive(j.profile,code);state.me.show=show;}
+    selectedPhoto=state.me.photo||"";renderPhotoPreview();renderProfile();renderDrawer();
+    toast(photo?"Photo save ho gayi. Ab front card par dikhegi.":"Photo hata di.");
+  }).catch(function(e){
+    state.me.photo=previous;selectedPhoto=previous;renderPhotoPreview();renderProfile();renderDrawer();
+    toast(e.message||"Photo save nahi hui, phir try karo.");
+  });
+}
+$("profile-photo-input").addEventListener("change",function(){
+  var file=this.files&&this.files[0],input=this;
+  if(!file)return;
+  toast("Photo taiyaar ho rahi hai…");
+  processPhotoFile(file).then(saveMyPhoto).catch(function(e){toast(e.message)})
+    .then(function(){input.value=""});
+});
 function renderAvatarOpts(){
   $("ob-avatar").innerHTML=AVATAR_OPTS.map(function(o){
     return '<button type="button" class="avatar-opt'+(selectedAvatar===o.key?" on":"")+'" data-avatar="'+esc(o.key)+'" aria-label="'+esc(o.label)+'">'+avatarSVG(o.art)+'</button>';
@@ -1345,9 +1535,9 @@ function renderAvatarOpts(){
 }
 $("ob-avatar").addEventListener("click",function(e){
   var b=e.target.closest("[data-avatar]");if(!b)return;
-  selectedAvatar=b.getAttribute("data-avatar");renderAvatarOpts();
+  selectedAvatar=b.getAttribute("data-avatar");renderAvatarOpts();renderPhotoPreview();
 });
-renderAvatarOpts();
+renderAvatarOpts();renderPhotoPreview();
 
 /* Profile draft: refresh/app band ho jaye to bhara hua data na khoye.
    Password kabhi save nahi hota. Profile ban jane par draft saaf. */
@@ -1358,7 +1548,7 @@ function saveDraft(){
     name:$("ob-name").value,dob:$("ob-dob").value,city:$("ob-city").value,
     area:$("ob-area").value,work:$("ob-work").value,bio:$("ob-bio").value,
     gender:chipVal("ob-gender"),show:chipVal("ob-show"),looking:chipVal("ob-looking"),
-    interests:chipVals("ob-interests"),avatar:selectedAvatar,
+    interests:chipVals("ob-interests"),avatar:selectedAvatar,photo:selectedPhoto,
     adult:$("ob-adult").classList.contains("on"),at:Date.now()};
   lsSet("dilse_profile_draft",JSON.stringify(d));
 }
@@ -1378,6 +1568,7 @@ function restoreDraft(){
   if(d.interests)$("ob-interests").querySelectorAll(".chip").forEach(function(c){
     c.classList.toggle("on",d.interests.indexOf(c.getAttribute("data-v"))>-1);});
   if(d.avatar){selectedAvatar=d.avatar;renderAvatarOpts();}
+  if(validPhoto(d.photo)){selectedPhoto=d.photo;renderPhotoPreview();}
   if(d.adult)$("ob-adult").classList.add("on");
   if(d.identifier&&!WIZ.identifier)WIZ.identifier=d.identifier;
   if(d.method)WIZ.method=d.method;
@@ -1397,7 +1588,7 @@ function startApp(me){
     if(state.prefs.maxAge)state.filter.maxAge=state.prefs.maxAge;
     if(state.prefs.looking)state.filter.looking=state.prefs.looking;
   }
-  buildQueue();renderDeck();renderMatches();renderChats();renderProfile();renderDrawer();
+  buildQueue();renderDeck();renderMatches();renderLiked();renderChats();renderProfile();renderDrawer();
   $("nav").classList.add("show");
   $("btn-drawer").style.display="grid";
   showScreen("discover");
@@ -1409,14 +1600,14 @@ function formProfile(){
     city:$("ob-city").value,area:$("ob-area").value.trim(),work:$("ob-work").value.trim(),
     gender:chipVal("ob-gender"),show:chipVal("ob-show"),
     looking:chipVal("ob-looking"),interests:chipVals("ob-interests"),
-    avatar:selectedAvatar,
+    avatar:selectedAvatar,photo:selectedPhoto,
     bio:$("ob-bio").value.trim()||"Naya hoon yahan. Serious rishta dhoondh raha/rahi hoon, baat karke dekho."};
 }
 function meFromLive(p,code){
   return {name:p.name,age:p.age,dob:p.dob||"",city:p.city,area:p.area||"",work:p.work||"",
     gender:p.gender,show:(state.prefs&&state.prefs.gender)||oppositeShow(p.gender),looking:p.looking,
     interests:p.interests||[],bio:p.bio,verified:p.verified,
-    avatar:p.avatar||"",profileCode:p.profileCode||code||"",spotlight:!!p.spotlight};
+    avatar:p.avatar||"",photo:validPhoto(p.photo)?p.photo:"",profileCode:p.profileCode||code||"",spotlight:!!p.spotlight,visible:p.visible!==false};
 }
 function enterLive(me){
   return loadLiveData().catch(function(){ /* profile save ho gaya, app kholo */ })
@@ -1500,7 +1691,7 @@ $("ob-start").addEventListener("click",function(){
 $("ob-demo").addEventListener("click",function(){
   startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Ladki",looking:"Serious relationship",
     interests:["Chai","Cricket","Filmein"],bio:"DilSe dekh raha hoon.",
-    profileCode:"DS000000",avatar:AVATAR_OPTS[1].key});
+    profileCode:"DS000000",avatar:AVATAR_OPTS[1].key,photo:""});
 });
 function openEditProfile(){
   var me=state.me;if(!me)return;
@@ -1514,7 +1705,7 @@ function openEditProfile(){
   $("ob-interests").querySelectorAll(".chip").forEach(function(c){
     c.classList.toggle("on",(me.interests||[]).indexOf(c.getAttribute("data-v"))>-1);
   });
-  selectedAvatar=me.avatar||"";renderAvatarOpts();
+  selectedAvatar=me.avatar||"";selectedPhoto=validPhoto(me.photo)?me.photo:"";renderAvatarOpts();renderPhotoPreview();
   $("ob-adult").classList.add("on");
   $("ob-start").textContent="Profile save karo";
   closeDrawer();
@@ -1529,7 +1720,8 @@ function showScreen(name){
   document.querySelectorAll("#nav button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-scr")===name||(name==="thread"&&b.getAttribute("data-scr")==="chats"));
   });
-  if(name==="matches")renderMatches();
+  if(name==="people")renderMatches();
+  if(name==="liked")renderLiked();
   if(name==="chats")renderChats();
   if(name==="profile")renderProfile();
 }
@@ -1540,9 +1732,11 @@ $("nav").addEventListener("click",function(e){
 function updateBadges(){
   var m=state.matches.length,un=0;
   Object.keys(state.unread).forEach(function(k){un+=state.unread[k]});
-  var bm=$("bdg-matches"),bc=$("bdg-chats");
-  bm.style.display=m?"grid":"none";bm.textContent=m;
-  bc.style.display=un?"grid":"none";bc.textContent=un;
+  var liked=PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"}).length;
+  var bm=$("bdg-matches"),bc=$("bdg-chats"),bl=$("bdg-liked");
+  if(bm){bm.style.display=m?"grid":"none";bm.textContent=m;}
+  if(bl){bl.style.display=liked?"grid":"none";bl.textContent=liked;}
+  if(bc){bc.style.display=un?"grid":"none";bc.textContent=un;}
 }
 
 /* ---------- Discover deck ---------- */
@@ -1577,7 +1771,7 @@ $("btn-shortlist").addEventListener("click",function(){
   if(state.onlyShort&&!state.queue.length)toast("Shortlist khaali hai. Card par star dabakar add karo.");
 });
 function cardHTML(p){
-  return '<div class="art">'+avatarSVG(p.art)+'</div><div class="shade"></div>'
+  return '<div class="art">'+profileVisual(p)+'</div><div class="shade"></div>'
     +(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')
     +(p.spotlight?'<div class="spot-chip">✦ SPOTLIGHT</div>':"")
     +'<div class="stamp like">PASAND</div><div class="stamp nope">NAHI</div>'
@@ -1708,7 +1902,7 @@ $("deck").addEventListener("click",function(e){
 function openDetail(p){
   var common=p.interests.filter(function(i){return state.me&&state.me.interests.indexOf(i)>-1});
   $("detail-body").innerHTML='<div class="grab"></div>'
-    +'<div class="detail-art">'+avatarSVG(p.art)+(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')+'</div>'
+    +'<div class="detail-art">'+profileVisual(p)+(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')+'</div>'
     +'<h3 style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</h3>'
     +'<p style="color:var(--muted);font-weight:700;margin:0 0 12px">'+esc(p.area)+', '+esc(p.city)+' · '+p.dist+' km door · '+esc(p.work)+'</p>'
     +'<p style="line-height:1.65;margin:0 0 14px;font-size:15.5px">'+esc(p.bio)+'</p>'
@@ -1766,9 +1960,9 @@ $("f-apply").addEventListener("click",function(){
 var matchProfile=null;
 function showMatch(p){
   matchProfile=p;
-  $("match-avas").innerHTML='<div class="ava">'+avatarSVG(myArt())+'</div>'
+   $("match-avas").innerHTML='<div class="ava">'+myVisual()+'</div>'
     +'<div class="mh"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
-    +'<div class="ava b">'+avatarSVG(p.art)+'</div>';
+    +'<div class="ava b">'+profileVisual(p)+'</div>';
   $("match-text").textContent="Tumne aur "+p.name+" ne ek doosre ko pasand kiya. "
     +(p.demo?"Ye DEMO profile hai, isliye ye sample chat hai.":"Pehla message bhejo aur baat shuru karo.");
   $("ov-match").classList.add("show");
@@ -1786,36 +1980,52 @@ function lastMsg(id){
   for(var i=c.length-1;i>=0;i--)if(c[i].from!=="sys")return c[i].text;
   return "Chat shuru karo";
 }
-function renderMatches(){
-  var liked=PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"});
-  $("liked-wrap").innerHTML=liked.length
+function likedProfiles(){
+  return PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"});
+}
+function peopleRow(p){
+  return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+profileVisual(p)+'</button><span>'+esc(p.name)+'</span></div>';
+}
+function renderLiked(){
+  var liked=likedProfiles(),box=$("liked-wrap");
+  if(!box)return;
+  box.innerHTML=liked.length
     ?'<h3 style="margin:2px 0 10px;font-size:16.5px">Tumhe pasand karne wale <span style="color:var(--rose)">('+liked.length+')</span></h3>'
-     +'<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted);font-weight:600">Inhe pasand karoge to turant match ho jayega.</p>'
-     +'<div class="liked-row">'+liked.map(function(p){
-        return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+avatarSVG(p.art)+'</button><span>'+esc(p.name)+'</span></div>';
-      }).join("")+'</div>'
-    :"";
+     +'<div class="liked-row">'+liked.map(peopleRow).join("")+'</div>'
+     +liked.map(function(p){
+        return '<button class="list-item" data-liked="'+p.id+'"><span class="ava">'+profileVisual(p)+'</span>'
+          +'<span class="tx"><b>'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</b><p>'
+          +esc(p.area||"")+', '+esc(p.city)+(p.demo?" · DEMO PROFILE":"")+'</p></span><span class="chev">›</span></button>';
+      }).join("")
+    :'<div class="empty"><div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
+     +'<h3>Abhi kisi ne pasand nahi kiya</h3><p>Profile poori karo aur photo lagao. Koi pasand karega to yahan dikhega.</p>'
+     +'<button class="cta" id="liked-profile">Profile poori karo</button></div>';
+  var b=$("liked-profile");if(b)b.addEventListener("click",function(){showScreen("profile")});
+  updateBadges();
+}
+function renderMatches(){
   var shorted=PROFILES.filter(function(p){return state.shortlist[p.id]});
-  if(shorted.length){
-    $("liked-wrap").innerHTML += '<h3 style="margin:2px 0 10px;font-size:16.5px">Meri shortlist <span style="color:var(--amber)">('+shorted.length+')</span></h3>'
-      +'<div class="liked-row">'+shorted.map(function(p){
-        return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+avatarSVG(p.art)+'</button><span>'+esc(p.name)+'</span></div>';
-      }).join("")+'</div>';
-  }
+  var sw=$("shortlist-wrap");
+  if(sw)sw.innerHTML=shorted.length
+    ?'<h3 style="margin:2px 0 10px;font-size:16.5px">Meri shortlist <span style="color:var(--amber)">('+shorted.length+')</span></h3>'
+      +'<div class="liked-row">'+shorted.map(peopleRow).join("")+'</div>'
+    :"";
   var list=$("match-list");
   if(!state.matches.length){
     list.innerHTML='<div class="empty"><div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg></div>'
-      +'<h3>Abhi koi match nahi</h3><p>Dhoondho mein logo ko pasand karo. Jahan dono taraf se pasand hogi, wo match yahan dikhega.</p>'
+      +'<h3>Abhi koi match nahi</h3><p>Discover mein logo ko pasand karo. Jahan dono taraf se pasand hogi, wo match yahan dikhega.</p>'
       +'<button class="cta" id="go-discover">Log dekho</button></div>';
     var g=$("go-discover");if(g)g.addEventListener("click",function(){showScreen("discover")});
+    updateBadges();
     return;
   }
-  list.innerHTML=state.matches.map(function(id){
+  list.innerHTML='<h3 style="margin:2px 0 10px;font-size:16.5px">Tumhare matches</h3>'+state.matches.map(function(id){
     var p=profileById(id);if(!p)return"";
-    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+profileVisual(p)+'</span>'
       +'<span class="tx"><b>'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</b><p>'+esc(lastMsg(id))+'</p></span>'
       +(state.unread[id]?'<span class="unread">'+state.unread[id]+'</span>':"")+'</button>';
   }).join("");
+  updateBadges();
 }
 function renderChats(){
   var list=$("chat-list");
@@ -1828,7 +2038,7 @@ function renderChats(){
   }
   list.innerHTML=state.matches.map(function(id){
     var p=profileById(id);if(!p)return"";
-    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+    return '<button class="list-item" data-thread="'+id+'"><span class="ava">'+profileVisual(p)+'</span>'
       +'<span class="tx"><b>'+esc(p.name)+(p.verified?vbadge():"")+'</b><p>'+esc(lastMsg(id))+'</p></span>'
       +(state.unread[id]?'<span class="unread">'+state.unread[id]+'</span>':"")+'</button>';
   }).join("");
@@ -1853,7 +2063,7 @@ function openThread(id){
       if(state.threadId===id){renderMsgs();renderIce();}
     }).catch(function(e){toast(e.message)});
   }
-  $("thread-ava").innerHTML=avatarSVG(p.art);
+   $("thread-ava").innerHTML=profileVisual(p);
   $("thread-name").innerHTML=esc(p.name)+(p.verified?vbadge():"");
   $("thread-sub").textContent=p.area+", "+p.city+(p.demo?" · DEMO profile — sample chat":(LIVE.on?" · LIVE chat":" · Demo profile"));
   renderMsgs();renderIce();
@@ -1982,7 +2192,7 @@ $("thread-menu").addEventListener("click",function(){
 /* ---------- Shaadi-style side menu ---------- */
 function renderDrawer(){
   if(!state.me)return;
-  $("drawer-ava").innerHTML=avatarSVG(myArt());
+   $("drawer-ava").innerHTML=myVisual();
   $("drawer-name").textContent=state.me.name;
   $("drawer-id").textContent="ID - "+(state.me.profileCode||"DS000000");
 }
@@ -2100,7 +2310,7 @@ var MENU_PAGES={
       var box=$("sid-result");
       if(!/^DS\d{6}$/.test(code)){box.innerHTML='<p class="fine">Sahi ID likho — DS ke baad 6 ank, jaise DS123456.</p>';return}
       var showP=function(p){
-        box.innerHTML='<button class="list-item" id="sid-open"><span class="ava">'+avatarSVG(p.art)+'</span>'
+        box.innerHTML='<button class="list-item" id="sid-open"><span class="ava">'+profileVisual(p)+'</span>'
           +'<span class="tx"><b>'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</b>'
           +'<p>'+esc(p.area||"")+', '+esc(p.city)+' · ID '+esc(p.profileCode||code)+(p.demo?" · DEMO":"")+'</p></span></button>';
         $("sid-open").addEventListener("click",function(){
@@ -2144,7 +2354,7 @@ var MENU_PAGES={
       '<p class="sec-sub">Ye sirf ek basic/fun guna score hai (naam aur janam jaankari se) — asli kundli milan nahi hai. 36 mein se score dikh raha hai.</p>'
       +list.map(function(p){
         var k=kundliScore(p);
-        return '<button class="list-item" data-kundli="'+p.id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+        return '<button class="list-item" data-kundli="'+p.id+'"><span class="ava">'+profileVisual(p)+'</span>'
           +'<span class="tx"><b>'+esc(p.name)+', '+p.age+'</b><p>'
           +(k.common.length?"Dono ko pasand: "+esc(k.common.join(", ")):"Shauk alag hain, baat karke dekho")
           +(p.demo?" · DEMO":"")+'</p></span>'
@@ -2178,7 +2388,7 @@ var MENU_PAGES={
         api("/api/profile",{method:"PUT",body:{name:state.me.name,age:state.me.age,dob:state.me.dob,
           gender:state.me.gender,city:state.me.city,area:state.me.area,work:state.me.work,
           bio:state.me.bio,interests:state.me.interests,looking:state.me.looking,
-          avatar:state.me.avatar,visible:vis}}).catch(function(e){toast(e.message)});
+          avatar:state.me.avatar,photo:state.me.photo||"",visible:vis}}).catch(function(e){toast(e.message)});
       }
     });
     $("set-logout").addEventListener("click",function(){
@@ -2248,16 +2458,94 @@ document.querySelector(".member-banner").addEventListener("click",function(){
 });
 
 /* ---------- Profile tab ---------- */
+function profileCompleteness(me){
+  var score=0,missing=[];
+  if(validPhoto(me.photo))score+=25;else missing.push("asli photo");
+  if(me.name)score+=10;else missing.push("naam");
+  if(me.age)score+=10;
+  if(me.city)score+=10;else missing.push("sheher");
+  if(me.area)score+=5;else missing.push("area");
+  if(me.work)score+=10;else missing.push("kaam");
+  if(me.bio&&me.bio.length>=20)score+=15;else missing.push("apne baare mein 2 line");
+  if(me.interests&&me.interests.length>=3)score+=10;else missing.push("3 shauk");
+  if(me.looking)score+=5;else missing.push("kya dhoondh rahe ho");
+  return {score:Math.min(100,score),missing:missing};
+}
 function renderProfile(){
   if(!state.me)return;
-  var me=state.me;
-  $("my-profile").innerHTML='<div class="my-card"><div class="art">'+avatarSVG(myArt())+'</div>'
+  var me=state.me,comp=profileCompleteness(me),hasPhoto=validPhoto(me.photo);
+  var features=[
+    ["Unlimited likes","Roz jitna chaaho pasand karo"],
+    ["Tumhe pasand karne wale dekho","Liked You mein saaf dikhenge"],
+    ["Spotlight","24 ghante profile upar"],
+    ["Super Like","Kisi ko khaas pasand bhejo"],
+    ["Match ke baad chat","Bina membership ke baat karo"]
+  ];
+  $("my-profile").innerHTML=
+    '<div class="profile-identity">'
+    +'<div class="profile-photo-wrap"><button class="profile-photo" id="profile-photo-btn" style="--pct:'+comp.score+'" aria-label="Profile photo badlo">'
+    +'<span class="profile-photo-inner">'+myVisual()+'</span></button>'
+    +'<span class="profile-pct">'+comp.score+'%</span>'
+    +'<button class="photo-plus" id="profile-photo-plus" aria-label="Photo lagao">+</button></div>'
+    +'<div class="profile-name"><h3>'+esc(me.name)+(state.verified?vbadge():"")+'</h3>'
+    +'<p>'+esc(me.city||"")+(me.area?" · "+esc(me.area):"")+(me.profileCode?" · ID "+esc(me.profileCode):"")
+    +(state.verified?" · Demo tick":"")+(me.spotlight?" · Spotlight chalu":"")+'<br>'
+    +(comp.missing.length?"Baaki hai: "+esc(comp.missing.slice(0,3).join(", ")):"Profile poori hai. Bahut badhiya!")
+    +'</p><button class="complete-btn" id="profile-complete">'+(hasPhoto?"Complete profile":"Photo lagao")+'</button></div></div>'
+    +'<div class="profile-tabs" role="tablist">'
+    +'<button class="on" data-profile-tab="membership">Membership</button>'
+    +'<button data-profile-tab="photo">Photo insights</button>'
+    +'<button data-profile-tab="safety">Safety</button></div>'
+    +'<div class="boost-grid">'
+    +'<button class="boost-card" id="profile-spotlight"><span class="boost-ic">✦</span><span><b>Spotlight</b><small>'+(me.spotlight?"Abhi chalu hai":"Profile sabse upar")+'</small></span></button>'
+    +'<button class="boost-card" id="profile-super"><span class="boost-ic">★</span><span><b>Super Like</b><small>Khaas pasand bhejo</small></span></button>'
+    +'</div>'
+    +'<div class="member-card" id="profile-membership"><span class="member-kicker">DILSE FREE</span>'
+    +'<h3>Abhi sab free hai</h3><p>Membership baad mein aayegi. Abhi profile, likes, match, chat, Spotlight aur Super Like — sab bina paise ke khula hai.</p>'
+    +'<button id="profile-membership-btn">Free suvidhaayein dekho</button></div>'
+    +'<div class="features-head"><h3>Kya-kya shamil hai</h3><span>Abhi free</span></div>'
+    +'<div class="feature-list">'+features.map(function(f){
+        return '<div class="feature-row"><span class="grow">'+esc(f[0])+'<small>'+esc(f[1])+'</small></span>'
+          +'<span class="feature-included">Shamil hai</span><span class="feature-check">✓</span></div>';
+      }).join("")+'</div>'
+    +'<div class="photo-insight" id="profile-photo-insight"><h3>Photo insights</h3><p>'
+    +(hasPhoto?"Tumhari asli photo lagi hai aur Discover card par badi dikhegi. Chehra saaf dikhe to log zyada bharosa karte hain."
+              :"Abhi asli photo nahi lagi hai, isliye Ladies/Gents image dikh rahi hai. Photo lagane se profile zyada asli lagegi.")
+    +'</p><button class="complete-btn" id="profile-photo-change" style="margin-top:13px">'+(hasPhoto?"Photo badlo":"Photo lagao")+'</button>'
+    +(hasPhoto?' <button class="photo-remove" id="profile-photo-remove">Photo hatao</button>':"")
+    +'</div>'
+    +'<div class="my-card"><div class="art">'+myVisual()+'</div>'
     +'<div class="body"><h3>'+esc(me.name)+', '+me.age+(state.verified?vbadge():"")+'</h3>'
     +'<div class="meta">'+esc(me.city)+' · '+esc(me.looking)+(me.profileCode?' · ID '+esc(me.profileCode):"")+(me.spotlight?' · ✦ Spotlight chalu':"")+'</div>'
     +'<p class="bio">'+esc(me.bio)+'</p>'
     +'<div class="tags">'+me.interests.map(function(i){
         return '<span class="tag" style="background:var(--surface2);color:var(--rose-dark)">'+esc(i)+'</span>';
       }).join("")+'</div></div></div>';
+  var choosePhoto=function(){$("profile-photo-input").click()};
+  $("profile-photo-btn").addEventListener("click",choosePhoto);
+  $("profile-photo-plus").addEventListener("click",choosePhoto);
+  $("profile-photo-change").addEventListener("click",choosePhoto);
+  $("profile-complete").addEventListener("click",function(){
+    if(hasPhoto)openEditProfile();else choosePhoto();
+  });
+  var remove=$("profile-photo-remove");
+  if(remove)remove.addEventListener("click",function(){saveMyPhoto("")});
+  $("profile-spotlight").addEventListener("click",function(){MENU_PAGES.spotlight()});
+  $("profile-super").addEventListener("click",function(){
+    showScreen("discover");toast("Jise khaas pasand karna hai, uske card par star dabao.");
+  });
+  $("profile-membership-btn").addEventListener("click",function(){MENU_PAGES.membership()});
+  $("my-profile").querySelectorAll("[data-profile-tab]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $("my-profile").querySelectorAll("[data-profile-tab]").forEach(function(x){x.classList.remove("on")});
+      b.classList.add("on");
+      var tab=b.getAttribute("data-profile-tab"),target=null;
+      if(tab==="membership")target=$("profile-membership");
+      if(tab==="photo")target=$("profile-photo-insight");
+      if(tab==="safety")target=$("profile-safety");
+      if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
   $("st-likes").textContent=state.likes;
   $("st-matches").textContent=state.matches.length;
   $("st-super").textContent=state.supers;
@@ -2265,6 +2553,8 @@ function renderProfile(){
     ?'Demo tick laga hai<small>Asli selfie verification jald aayega</small>'
     :'Verification karo<small>Selfie se neela tick milega, bharosa badhega</small>';
 }
+$("profile-help").addEventListener("click",function(){MENU_PAGES.help()});
+$("profile-settings").addEventListener("click",function(){MENU_PAGES.settings()});
 $("m-edit").addEventListener("click",openEditProfile);
 $("m-verify").addEventListener("click",function(){
   if(state.verified){toast("Demo tick pehle se laga hai.");return}
