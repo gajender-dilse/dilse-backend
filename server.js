@@ -30,6 +30,27 @@ try { ADMIN_HTML = fs.readFileSync(ADMIN_PATH); } catch { ADMIN_HTML = null; }
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const ADMIN_PASSWORD_HASH = 'scrypt$b64d3419d4a0e252c3c85f8f85478db4$bacd23402318981055a5e88d583254fc43e062bb45909d1484e6d3bbf90f73f290be8a5b2c7d7de47abeea48a70c62f16b7e0d9b0b2513d2c3a8701349f42bd8';
 const ADMIN_SESSION_HOURS = Number(process.env.ADMIN_SESSION_HOURS || 24);
+// OAuth login (Google/Facebook/Instagram/Apple). Har provider tabhi chalega
+// jab uske env client id/secret set honge; warna button saaf message dega,
+// fake login kabhi nahi hoga. PUBLIC_BASE_URL live domain ke liye set karo,
+// jaise https://dilse-backend-p768.onrender.com (redirect URL isi se banta hai).
+const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || '').replace(/\/+$/, '');
+const OAUTH = {
+  google: { label: 'Google', clientId: process.env.GOOGLE_CLIENT_ID || '', clientSecret: process.env.GOOGLE_CLIENT_SECRET || '' },
+  facebook: { label: 'Facebook', clientId: process.env.FACEBOOK_CLIENT_ID || process.env.FACEBOOK_APP_ID || '', clientSecret: process.env.FACEBOOK_CLIENT_SECRET || process.env.FACEBOOK_APP_SECRET || '' },
+  instagram: { label: 'Instagram', clientId: process.env.INSTAGRAM_CLIENT_ID || process.env.INSTAGRAM_APP_ID || '', clientSecret: process.env.INSTAGRAM_CLIENT_SECRET || process.env.INSTAGRAM_APP_SECRET || '' },
+  apple: {
+    label: 'Apple ID', clientId: process.env.APPLE_CLIENT_ID || process.env.APPLE_SERVICE_ID || '',
+    teamId: process.env.APPLE_TEAM_ID || '', keyId: process.env.APPLE_KEY_ID || '',
+    privateKey: (process.env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  },
+};
+function oauthConfigured(provider) {
+  const c = OAUTH[provider];
+  if (!c) return false;
+  if (provider === 'apple') return !!(c.clientId && c.teamId && c.keyId && c.privateKey);
+  return !!(c.clientId && c.clientSecret);
+}
 // PWA files (manifest, service worker, icons) — fixed allowlist only,
 // fixed paths, no user input, so no path traversal.
 const STATIC_FILES = {
@@ -118,6 +139,21 @@ db.exec(`
     expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS oauth_accounts (
+    provider TEXT NOT NULL,
+    provider_user_id TEXT NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    email TEXT NOT NULL DEFAULT '',
+    display_name TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (provider, provider_user_id)
+  );
+  CREATE TABLE IF NOT EXISTS oauth_states (
+    state_hash TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS admin_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
@@ -148,7 +184,11 @@ function verifyPassword(password, stored) {
 function normaliseIdentifier(raw) {
   const v = String(raw || '').trim().toLowerCase();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return v;                 // email
-  const digits = v.replace(/[^\d]/g, '');
+  let digits = v.replace(/[^\d]/g, '');
+  // Indian mobile ek hi roop mein rakho: 9876543210, 09876543210 aur
+  // +91 98765 43210 — teeno ek hi account hain.
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+  if (digits.length === 10 && /^[6-9]/.test(digits)) digits = '91' + digits;
   if (digits.length >= 10 && digits.length <= 15) return '+' + digits; // phone
   return null;
 }
@@ -319,6 +359,178 @@ function adminLoginFailed(ip) {
   adminLoginFails.set(ip, e);
 }
 
+
+/* ---- OAuth helpers (Google / Facebook / Instagram / Apple) ---- */
+function publicBaseUrl(req) {
+  if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL;
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim()
+    || (req.socket.encrypted ? 'https' : 'http');
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+const oauthRedirectUri = (req, provider) => `${publicBaseUrl(req)}/auth/${provider}/callback`;
+function createOAuthState(provider) {
+  const state = crypto.randomBytes(32).toString('base64url');
+  const expires = new Date(Date.now() + 10 * 60e3).toISOString();
+  db.prepare('INSERT INTO oauth_states (state_hash,provider,expires_at,created_at) VALUES (?,?,?,?)')
+    .run(sha256(state), provider, expires, now());
+  return state;
+}
+function consumeOAuthState(provider, state) {
+  if (!state) return false;
+  const row = db.prepare('SELECT * FROM oauth_states WHERE state_hash=?').get(sha256(state));
+  if (!row) return false;
+  db.prepare('DELETE FROM oauth_states WHERE state_hash=?').run(row.state_hash);
+  return row.provider === provider && new Date(row.expires_at).getTime() >= Date.now();
+}
+function oauthAuthorizeUrl(req, provider, state) {
+  const c = OAUTH[provider];
+  const redirect = oauthRedirectUri(req, provider);
+  const q = new URLSearchParams({ client_id: c.clientId, redirect_uri: redirect, response_type: 'code', state });
+  if (provider === 'google') {
+    q.set('scope', 'openid email profile');
+    q.set('access_type', 'online');
+    q.set('prompt', 'select_account');
+    return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
+  }
+  if (provider === 'facebook') {
+    q.set('scope', 'public_profile,email');
+    return `https://www.facebook.com/v21.0/dialog/oauth?${q}`;
+  }
+  if (provider === 'instagram') {
+    q.set('scope', 'instagram_business_basic');
+    return `https://www.instagram.com/oauth/authorize?${q}`;
+  }
+  if (provider === 'apple') {
+    q.set('scope', 'name email');
+    q.set('response_mode', 'form_post');
+    return `https://appleid.apple.com/auth/authorize?${q}`;
+  }
+  return null;
+}
+async function fetchJson(url, options) {
+  const res = await fetch(url, options);
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch { /* provider ne JSON nahi diya */ }
+  if (!res.ok || !json) throw new Error(`OAuth provider error (${res.status})`);
+  return json;
+}
+const formBody = (obj) => new URLSearchParams(obj).toString();
+const formHeaders = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
+function b64urlJson(part) {
+  return JSON.parse(Buffer.from(part.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
+}
+function appleClientSecret() {
+  const c = OAUTH.apple;
+  const enc = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const header = enc({ alg: 'ES256', kid: c.keyId, typ: 'JWT' });
+  const issued = Math.floor(Date.now() / 1000);
+  const payload = enc({ iss: c.teamId, iat: issued, exp: issued + 3600, aud: 'https://appleid.apple.com', sub: c.clientId });
+  const unsigned = `${header}.${payload}`;
+  const signer = crypto.createSign('SHA256');
+  signer.update(unsigned); signer.end();
+  const signature = signer.sign({ key: c.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return `${unsigned}.${signature}`;
+}
+async function verifyAppleIdToken(idToken) {
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('Apple token sahi nahi hai');
+  const header = b64urlJson(parts[0]);
+  const payload = b64urlJson(parts[1]);
+  const keys = await fetchJson('https://appleid.apple.com/auth/keys');
+  const jwk = (keys.keys || []).find((k) => k.kid === header.kid);
+  if (!jwk) throw new Error('Apple key nahi mili');
+  const verifier = crypto.createVerify('RSA-SHA256');
+  verifier.update(`${parts[0]}.${parts[1]}`); verifier.end();
+  const ok = verifier.verify(crypto.createPublicKey({ key: jwk, format: 'jwk' }),
+    Buffer.from(parts[2].replace(/-/g, '+').replace(/_/g, '/'), 'base64'));
+  if (!ok || payload.iss !== 'https://appleid.apple.com' || payload.aud !== OAUTH.apple.clientId
+      || !payload.sub || Number(payload.exp) * 1000 < Date.now()) {
+    throw new Error('Apple login verify nahi hua');
+  }
+  return payload;
+}
+async function oauthProfile(req, provider, code, appleUserJson) {
+  const c = OAUTH[provider];
+  const redirect = oauthRedirectUri(req, provider);
+  if (provider === 'google') {
+    const token = await fetchJson('https://oauth2.googleapis.com/token', {
+      method: 'POST', headers: formHeaders,
+      body: formBody({ code, client_id: c.clientId, client_secret: c.clientSecret, redirect_uri: redirect, grant_type: 'authorization_code' }),
+    });
+    const me = await fetchJson('https://openidconnect.googleapis.com/v1/userinfo', {
+      headers: { Authorization: `Bearer ${token.access_token}` },
+    });
+    return { id: String(me.sub), email: me.email || '', emailVerified: me.email_verified === true || me.email_verified === 'true', name: me.name || '' };
+  }
+  if (provider === 'facebook') {
+    const token = await fetchJson('https://graph.facebook.com/v21.0/oauth/access_token?' + new URLSearchParams({
+      client_id: c.clientId, client_secret: c.clientSecret, redirect_uri: redirect, code,
+    }));
+    const me = await fetchJson('https://graph.facebook.com/me?' + new URLSearchParams({
+      fields: 'id,name,email', access_token: token.access_token,
+    }));
+    // Facebook email account se juda hota hai; phir bhi linking sirf tab jab
+    // email maujood ho (neeche existing-account link isi par hota hai).
+    return { id: String(me.id), email: me.email || '', emailVerified: !!me.email, name: me.name || '' };
+  }
+  if (provider === 'instagram') {
+    const token = await fetchJson('https://api.instagram.com/oauth/access_token', {
+      method: 'POST', headers: formHeaders,
+      body: formBody({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: 'authorization_code', redirect_uri: redirect, code }),
+    });
+    const me = await fetchJson('https://graph.instagram.com/me?' + new URLSearchParams({
+      fields: 'id,username,name', access_token: token.access_token,
+    }));
+    return { id: String(me.id || token.user_id), email: '', emailVerified: false, name: me.name || me.username || '' };
+  }
+  if (provider === 'apple') {
+    const token = await fetchJson('https://appleid.apple.com/auth/token', {
+      method: 'POST', headers: formHeaders,
+      body: formBody({ client_id: c.clientId, client_secret: appleClientSecret(), code, grant_type: 'authorization_code', redirect_uri: redirect }),
+    });
+    const claims = await verifyAppleIdToken(token.id_token);
+    let name = '';
+    try {
+      const parsed = appleUserJson ? JSON.parse(appleUserJson) : null;
+      if (parsed && parsed.name) name = [parsed.name.firstName, parsed.name.lastName].filter(Boolean).join(' ');
+    } catch { /* Apple naam sirf pehli baar bhejta hai */ }
+    return {
+      id: String(claims.sub), email: claims.email || '',
+      emailVerified: claims.email_verified === true || claims.email_verified === 'true', name,
+    };
+  }
+  throw new Error('Provider nahi mila');
+}
+function loginWithOAuth(provider, profile) {
+  const linked = db.prepare('SELECT user_id FROM oauth_accounts WHERE provider=? AND provider_user_id=?')
+    .get(provider, profile.id);
+  let userId = linked ? linked.user_id : null;
+  if (!userId && profile.email && profile.emailVerified) {
+    const byEmail = db.prepare('SELECT id FROM users WHERE identifier=?').get(profile.email.toLowerCase());
+    if (byEmail) userId = byEmail.id;
+  }
+  if (!userId) {
+    userId = uid();
+    const identifier = `oauth+${provider}+${profile.id}@dilse.local`.toLowerCase();
+    // Password login is account par band hai: random hash, kisi ko pata nahi.
+    db.prepare('INSERT INTO users (id,identifier,password_hash,created_at) VALUES (?,?,?,?)')
+      .run(userId, identifier, hashPassword(crypto.randomBytes(32).toString('hex')), now());
+  }
+  const user = db.prepare('SELECT admin_blocked FROM users WHERE id=?').get(userId);
+  if (user && user.admin_blocked) throw Object.assign(new Error('Tumhara account band kar diya gaya hai'), { status: 403 });
+  db.prepare(`INSERT INTO oauth_accounts (provider,provider_user_id,user_id,email,display_name,created_at)
+    VALUES (?,?,?,?,?,?) ON CONFLICT(provider,provider_user_id) DO UPDATE SET
+    email=excluded.email, display_name=excluded.display_name`)
+    .run(provider, profile.id, userId, cleanStr(profile.email, 120), cleanStr(profile.name, 80), now());
+  return { userId, token: createSession(userId), profile: publicProfile(getProfile(userId)), name: profile.name || '' };
+}
+function redirectHome(res, hash) {
+  res.writeHead(302, { Location: `/#${hash}`, 'Cache-Control': 'no-store' });
+  res.end();
+}
+
 /* ---------------- HTTP plumbing ---------------- */
 function send(res, status, body) {
   const data = JSON.stringify(body);
@@ -396,6 +608,65 @@ async function handle(req, res) {
       'X-Robots-Tag': 'noindex, nofollow',
     });
     return res.end(ADMIN_HTML);
+  }
+
+
+  /* ---- OAuth login routes ---- */
+  if (route === 'GET /api/auth/providers') {
+    return send(res, 200, { ok: true, providers: {
+      mobile: true, email: true,
+      google: oauthConfigured('google'), facebook: oauthConfigured('facebook'),
+      instagram: oauthConfigured('instagram'), apple: oauthConfigured('apple'),
+    }});
+  }
+  const oauthStart = url.pathname.match(/^\/auth\/(google|facebook|instagram|apple)\/start$/);
+  if (oauthStart && req.method === 'GET') {
+    const provider = oauthStart[1];
+    if (!oauthConfigured(provider)) {
+      return redirectHome(res, 'oauth_error=' + encodeURIComponent(
+        `${OAUTH[provider].label} login abhi setup ho raha hai, mobile se login karo.`));
+    }
+    const state = createOAuthState(provider);
+    res.writeHead(302, { Location: oauthAuthorizeUrl(req, provider, state), 'Cache-Control': 'no-store' });
+    return res.end();
+  }
+  const oauthCallback = url.pathname.match(/^\/auth\/(google|facebook|instagram|apple)\/callback$/);
+  if (oauthCallback && (req.method === 'GET' || req.method === 'POST')) {
+    const provider = oauthCallback[1];
+    try {
+      let code = url.searchParams.get('code') || '';
+      let state = url.searchParams.get('state') || '';
+      let appleUser = '';
+      if (req.method === 'POST') { // Apple form_post
+        const raw = await new Promise((resolve, reject) => {
+          let size = 0; const chunks = [];
+          req.on('data', (ch) => { size += ch.length; if (size > 64 * 1024) { reject(new Error('Body bahut bada hai')); req.destroy(); } else chunks.push(ch); });
+          req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+          req.on('error', reject);
+        });
+        const form = new URLSearchParams(raw);
+        code = form.get('code') || code;
+        state = form.get('state') || state;
+        appleUser = form.get('user') || '';
+        if (form.get('error')) throw new Error('Login cancel ho gaya');
+      }
+      if (url.searchParams.get('error')) throw new Error('Login cancel ho gaya');
+      if (!oauthConfigured(provider)) throw new Error(`${OAUTH[provider].label} login abhi setup ho raha hai, mobile se login karo.`);
+      if (!code || !consumeOAuthState(provider, state)) throw new Error('Login phir se try karo');
+      const profile = await oauthProfile(req, provider, code, appleUser);
+      if (!profile.id) throw new Error('Login verify nahi hua');
+      const result = loginWithOAuth(provider, profile);
+      const hash = new URLSearchParams({
+        oauth_token: result.token, oauth_provider: provider,
+        profile_complete: result.profile ? '1' : '0',
+        oauth_name: result.name || '',
+      }).toString();
+      return redirectHome(res, hash);
+    } catch (err) {
+      console.error('OAuth callback fail:', provider, err.message);
+      return redirectHome(res, 'oauth_error=' + encodeURIComponent(
+        err.status === 403 ? err.message : 'Login nahi hua. Mobile number se login karo, ya phir try karo.'));
+    }
   }
 
   const body = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : {};

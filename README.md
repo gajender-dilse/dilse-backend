@@ -168,3 +168,49 @@ Owner access ke liye alag admin page hai: **`/admin`**
 - Dhyaan do: free hosting par database `/tmp` mein hai, restart/redeploy par
   reset ho sakta hai — tab panel se badla password bhi reset hokar env/code
   wala password phir chalega. Permanent disk wali hosting par ye nahi hoga.
+
+## Login options (mobile / Google / Facebook / Instagram / Apple)
+
+Pehli screen par bade DilSe logo ke neeche login buttons hain:
+**Mobile number, Google, Facebook, Instagram, Apple ID, Email** — bilkul
+badi dating apps jaisa style, lekin DilSe ki apni branding.
+
+### Abhi kya chalta hai (bina kisi setup ke)
+
+- **Mobile number + password** aur **Email + password** — register/login
+  dono chalte hain. OTP abhi nahi hai, kyunki OTP ke liye SMS bhejne wali
+  paid service lagegi; app mein jhootha OTP nahi dikhaya jata.
+- Social buttons (Google/Facebook/Instagram/Apple) dabane par, jab tak
+  neeche wala setup nahi hota, saaf message aata hai:
+  *"ye login abhi setup ho raha hai, mobile se login karo"* — fake login
+  kabhi nahi hota.
+
+### Social login chalu karne ke liye (owner/Muse ko ye banana hoga)
+
+Har provider ke developer console mein ek app banana hoga, phir uski
+client ID/secret Render dashboard mein **Environment** mein daalni hogi.
+Redirect/callback URL bilkul yehi rakhna (live domain ke hisaab se):
+
+| Provider | Developer console | Env vars (Render mein daalo) | Redirect URL |
+|---|---|---|---|
+| Google | console.cloud.google.com → APIs & Services → Credentials → OAuth client ID (Web) | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `https://dilse-backend-p768.onrender.com/auth/google/callback` |
+| Facebook | developers.facebook.com → Create App → Facebook Login | `FACEBOOK_CLIENT_ID` (App ID), `FACEBOOK_CLIENT_SECRET` (App Secret) | `https://dilse-backend-p768.onrender.com/auth/facebook/callback` |
+| Instagram | developers.facebook.com → Create App → Instagram API with Instagram Login | `INSTAGRAM_CLIENT_ID`, `INSTAGRAM_CLIENT_SECRET` | `https://dilse-backend-p768.onrender.com/auth/instagram/callback` |
+| Apple ID | developer.apple.com → Certificates, IDs & Profiles → Services ID + Sign in with Apple key (.p8) | `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (.p8 file ka pura text) | `https://dilse-backend-p768.onrender.com/auth/apple/callback` |
+
+Saath mein ye bhi set karo taaki redirect URL hamesha sahi bane:
+
+- `PUBLIC_BASE_URL=https://dilse-backend-p768.onrender.com`
+
+Notes:
+
+- **Apple** ke liye paid Apple Developer account ($99/saal) chahiye hota hai.
+- **Facebook/Instagram** login aam public ke liye chalu karne se pehle Meta
+  ka app review lag sakta hai (email permission ke liye). Instagram se
+  email nahi milta, sirf username/naam milta hai.
+- **Google** sabse asaan hai: OAuth consent screen + Web client banate hi
+  chalu ho jayega.
+- Social login se naya account apne aap ban jata hai; pehli baar profile
+  bharna hoga (umar 18+ wahi check hoti hai). Agar wahi verified email
+  pehle se DilSe par hai to account usi se jud jata hai.
+- Kaunsi login chalu hai, ye `GET /api/auth/providers` se pata chalta hai.
