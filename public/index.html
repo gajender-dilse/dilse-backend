@@ -990,6 +990,7 @@ function setModeUI(){
     : "DilSe demo version · Sample profiles ke saath · Backend judte hi sab save hoga, aur tab bhi sab free rahega.";
 }
 function artFor(p){ return artFromAvatar(p.avatar, p.gender); }
+function oppositeShow(g){ return g==="Ladka"?"Ladki":g==="Ladki"?"Ladka":"Sab"; }
 function liveProfile(p){
   return { id:String(p.id), name:p.name, age:p.age, gender:p.gender,
     city:p.city||"", area:p.area||p.city||"", dist:"—", work:p.work||"",
@@ -1004,7 +1005,7 @@ function loadLiveData(){
   var qs = "?limit=50&maxAge="+encodeURIComponent(f.maxAge||99)
     + (state.prefs&&state.prefs.minAge ? "&minAge="+encodeURIComponent(state.prefs.minAge) : "")
     + (f.city ? "&city="+encodeURIComponent(f.city) : "")
-    + (f.show && f.show!=="Sab" ? "&gender="+encodeURIComponent(f.show) : "")
+    + "&gender="+encodeURIComponent(f.show||"Sab")
     + (f.looking ? "&looking="+encodeURIComponent(f.looking) : "");
   return Promise.all([ api("/api/discover"+qs), api("/api/matches"),
       api("/api/liked-you").catch(function(){return {profiles:[]}}) ]).then(function(res){
@@ -1205,6 +1206,9 @@ function chipVals(id){var out=[];$(id).querySelectorAll(".chip.on").forEach(func
 function setChip(id,v){$(id).querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===v)})}
 $("ob-interests").innerHTML=INTERESTS.map(function(i){return '<button type="button" class="chip" data-v="'+esc(i)+'">'+esc(i)+'</button>'}).join("");
 chipGroup("ob-gender",false);chipGroup("ob-show",false);chipGroup("ob-looking",false);chipGroup("ob-interests",true);
+$("ob-gender").querySelectorAll(".chip").forEach(function(c){
+  c.addEventListener("click",function(){ setChip("ob-show",oppositeShow(c.getAttribute("data-v"))); });
+});
 chipGroup("f-show",false);chipGroup("f-looking",false);
 $("ob-adult").addEventListener("click",function(){this.classList.toggle("on")});
 var selectedAvatar="";
@@ -1220,7 +1224,7 @@ $("ob-avatar").addEventListener("click",function(e){
 renderAvatarOpts();
 function startApp(me){
   state.me=me;state.onboarded=true;
-  state.filter.show=me.show||"Sab";
+  state.filter.show=me.show||oppositeShow(me.gender);
   if(state.prefs){
     if(state.prefs.gender)state.filter.show=state.prefs.gender;
     if(state.prefs.city)state.filter.city=state.prefs.city;
@@ -1244,7 +1248,7 @@ function formProfile(){
 }
 function meFromLive(p,code){
   return {name:p.name,age:p.age,dob:p.dob||"",city:p.city,area:p.area||"",work:p.work||"",
-    gender:p.gender,show:(state.prefs&&state.prefs.gender)||"Sab",looking:p.looking,
+    gender:p.gender,show:(state.prefs&&state.prefs.gender)||oppositeShow(p.gender),looking:p.looking,
     interests:p.interests||[],bio:p.bio,verified:p.verified,
     avatar:p.avatar||"",profileCode:p.profileCode||code||"",spotlight:!!p.spotlight};
 }
@@ -1280,9 +1284,17 @@ $("ob-start").addEventListener("click",function(){
   if(state.me&&state.me.profileCode)me.profileCode=state.me.profileCode;
   if(!LIVE.on){ startApp(me); return; }
   var saveProfile=function(){
+    var showChoice=me.show||oppositeShow(me.gender);
     return api("/api/profile",{method:"PUT",body:me}).then(function(j){
       if(j.profile)me=meFromLive(j.profile,me.profileCode);
-      return enterLive(me);
+      me.show=showChoice;
+      var pr=state.prefs||{minAge:18,maxAge:99,city:"",looking:""};
+      var prefs={minAge:pr.minAge||18,maxAge:pr.maxAge||99,city:pr.city||"",
+        gender:showChoice,looking:pr.looking||""};
+      return api("/api/partner-preferences",{method:"PUT",body:prefs})
+        .then(function(j2){ state.prefs=j2.partnerPreferences||prefs; })
+        .catch(function(){})
+        .then(function(){ return enterLive(me); });
     });
   };
   var flow;
@@ -1299,7 +1311,7 @@ $("ob-start").addEventListener("click",function(){
   flow.catch(function(e){ showObError(e.message); });
 });
 $("ob-demo").addEventListener("click",function(){
-  startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Sab",looking:"Serious relationship",
+  startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Ladki",looking:"Serious relationship",
     interests:["Chai","Cricket","Filmein"],bio:"Demo profile — bina naam diye app dekh raha hoon.",
     profileCode:"DS000000",avatar:AVATAR_OPTS[4].key});
 });
@@ -1311,7 +1323,7 @@ function openEditProfile(){
   if(!me.dob&&me.age){var y=new Date().getFullYear()-me.age;$("ob-dob").value=y+"-01-01";}
   $("ob-city").value=me.city||"Delhi";$("ob-area").value=me.area||"";
   $("ob-work").value=me.work||"";$("ob-bio").value=me.bio||"";
-  setChip("ob-gender",me.gender);setChip("ob-show",me.show||"Sab");setChip("ob-looking",me.looking);
+  setChip("ob-gender",me.gender);setChip("ob-show",me.show||oppositeShow(me.gender));setChip("ob-looking",me.looking);
   $("ob-interests").querySelectorAll(".chip").forEach(function(c){
     c.classList.toggle("on",(me.interests||[]).indexOf(c.getAttribute("data-v"))>-1);
   });
@@ -1677,6 +1689,62 @@ function renderMsgs(){
   }).join("");
   var box=$("msgs");box.scrollTop=box.scrollHeight;
 }
+function demoReplyOffline(p,text,chat){
+  var sent=chat.filter(function(m){return m.from==="them"}).map(function(m){return m.text});
+  var last=sent[sent.length-1]||"";
+  var t=" "+String(text||"").toLowerCase()+" ";
+  function has(){for(var i=0;i<arguments.length;i++)if(t.indexOf(arguments[i])>-1)return true;return false}
+  function pick(list){
+    var start=(sent.length+String(text).length)%list.length;
+    for(var i=0;i<list.length;i++){var c=list[(start+i)%list.length];if(sent.indexOf(c)===-1)return c}
+    return list[start]+" Waise, "+(p.interests[0]||"chai").toLowerCase()+" pasand hai tumhe?";
+  }
+  if(has("bola na","ek hi","baar baar","repeat"))
+    return pick(["Sorry! Sahi keh rahe ho, repeat ho raha tha. Topic badalte hain — "+(p.interests[0]||"chai")+" pasand hai?",
+      "Haan, samajh gayi, meri galti. Ab nayi baat — aaj ka din kaisa raha?"]);
+  if(has("shaadi","shadi","rishta")){
+    if(has("nahi","nhi"))return pick(["Koi baat nahi, shaadi ki jaldi nahi hai. Pehle dosti karte hain — tum kya kaam karte ho?"]);
+    return pick(["Shaadi mere liye bhi serious baat hai. Tumhare ghar wale kya kehte hain?",
+      "Achha laga tumne seedha bola. Pehle ek dusre ko samajhte hain, phir rishta. Tum kahan rehte ho?"]);
+  }
+  if(has("kaise ho","kya haal"))return pick(["Main badhiya hoon! Tum batao, din kaisa gaya?","Ekdam mast. Tum kaise ho, sab theek hai na?"]);
+  if(has("hii","hello","hey","namaste")&&t.trim().length<25)
+    return pick(["Hii! Main "+p.name+", "+p.city+" se. Tum kahan se ho?","Hello! Profile mein kya achha laga tumhe?"]);
+  if(has("kaam","job","naukri","business"))
+    return pick(["Main "+p.work+" hoon. Tum kya karte ho?","Kaam chal raha hai mera. Tumhara kaam kaisa hai?"]);
+  if(has("kahan","sheher","city"))
+    return pick(["Main "+p.area+", "+p.city+" mein rehti hoon. Tum kahan se ho?"]);
+  if(has("khana","chai","coffee","golgappe"))
+    return pick(["Chai to meri jaan hai, kadak adrak wali. Tum chai wale ho ya coffee wale?",
+      "Khane ki baat chali to rukna mushkil hai. Tumhari pasandeeda dish kaunsi hai?"]);
+  if(has("film","movie","gaana","gaane"))
+    return pick(["Filmein aur gaane bahut pasand hain. Aakhri film kaunsi dekhi thi?"]);
+  if(has("family","ghar wale","maa","papa"))
+    return pick(["Ghar par sab theek hain, pariwar sabse pehle hai. Tumhare ghar mein kaun kaun hai?"]);
+  if(has("ghumna","travel","trip"))
+    return pick(["Ghumna bahut pasand hai mujhe. Tum aakhri baar kahan gaye the?"]);
+  if(has("bye","good night","baad mein baat"))
+    return pick(["Theek hai, phir baat hogi. Apna khayal rakhna!"]);
+  var tr=t.trim();
+  if(["haan","ha","yes","ji","bilkul"].indexOf(tr)>-1){
+    if(/shaadi/i.test(last))return pick(["Achha, to hum dono shaadi ko lekar serious hain. Ghar walo se baat hui hai?"]);
+    return pick(["Achha! To batao, "+(p.interests[0]||"chai")+" pasand hai tumhe?","Bahut badhiya. Tum kya kaam karte ho?"]);
+  }
+  if(["nahi","nhi","no","na"].indexOf(tr)>-1){
+    if(/shaadi/i.test(last))return pick(["Koi baat nahi, shaadi ki baat chhodte hain. Dosti wali baat karte hain — tumhare shauk kya hain?"]);
+    return pick(["Koi baat nahi, apni apni pasand hai. To tumhe kya pasand hai?"]);
+  }
+  if(["ok","okay","hmm","achha","acha"].indexOf(tr)>-1)
+    return pick(["Sirf ok? Thoda aur bolo na. "+(p.interests[0]||"Chai")+" pasand hai?","Achha ji. Apne baare mein do line batao."]);
+  if(String(text).indexOf("?")>-1)
+    return pick(["Achha sawal hai. Meri raay mein pehle ek dusre ko samajhna zaroori hai. Tum kya sochte ho?"]);
+  var pool=(p.replies||[]).concat([
+    "Achha, ye baat dilchasp hai. Aur batao apne baare mein.",
+    "Samajh gayi tumhari baat. Waise "+(p.interests[1]||"filmein").toLowerCase()+" pasand hai?",
+    "Baat aage badh rahi hai, achha lag raha hai. Tumhara weekend kaisa rehta hai?",
+    "Tumhari baaton mein sachhai lagti hai. Ghar par sab kaise hain?"]);
+  return pick(pool);
+}
 function sendMsg(text){
   text=(text||"").trim();if(!text||!state.threadId)return;
   var id=state.threadId,p=profileById(id);
@@ -1705,9 +1773,7 @@ function sendMsg(text){
     $("msgs").scrollTop=$("msgs").scrollHeight;
   },650);
   setTimeout(function(){
-    var idx=state.replyIdx[id]||0;
-    var reply=p.replies[Math.min(idx,p.replies.length-1)];
-    state.replyIdx[id]=idx+1;
+    var reply=demoReplyOffline(p,text,state.chats[id]||[]);
     state.chats[id].push({from:"them",text:reply});
     var t=$("typing");if(t)t.remove();
     if(state.threadId===id&&$("scr-thread").classList.contains("active"))renderMsgs();
@@ -1809,7 +1875,7 @@ var MENU_PAGES={
           return '<option value="'+c+'"'+(pr.city===c?" selected":"")+'>'+(c||"Koi bhi sheher")+'</option>';}).join("")
       +'</select></div>'
       +'<div class="field"><label>Partner</label><div class="chips" id="pp-gender">'
-      +[["","Sab"],["Ladki","Ladki"],["Ladka","Ladka"]].map(function(g){
+      +[["Sab","Sab"],["Ladki","Ladki"],["Ladka","Ladka"]].map(function(g){
           return '<button type="button" class="chip'+((pr.gender||"")===g[0]?" on":"")+'" data-v="'+g[0]+'">'+g[1]+'</button>';}).join("")
       +'</div></div>'
       +'<div class="field"><label>Wo kya dhoondh raha/rahi ho</label><div class="chips" id="pp-looking">'
@@ -1824,7 +1890,7 @@ var MENU_PAGES={
         city:$("pp-city").value,gender:chipVal("pp-gender"),looking:chipVal("pp-looking")};
       if(prefs.maxAge<prefs.minAge){var t=prefs.minAge;prefs.minAge=prefs.maxAge;prefs.maxAge=t;}
       state.prefs=prefs;
-      state.filter={show:prefs.gender||"Sab",city:prefs.city,maxAge:prefs.maxAge,looking:prefs.looking};
+      state.filter={show:prefs.gender||oppositeShow(state.me&&state.me.gender),city:prefs.city,maxAge:prefs.maxAge,looking:prefs.looking};
       var done=function(){
         $("ov-menu").classList.remove("show");
         toast("Partner pasand save ho gayi!");
