@@ -747,6 +747,13 @@ function oauthAuthorizeUrl(req, provider, state) {
   if (provider === 'google') {
     q.set('scope', 'openid email profile');
     q.set('access_type', 'online');
+    // Normal mail ID + password ke sabse kareeb rasta: hamesha account
+    // chooser dikhao (prompt=select_account), taaki user apni mail ID
+    // chun/daal sake. NOTE: Google passkey app se band nahi ho sakta —
+    // passkey dikhana user ke Google account settings par hai. Passkey
+    // aaye to user ko "Try another way" > password chunna hoga; ye
+    // baat login screen par bhi likhi hai. prompt=login Google ke
+    // supported values (none/consent/select_account) mein nahi hai.
     q.set('prompt', 'select_account');
     return `https://accounts.google.com/o/oauth2/v2/auth?${q}`;
   }
