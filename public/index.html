@@ -360,7 +360,7 @@
   .phone-row input{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:19px;font-weight:700;outline:none;min-height:56px;width:100%}
   .phone-row input:focus{border-color:var(--rose)}
   .wiz-next{margin-top:18px}
-  .avatar-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .avatar-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:320px;margin:0 auto}
   .avatar-opt{border:2.5px solid var(--line);border-radius:18px;overflow:hidden;padding:0;background:var(--surface)}
   .avatar-opt svg{width:100%;height:86px;display:block}
   .avatar-opt.on{border-color:var(--rose);box-shadow:var(--shadow)}
@@ -401,6 +401,51 @@
   .menu .mic{font-size:17px}
   .fine a{color:var(--rose-dark)}
   @media (prefers-color-scheme: dark){.fine a{color:#fda4c0}}
+
+  /* ---------- Mature premium look (cartoon feel hata kar) ---------- */
+  :root{
+    --bg:#faf8f7; --surface:#ffffff; --surface2:#f4efed; --ink:#211a1d; --muted:#776b70;
+    --line:#e7dedd; --rose:#9d2c4a; --rose-dark:#7e2139; --violet:#9d2c4a; --amber:#b08a3e;
+    --green:#2f7d5b; --shadow:0 8px 28px rgba(33,26,29,.08);
+    --grad:linear-gradient(180deg,#a83252,#8c2742);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141114; --surface:#1e191d; --surface2:#282126; --ink:#f2ecec; --muted:#b3a4aa;
+      --line:#383037; --rose:#d4698a; --rose-dark:#e79ab2; --shadow:0 8px 28px rgba(0,0,0,.45);
+      --grad:linear-gradient(180deg,#b03a5c,#93304d); }
+  }
+  h1,h2,.brand .name,.sec-title{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:0}
+  .brand .name span{color:var(--rose)}
+  .brand .logo,.appbar .logo,.login-logo,.boot .heart{border-radius:12px;box-shadow:none}
+  .feat,.step,.demo-note,.login-card,.menu,.stat,.story,.prompt,.safety,.my-card{border-radius:14px;box-shadow:none}
+  .card{border-radius:18px;box-shadow:0 10px 30px rgba(33,26,29,.14)}
+  .cta{border-radius:12px;font-weight:600;box-shadow:none}
+  .chip{border-radius:10px;font-weight:600;border-width:1px}
+  .chip.on{background:var(--rose);border-color:var(--rose)}
+  .tag{border-radius:8px;font-weight:600}
+  .free-pill{border-radius:8px;font-weight:600}
+  .member-banner{border-radius:12px;font-weight:600;box-shadow:none}
+  .hero-card{border-radius:18px}
+  .hero-strip{border-radius:14px;box-shadow:none}
+  .login-btn{border-radius:12px;box-shadow:none}
+  .login-btn.instagram{background:#fff;color:#211a1d;border:1px solid var(--line)}
+  @media (prefers-color-scheme: dark){.login-btn.instagram{background:var(--surface);color:var(--ink)}}
+  .login-btn.instagram .lic{background:var(--surface2);color:var(--rose)}
+  .field input,.field select,.field textarea{border-radius:12px;border-width:1px}
+  .phone-row .cc,.phone-row input{border-radius:12px}
+  .avatar-opt{border-radius:14px;border-width:1.5px}
+  .act.like{box-shadow:none}
+  .send{box-shadow:none}
+  .sheet{border-radius:20px 20px 0 0}
+  .modal-card{border-radius:20px}
+  .install-bar{border-radius:14px}
+  .demo-chip{border-radius:6px}
+  .spot-chip{background:#8c6a2f;border-radius:6px}
+  .bubble{border-radius:16px}
+  .bubble.me{border-bottom-right-radius:6px}
+  .bubble.them{border-bottom-left-radius:6px}
+  .empty .ring{border-radius:18px}
+  .toast{border-radius:10px;background:#211a1d}
 </style>
 </head>
 <body>
@@ -593,7 +638,7 @@
 
         <!-- Step: Avatar -->
         <div class="wiz-step" data-step="avatar">
-          <h2>Apni photo wali style chuno</h2>
+          <h2>Apni profile image chuno</h2>
           <p class="sub">Apni pasand ki style chuno — yahi tumhari profile par dikhegi.</p>
           <div class="avatar-opts" id="ob-avatar"></div>
           <button class="cta wiz-next" data-next="interests">Aage badho →</button>
@@ -979,21 +1024,13 @@ function avatarSVG(a){
     +extra+'</svg>';
 }
 var AVATAR_OPTS=[
- {key:"long|#e63e6d|#ffe4ec",label:"Ladki, laal",art:{bg:"#ffe4ec",skin:"#b97a52",hair:"#241611",style:"long",top:"#e63e6d",earring:true}},
- {key:"bun|#f59e0b|#fef3c7",label:"Ladki, peeli",art:{bg:"#fef3c7",skin:"#d9a066",hair:"#3b2416",style:"bun",top:"#f59e0b",earring:true}},
- {key:"curly|#7c3aed|#ede9fe",label:"Ladki, baingani",art:{bg:"#ede9fe",skin:"#c68863",hair:"#2a1a12",style:"curly",top:"#7c3aed",earring:true}},
- {key:"long|#0ea5e9|#e0f2fe",label:"Ladki, neeli",art:{bg:"#e0f2fe",skin:"#a9714b",hair:"#171310",style:"long",top:"#0ea5e9",earring:true,glasses:true}},
- {key:"short|#2563eb|#dbeafe",label:"Ladka, neela",art:{bg:"#dbeafe",skin:"#a9714b",hair:"#171310",style:"short",top:"#2563eb",beard:true}},
- {key:"short|#16a34a|#dcfce7",label:"Ladka, hara",art:{bg:"#dcfce7",skin:"#b97a52",hair:"#241611",style:"short",top:"#16a34a",beard:true}},
- {key:"short|#2b1220|#ffe4ec",label:"Ladka, kaala",art:{bg:"#ffe4ec",skin:"#c68863",hair:"#171310",style:"short",top:"#2b1220",beard:false,glasses:true}},
- {key:"curly|#f43f5e|#fff1f2",label:"Ladka, gulaabi",art:{bg:"#fff1f2",skin:"#d9a066",hair:"#241611",style:"curly",top:"#f43f5e",beard:true}}
+ {key:"long|#9d2c4a|#f4efed",label:"Ladies",art:{bg:"#f4efed",skin:"#b97a52",hair:"#241611",style:"long",top:"#9d2c4a",earring:true}},
+ {key:"short|#334155|#eef1f4",label:"Gents",art:{bg:"#eef1f4",skin:"#a9714b",hair:"#171310",style:"short",top:"#334155",beard:true}}
 ];
+/* Sirf 2 profile images: ek Ladies, ek Gents — baaki sab hata diye */
+PROFILES.forEach(function(pr){pr.art=(pr.gender==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[1]).art;});
 function artFromAvatar(avatar,gender){
-  var found=AVATAR_OPTS.filter(function(o){return o.key===avatar})[0];
-  if(found)return found.art;
-  var girl=gender==="Ladki";
-  return {bg:girl?"#ffe4ec":"#e0ecff",skin:"#b97a52",hair:"#241611",style:girl?"long":"short",
-    top:girl?"#e63e6d":"#2563eb",beard:!girl,earring:girl};
+  return (gender==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[1]).art;
 }
 function myArt(){ return artFromAvatar(state.me&&state.me.avatar, state.me&&state.me.gender); }
 function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'}
@@ -1153,7 +1190,7 @@ function wizShow(step,push){
   if(idx>=0){$("wiz-bar").style.width=Math.round((idx+1)/WIZ_ORDER.length*100)+"%";
     $("wiz-count").textContent=(idx+1)+" / "+WIZ_ORDER.length;}
   if(step==="avatar"&&!selectedAvatar){
-    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[4]).key;
+    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[1]).key;
     renderAvatarOpts();
   }
   $("scr-onboard").scrollTop=0;
@@ -1417,7 +1454,7 @@ $("ob-start").addEventListener("click",function(){
   else if(!$("ob-adult").classList.contains("on"))msg="18+ wala box tick karo, phir aage badho.";
   if(msg){ if(jump)wizShow(jump); showObError(msg); return; }
   if(!selectedAvatar){
-    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[4]).key;
+    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[1]).key;
     renderAvatarOpts();
   }
   clearObError();
@@ -1463,7 +1500,7 @@ $("ob-start").addEventListener("click",function(){
 $("ob-demo").addEventListener("click",function(){
   startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Ladki",looking:"Serious relationship",
     interests:["Chai","Cricket","Filmein"],bio:"DilSe dekh raha hoon.",
-    profileCode:"DS000000",avatar:AVATAR_OPTS[4].key});
+    profileCode:"DS000000",avatar:AVATAR_OPTS[1].key});
 });
 function openEditProfile(){
   var me=state.me;if(!me)return;
