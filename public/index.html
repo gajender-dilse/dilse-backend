@@ -993,14 +993,22 @@ function api(path, opts){
   opts = opts||{};
   var headers = {"Content-Type":"application/json"};
   if(LIVE.token) headers["Authorization"] = "Bearer "+LIVE.token;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ctrl.abort()}, 60000) : null;
   return fetch(LIVE.api+path, {
     method: opts.method||"GET", headers: headers,
+    signal: ctrl ? ctrl.signal : undefined,
     body: opts.body ? JSON.stringify(opts.body) : undefined
   }).then(function(r){
+    if(timer) clearTimeout(timer);
     return r.json().catch(function(){return {}}).then(function(j){
       if(!r.ok || j.ok===false) throw new Error(j.error||("Server error "+r.status));
       return j;
     });
+  }).catch(function(e){
+    if(timer) clearTimeout(timer);
+    if(e && e.name==="AbortError") throw new Error("Server slow hai, thoda ruk kar phir se try karo.");
+    throw e;
   });
 }
 function setModeUI(){
@@ -1087,7 +1095,9 @@ function checkBackend(){
 /* ---------- Login + step-by-step registration wizard ---------- */
 function showObError(msg){
   var err=$("ob-err");err.textContent=msg;err.classList.add("show");
-  err.scrollIntoView({behavior:"smooth",block:"center"});
+  toast(msg);
+  var scr=$("scr-onboard"); if(scr) scr.scrollTop=0;
+  try{ err.scrollIntoView({block:"start"}); }catch(e){}
 }
 function clearObError(){$("ob-err").classList.remove("show")}
 var WIZ={mode:"register",method:"mobile",step:"welcome",history:[],identifier:"",password:"",editing:false};
@@ -1102,6 +1112,10 @@ function wizShow(step,push){
   $("wiz-top").style.display=step==="welcome"?"none":"flex";
   if(idx>=0){$("wiz-bar").style.width=Math.round((idx+1)/WIZ_ORDER.length*100)+"%";
     $("wiz-count").textContent=(idx+1)+" / "+WIZ_ORDER.length;}
+  if(step==="avatar"&&!selectedAvatar){
+    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[4]).key;
+    renderAvatarOpts();
+  }
   $("scr-onboard").scrollTop=0;
   var focusMap={mobile:"wiz-mobile",email:"wiz-email",password:"wiz-password",name:"ob-name",dob:"ob-dob"};
   if(focusMap[step])setTimeout(function(){var el=$(focusMap[step]);if(el)el.focus();},250);
@@ -1228,7 +1242,10 @@ function chipGroup(id,multi){
   var box=$(id);
   box.addEventListener("click",function(e){
     var b=e.target.closest(".chip");if(!b)return;
-    if(multi){b.classList.toggle("on")}
+    if(multi){
+      if(!b.classList.contains("on")&&box.querySelectorAll(".chip.on").length>=5){
+        toast("Zyada se zyada 5 interests chuno. Ek hatakar dusra chuno.");return}
+      b.classList.toggle("on")}
     else{box.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on")}
   });
 }
@@ -1284,10 +1301,11 @@ function meFromLive(p,code){
     avatar:p.avatar||"",profileCode:p.profileCode||code||"",spotlight:!!p.spotlight};
 }
 function enterLive(me){
-  return loadLiveData().then(function(){
-    state.verified = !!me.verified;
-    startApp(me);
-  });
+  return loadLiveData().catch(function(){ /* profile save ho gaya, app kholo */ })
+    .then(function(){
+      state.verified = !!me.verified;
+      startApp(me);
+    });
 }
 function doLogin(){
   if(!LIVE.on){ showObError("Backend nahi mila — abhi DEMO mode hai, login nahi hoga. Live link kholo."); return; }
@@ -1305,15 +1323,28 @@ function doLogin(){
     .catch(function(e){ showObError(e.message); });
 }
 $("ob-start").addEventListener("click",function(){
-  var interests=chipVals("ob-interests"),msg="";
-  if(!selectedAvatar&&!WIZ.editing)msg="Ek photo wali style chuno, peeche jaakar.";
+  var btn=this;
+  if(btn.disabled) return;
+  var interests=chipVals("ob-interests"),msg="",jump="";
+  if(!$("ob-name").value.trim()){msg="Pehle apna naam likho.";jump="name";}
+  else if(ageFromDobStr($("ob-dob").value)===null||ageFromDobStr($("ob-dob").value)<18){
+    msg="Janam tareekh sahi se chuno — DilSe 18+ ke liye hai.";jump="dob";}
+  else if(!chipVal("ob-gender")){msg="Batao, tum ladka ho ya ladki?";jump="gender";}
   else if(interests.length<3)msg="Kam se kam 3 interests chuno, taaki sahi log milein.";
+  else if(interests.length>5)msg="Zyada se zyada 5 interests rakho, kuch hata do.";
   else if(!$("ob-adult").classList.contains("on"))msg="18+ wala box tick karo, phir aage badho.";
-  if(msg){showObError(msg);return}
+  if(msg){ if(jump)wizShow(jump); showObError(msg); return; }
+  if(!selectedAvatar){
+    selectedAvatar=(chipVal("ob-gender")==="Ladki"?AVATAR_OPTS[0]:AVATAR_OPTS[4]).key;
+    renderAvatarOpts();
+  }
   clearObError();
+  var btnText=btn.textContent;
+  btn.disabled=true; btn.textContent="Profile ban rahi hai… rukho";
+  var restoreBtn=function(){btn.disabled=false;btn.textContent=btnText;};
   var me=formProfile();
   if(state.me&&state.me.profileCode)me.profileCode=state.me.profileCode;
-  if(!LIVE.on){ startApp(me); return; }
+  if(!LIVE.on){ restoreBtn(); startApp(me); return; }
   var saveProfile=function(){
     var showChoice=me.show||oppositeShow(me.gender);
     return api("/api/profile",{method:"PUT",body:me}).then(function(j){
@@ -1339,7 +1370,8 @@ $("ob-start").addEventListener("click",function(){
         return saveProfile();
       });
   }
-  flow.catch(function(e){ showObError(e.message); });
+  flow.then(function(){ restoreBtn(); })
+    .catch(function(e){ restoreBtn(); showObError(e.message||"Profile nahi bani, phir se try karo."); });
 });
 $("ob-demo").addEventListener("click",function(){
   startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Ladki",looking:"Serious relationship",
