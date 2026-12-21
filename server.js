@@ -30,6 +30,7 @@ const STATIC_FILES = {
   '/icon-512.png': ['icon-512.png', 'image/png'],
   '/icon-maskable-512.png': ['icon-maskable-512.png', 'image/png'],
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+  '/wallpaper.webp': ['wallpaper.webp', 'image/webp'],
 };
 const STATIC_CACHE = {};
 for (const [route, [file]] of Object.entries(STATIC_FILES)) {
@@ -291,7 +292,7 @@ async function handle(req, res) {
       'Content-Type': STATIC_FILES[url.pathname][1],
       'Content-Length': data.length,
       // Service worker/manifest hamesha fresh; icons cache ho sakte hain.
-      'Cache-Control': url.pathname.endsWith('.png') ? 'public, max-age=604800' : 'no-cache',
+      'Cache-Control': (url.pathname.endsWith('.png') || url.pathname.endsWith('.webp')) ? 'public, max-age=604800' : 'no-cache',
       'X-Content-Type-Options': 'nosniff',
       ...(url.pathname === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {}),
     });
