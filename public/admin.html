@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DilSe Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fff5f7;color:#2b1220}
+header{background:linear-gradient(135deg,#e63e6d,#ff7a59);color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.92;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #f3d3dc;border-radius:16px;padding:16px;margin:0 0 14px;box-shadow:0 2px 10px rgba(230,62,109,.07)}
+input,button{font:inherit;border-radius:10px;padding:11px 13px}
+input{width:100%;border:1px solid #e5b8c4;margin:8px 0}
+button{border:0;background:#e63e6d;color:#fff;font-weight:700;cursor:pointer}
+button.alt{background:#fff;color:#c2184f;border:1px solid #e63e6d}
+button.danger{background:#b00020}button.small{padding:7px 10px;font-size:13px;margin:3px 3px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:#fff0f4;border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:#c2184f}.stat span{font-size:13px;color:#6b4350}
+.chip{display:inline-block;background:#ffe0e9;color:#c2184f;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.chip.grey{background:#eee;color:#555}.muted{color:#7a5a64;font-size:13px}.err{color:#b00020;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><h1>❤️ DilSe Admin</h1><p>Owner panel — users, reports aur access yahan se dekho</p></header>
+<main>
+  <section id="loginCard" class="card">
+    <h2>Admin login</h2>
+    <p class="muted">Apna admin password daalo. Ye password kisi ke saath share mat karo.</p>
+    <input id="password" type="password" placeholder="Admin password" autocomplete="current-password">
+    <button id="loginBtn" style="width:100%">Login karo</button>
+    <p id="loginErr" class="err"></p>
+  </section>
+
+  <section id="panel" class="hidden">
+    <div class="row" style="margin-bottom:12px">
+      <h2 style="margin:0">Dashboard</h2>
+      <span><button class="alt small" id="refreshBtn">Refresh</button>
+      <button class="alt small" id="logoutBtn">Logout</button></span>
+    </div>
+    <div class="card"><div class="grid" id="stats"></div></div>
+
+    <div class="card">
+      <h2>Users</h2>
+      <input id="search" placeholder="Naam ya sheher dhoondho…">
+      <div id="users"></div>
+    </div>
+
+    <div class="card">
+      <h2>Reports / Shikayatein</h2>
+      <div id="reports"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem('dilse_admin_token')||'';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error||'Kuch galat ho gaya');
+  return d;
+}
+async function login(){
+  $('loginErr').textContent='';
+  try{
+    const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('password').value})});
+    token=d.token;sessionStorage.setItem('dilse_admin_token',token);
+    showPanel();
+  }catch(e){$('loginErr').textContent=e.message}
+}
+function showPanel(){$('loginCard').classList.add('hidden');$('panel').classList.remove('hidden');loadAll()}
+async function loadAll(){
+  try{
+    const [s,u,r]=await Promise.all([api('/api/admin/stats'),api('/api/admin/users?q='+encodeURIComponent($('search').value)),api('/api/admin/reports')]);
+    const st=s.stats;
+    $('stats').innerHTML=[['Asli users',st.users],['Profiles',st.profiles],['Matches',st.matches],['Messages',st.messages],['Khuli reports',st.reportsOpen],['Block users',st.blockedUsers],['Demo profiles',st.demoProfiles]]
+      .map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+    $('users').innerHTML=u.users.length?u.users.map(x=>`
+      <div style="border-top:1px solid #f3d3dc;padding:12px 0">
+        <b>${esc(x.name)}</b>${x.demo?'<span class="chip grey">DEMO</span>':''}${x.adminBlocked?'<span class="chip">BLOCKED</span>':''}${x.verified?'<span class="chip">Verified</span>':''}
+        <div class="muted">${esc(x.age||'—')} saal · ${esc(x.gender||'—')} · ${esc(x.city||'—')}${x.area?', '+esc(x.area):''} · ${esc(x.looking||'')}</div>
+        <div class="muted">Kaam: ${esc(x.work||'—')} · Contact: ${esc(x.contact)} · Join: ${esc((x.createdAt||'').slice(0,10))}</div>
+        ${x.bio?`<div>${esc(x.bio)}</div>`:''}
+        ${x.demo?'':`<div>
+          ${x.adminBlocked
+            ?`<button class="alt small" onclick="act('users','${x.id}','unblock')">Unblock karo</button>`
+            :`<button class="alt small" onclick="act('users','${x.id}','block')">Block karo</button>`}
+          <button class="danger small" onclick="act('users','${x.id}','delete')">Hamesha ke liye delete</button>
+        </div>`}
+      </div>`).join(''):'<p class="muted">Koi user nahi mila.</p>';
+    $('reports').innerHTML=r.reports.length?r.reports.map(x=>`
+      <div style="border-top:1px solid #f3d3dc;padding:12px 0">
+        <b>${esc(x.reportedName)}</b> ke khilaf report
+        <span class="chip ${x.status==='open'?'':'grey'}">${x.status==='open'?'KHULI':'HAL HO GAYI'}</span>
+        <div class="muted">Report karne wala: ${esc(x.reporterName)} · ${esc((x.createdAt||'').slice(0,10))}</div>
+        <div>${esc(x.reason||'(koi wajah nahi likhi)')}</div>
+        <div>
+          ${x.status==='open'?`<button class="small" onclick="act('reports','${x.id}','resolve')">Hal ho gayi</button>`:''}
+          <button class="alt small" onclick="act('reports','${x.id}','delete')">Report hatao</button>
+          ${x.reportedDemo?'':`<button class="danger small" onclick="act('users','${x.reportedId}','block')">Us user ko block karo</button>`}
+        </div>
+      </div>`).join(''):'<p class="muted">Koi report nahi hai. Badhiya!</p>';
+  }catch(e){
+    if(/login/i.test(e.message)){token='';sessionStorage.removeItem('dilse_admin_token');location.reload()}
+    else alert(e.message);
+  }
+}
+async function act(kind,id,action){
+  const msg=action==='delete'?'Pakka? Ye hamesha ke liye delete ho jayega.':action==='block'?'Is user ko block kar dein? Wo login nahi kar payega.':'Pakka kar dein?';
+  if(!confirm(msg))return;
+  try{await api(`/api/admin/${kind}/${encodeURIComponent(id)}/${action}`,{method:'POST',body:'{}'});loadAll()}
+  catch(e){alert(e.message)}
+}
+$('loginBtn').onclick=login;
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('refreshBtn').onclick=loadAll;
+$('search').addEventListener('input',()=>loadAll());
+$('logoutBtn').onclick=async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'})}catch(e){}token='';sessionStorage.removeItem('dilse_admin_token');location.reload()};
+if(token)showPanel();
+</script>
+</body>
+</html>
