@@ -466,6 +466,8 @@
               <button type="button" class="login-btn apple" data-oauth="apple"><span class="lic"></span>Apple ID se login</button>
               <button type="button" class="login-btn email" id="login-email"><span class="lic">@</span>Email se login</button>
             </div>
+            <p class="login-note" id="last-login-note" style="display:none"></p>
+            <p class="login-note">Ek baar login karne par ID is phone par 90 din tak save rahegi — baar-baar login nahi karna padega.</p>
             <p class="login-note">Google login mein pehle apni mail ID chuno/daalo, phir password. Agar passkey wala page aaye to <b>Try another way</b> dabakar <b>password</b> wala option chuno — passkey Google ki setting hai, app use band nahi kar sakti.</p>
             <p class="login-note">Mobile login abhi number + password se hai. OTP ke liye SMS service lagegi, isliye jhootha OTP nahi dikhaya gaya.</p>
           </div>
@@ -483,7 +485,7 @@
           <label style="font-weight:800;font-size:13.5px;display:block;margin-bottom:7px">Country &nbsp;&nbsp;·&nbsp;&nbsp; Phone number</label>
           <div class="phone-row">
             <div class="cc">IN +91</div>
-            <input id="wiz-mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210">
+            <input id="wiz-mobile" name="username" type="tel" inputmode="tel" autocomplete="username tel-national" maxlength="13" placeholder="98765 43210">
           </div>
           <button class="ghost" id="wiz-use-email" style="text-align:left;padding-left:2px">Email se karna hai?</button>
           <button class="cta wiz-next" id="wiz-mobile-next">Aage badho →</button>
@@ -494,7 +496,7 @@
           <h2 id="email-title">Tumhara email?</h2>
           <p class="sub">Email kisi ko dikhega nahi. Account isi se banega.</p>
           <div class="field"><label for="wiz-email">Email</label>
-            <input id="wiz-email" type="email" inputmode="email" autocomplete="email" maxlength="60" placeholder="naam@example.com"></div>
+            <input id="wiz-email" name="username" type="email" inputmode="email" autocomplete="username email" maxlength="60" placeholder="naam@example.com"></div>
           <button class="ghost" id="wiz-use-mobile" style="text-align:left;padding-left:2px">Mobile number se karna hai?</button>
           <button class="cta wiz-next" id="wiz-email-next">Aage badho →</button>
         </div>
@@ -504,7 +506,7 @@
           <h2 id="pass-title">Password banao</h2>
           <p class="sub" id="pass-sub">Kam se kam 6 akshar ka password rakho. Kisi ko mat batana.</p>
           <div class="field"><label for="wiz-password">Password</label>
-            <input id="wiz-password" type="password" autocomplete="new-password" maxlength="60" placeholder="Apna password likho"></div>
+            <input id="wiz-password" name="password" type="password" autocomplete="new-password" maxlength="60" placeholder="Apna password likho"></div>
           <div class="field" id="wiz-pass2-wrap"><label for="wiz-password2">Password phir se likho</label>
             <input id="wiz-password2" type="password" autocomplete="new-password" maxlength="60" placeholder="Wahi password dobara"></div>
           <button class="cta wiz-next" id="wiz-password-next">Aage badho →</button>
@@ -524,7 +526,7 @@
           <h2>Tumhari janam tareekh?</h2>
           <p class="sub">DilSe sirf 18 saal se upar ke logo ke liye hai. Poori tareekh kisi ko nahi dikhegi, sirf umar dikhegi.</p>
           <div class="field"><label for="ob-dob">Janam tareekh</label>
-            <input id="ob-dob" type="date"></div>
+            <input id="ob-dob" type="date" autocomplete="bday"></div>
           <p class="fine" id="dob-age" style="text-align:left"></p>
           <button class="cta wiz-next" data-next="gender">Aage badho →</button>
         </div>
@@ -559,15 +561,15 @@
           <h2>Kahan rehte ho?</h2>
           <p class="sub">Sheher se aas-paas ke log pehle dikhenge.</p>
           <div class="field"><label for="ob-city">Sheher</label>
-            <select id="ob-city">
+            <select id="ob-city" autocomplete="address-level2">
               <option>Delhi</option><option>Gurgaon</option><option>Noida</option>
               <option>Ghaziabad</option><option>Faridabad</option><option>Greater Noida</option>
               <option>Jaipur</option><option>Lucknow</option><option>Mumbai</option><option>Pune</option>
             </select></div>
           <div class="field"><label for="ob-area">Area (chaaho to)</label>
-            <input id="ob-area" type="text" placeholder="Jaise: Paschim Vihar" maxlength="40"></div>
+            <input id="ob-area" type="text" autocomplete="address-level3" placeholder="Jaise: Paschim Vihar" maxlength="40"></div>
           <div class="field"><label for="ob-work">Kaam kya karte ho? (chaaho to)</label>
-            <input id="ob-work" type="text" placeholder="Jaise: Apna business" maxlength="50"></div>
+            <input id="ob-work" type="text" autocomplete="organization-title" placeholder="Jaise: Apna business" maxlength="50"></div>
           <button class="cta wiz-next" data-next="avatar">Aage badho →</button>
         </div>
 
@@ -985,6 +987,25 @@ function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" 
    (standalone file / APK). No ?api= or stored override, so a crafted link
    cannot send passwords/tokens to another server. No backend -> DEMO. */
 var LIVE = { api:"", on:false, token:"", meId:null, matchIds:{} };
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function saveToken(t){LIVE.token=t||"";if(t)lsSet("dilse_token",t);else lsDel("dilse_token");}
+function rememberLogin(method,identifier){
+  if(!method)return;
+  lsSet("dilse_last_login",JSON.stringify({method:method,identifier:identifier||"",at:Date.now()}));
+  showLastLogin();
+}
+function lastLogin(){try{return JSON.parse(lsGet("dilse_last_login")||"null")}catch(e){return null}}
+function showLastLogin(){
+  var el=document.getElementById("last-login-note"),last=lastLogin();
+  if(!el||!last||!last.method)return;
+  var labels={google:"Google",facebook:"Facebook",instagram:"Instagram",apple:"Apple ID",mobile:"mobile number",email:"email"};
+  el.style.display="block";
+  el.textContent="Pichhli baar tumne "+(labels[last.method]||last.method)+" se login kiya tha"+(last.identifier?" ("+last.identifier+")":"")+" — wahi wala button dabao, ID bhari hui milegi.";
+  if(last.method==="mobile"&&last.identifier)document.getElementById("wiz-mobile").value=last.identifier;
+  if(last.method==="email"&&last.identifier)document.getElementById("wiz-email").value=last.identifier;
+}
 function apiBase(){
   if(location.protocol==="http:"||location.protocol==="https:") return location.origin;
   return "https://dilse-backend-p768.onrender.com";
@@ -997,12 +1018,12 @@ function api(path, opts){
   var timer = ctrl ? setTimeout(function(){ctrl.abort()}, 60000) : null;
   return fetch(LIVE.api+path, {
     method: opts.method||"GET", headers: headers,
-    signal: ctrl ? ctrl.signal : undefined,
+    signal: ctrl ? ctrl.signal : undefined, credentials:"same-origin",
     body: opts.body ? JSON.stringify(opts.body) : undefined
   }).then(function(r){
     if(timer) clearTimeout(timer);
     return r.json().catch(function(){return {}}).then(function(j){
-      if(!r.ok || j.ok===false) throw new Error(j.error||("Server error "+r.status));
+      if(!r.ok || j.ok===false){var err=new Error(j.error||("Server error "+r.status));err.status=r.status;throw err;}
       return j;
     });
   }).catch(function(e){
@@ -1117,6 +1138,7 @@ function wizShow(step,push){
     renderAvatarOpts();
   }
   $("scr-onboard").scrollTop=0;
+  if(typeof saveDraft==="function")saveDraft();
   var focusMap={mobile:"wiz-mobile",email:"wiz-email",password:"wiz-password",name:"ob-name",dob:"ob-dob"};
   if(focusMap[step])setTimeout(function(){var el=$(focusMap[step]);if(el)el.focus();},250);
 }
@@ -1230,8 +1252,8 @@ function handleOAuthReturn(){
   if(!token && !error) return null;
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
   if(error){ setTimeout(function(){showObError(error);},300); return null; }
-  LIVE.token=token;
-  try{ localStorage.setItem("dilse_token",token); }catch(e){}
+  saveToken(token);
+  rememberLogin(params.get("oauth_provider")||"google","");
   var name=params.get("oauth_name")||"";
   if(name && !$("ob-name").value) $("ob-name").value=name.slice(0,30);
   return token;
@@ -1270,7 +1292,47 @@ $("ob-avatar").addEventListener("click",function(e){
   selectedAvatar=b.getAttribute("data-avatar");renderAvatarOpts();
 });
 renderAvatarOpts();
+
+/* Profile draft: refresh/app band ho jaye to bhara hua data na khoye.
+   Password kabhi save nahi hota. Profile ban jane par draft saaf. */
+var DRAFT_STEPS=["name","dob","gender","city","avatar","interests"];
+function saveDraft(){
+  if(state.onboarded&&!WIZ.editing)return;
+  var d={step:WIZ.step,method:WIZ.method,identifier:WIZ.identifier||"",
+    name:$("ob-name").value,dob:$("ob-dob").value,city:$("ob-city").value,
+    area:$("ob-area").value,work:$("ob-work").value,bio:$("ob-bio").value,
+    gender:chipVal("ob-gender"),show:chipVal("ob-show"),looking:chipVal("ob-looking"),
+    interests:chipVals("ob-interests"),avatar:selectedAvatar,
+    adult:$("ob-adult").classList.contains("on"),at:Date.now()};
+  lsSet("dilse_profile_draft",JSON.stringify(d));
+}
+function clearDraft(){lsDel("dilse_profile_draft")}
+function restoreDraft(){
+  var d=null;try{d=JSON.parse(lsGet("dilse_profile_draft")||"null")}catch(e){}
+  if(!d)return null;
+  if(d.name)$("ob-name").value=d.name;
+  if(d.dob){$("ob-dob").value=d.dob;$("ob-dob").dispatchEvent(new Event("change"));}
+  if(d.city)$("ob-city").value=d.city;
+  if(d.area)$("ob-area").value=d.area;
+  if(d.work)$("ob-work").value=d.work;
+  if(d.bio)$("ob-bio").value=d.bio;
+  if(d.gender)setChip("ob-gender",d.gender);
+  if(d.show)setChip("ob-show",d.show);
+  if(d.looking)setChip("ob-looking",d.looking);
+  if(d.interests)$("ob-interests").querySelectorAll(".chip").forEach(function(c){
+    c.classList.toggle("on",d.interests.indexOf(c.getAttribute("data-v"))>-1);});
+  if(d.avatar){selectedAvatar=d.avatar;renderAvatarOpts();}
+  if(d.adult)$("ob-adult").classList.add("on");
+  if(d.identifier&&!WIZ.identifier)WIZ.identifier=d.identifier;
+  if(d.method)WIZ.method=d.method;
+  return d;
+}
+["wiz-mobile","wiz-email","ob-name","ob-dob","ob-city","ob-area","ob-work","ob-bio"].forEach(function(id){
+  $(id).addEventListener("input",saveDraft);$(id).addEventListener("change",saveDraft);
+});
+$("scr-onboard").addEventListener("click",function(){setTimeout(saveDraft,0)});
 function startApp(me){
+  clearDraft();
   state.me=me;state.onboarded=true;
   state.filter.show=me.show||oppositeShow(me.gender);
   if(state.prefs){
@@ -1311,14 +1373,15 @@ function doLogin(){
   if(!LIVE.on){ showObError("Backend nahi mila — abhi DEMO mode hai, login nahi hoga. Live link kholo."); return; }
   api("/api/auth/login",{method:"POST",body:{identifier:WIZ.identifier,password:WIZ.password}})
     .then(function(j){
-      LIVE.token=j.token; LIVE.meId=j.user.id;
+      saveToken(j.token); LIVE.meId=j.user.id;
       state.prefs=j.partnerPreferences||null;
-      try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
+      rememberLogin(WIZ.method,WIZ.identifier);
       if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
       toast("Login ho gaya! Ab apni profile banao.");
       WIZ.mode="register";WIZ.history=[];
       $("ob-start").textContent="Profile banao — bilkul free";
-      wizShow("name",false);
+      var d=restoreDraft();
+      wizShow(d&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
     })
     .catch(function(e){ showObError(e.message); });
 }
@@ -1359,14 +1422,19 @@ $("ob-start").addEventListener("click",function(){
         .then(function(){ return enterLive(me); });
     });
   };
+  if(!LIVE.token&&!WIZ.password){
+    restoreBtn();wizShow("password");
+    showObError("Pehle password banao — tumhari bhari hui profile save hai, khoyegi nahi.");
+    return;
+  }
   var flow;
   if(LIVE.token){ flow=saveProfile(); }
   else{
     flow=api("/api/auth/register",{method:"POST",body:{
         identifier:WIZ.identifier,password:WIZ.password,age:me.age,dob:me.dob}})
       .then(function(j){
-        LIVE.token=j.token; LIVE.meId=j.user.id; me.profileCode=j.user.profileCode||"";
-        try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
+        saveToken(j.token); LIVE.meId=j.user.id; me.profileCode=j.user.profileCode||"";
+        rememberLogin(WIZ.method,WIZ.identifier);
         return saveProfile();
       });
   }
@@ -2059,7 +2127,7 @@ var MENU_PAGES={
     });
     $("set-logout").addEventListener("click",function(){
       var done=function(){
-        LIVE.token="";try{localStorage.removeItem("dilse_token")}catch(e){}
+        saveToken("");showLastLogin();
         state.onboarded=false;state.me=null;
         $("nav").classList.remove("show");$("btn-drawer").style.display="none";
         $("ov-menu").classList.remove("show");closeDrawer();
@@ -2072,7 +2140,7 @@ var MENU_PAGES={
     $("set-delete").addEventListener("click",function(){
       if(!confirm("Pakka account delete karna hai? Profile, match aur chat sab mit jayega."))return;
       var done=function(){
-        LIVE.token="";try{localStorage.removeItem("dilse_token")}catch(e){}
+        saveToken("");showLastLogin();
         state.onboarded=false;state.me=null;
         $("nav").classList.remove("show");$("btn-drawer").style.display="none";
         $("ov-menu").classList.remove("show");closeDrawer();
@@ -2155,23 +2223,43 @@ $("sw-visible").addEventListener("click",function(){
   this.classList.toggle("on");
   toast(this.classList.contains("on")?"Profile dikh rahi hai.":"Profile chhupa di. Ab tum kisi ko nahi dikhoge.");
 });
+showLastLogin();
+restoreDraft();
 checkBackend().then(function(on){
-  if(!on)return;
   var oauthToken=handleOAuthReturn();
-  var saved=oauthToken;
-  try{ saved=localStorage.getItem("dilse_token"); }catch(e){}
-  if(!saved)return;
-  LIVE.token=saved;
-  api("/api/me").then(function(j){
-    LIVE.meId=j.user.id;
-    state.prefs=j.partnerPreferences||null;
-    if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
-    toast("Login ho gaya! Ab apni profile banao.");
-    WIZ.mode="register";WIZ.history=[];wizShow("name",false);
-  }).catch(function(){
-    LIVE.token="";
-    try{ localStorage.removeItem("dilse_token"); }catch(e){}
-  });
+  var saved=oauthToken||lsGet("dilse_token");
+  if(!on&&!saved)return;
+  if(saved)LIVE.token=saved;
+  var attempt=function(tries){
+    return api("/api/me").then(function(j){
+      LIVE.on=true;setModeUI();
+      LIVE.meId=j.user.id;
+      state.prefs=j.partnerPreferences||null;
+      if(j.user&&j.user.identifier&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(j.user.identifier))
+        rememberLogin("email",j.user.identifier);
+      else if(j.user&&/^\d{10}$/.test(j.user.identifier||""))
+        rememberLogin("mobile",j.user.identifier);
+      if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
+      toast("Login ho gaya! Ab apni profile banao.");
+      WIZ.mode="register";WIZ.history=[];
+      var d=restoreDraft();
+      wizShow(d&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
+    }).catch(function(e){
+      if(e&&e.status===401){
+        /* Token server par nahi mila: free hosting par server restart se
+           data reset ho sakta hai. Draft + last-login phone par bache hain. */
+        var hadToken=!!saved;
+        saveToken("");
+        if(hadToken)toast("Server par purana login nahi mila — free hosting par data reset ho sakta hai. Dobara login karo, tumhari bhari hui profile is phone par save hai.");
+        showLastLogin();
+        return;
+      }
+      if(tries>0)return new Promise(function(r){setTimeout(r,3000)}).then(function(){return attempt(tries-1)});
+      /* Network/slow server: token mat mitao, agli baar phir try hoga */
+      toast("Server slow hai — login save hai, thodi der mein app phir kholo.");
+    });
+  };
+  attempt(2);
 });
 $("sw-notify").addEventListener("click",function(){
   this.classList.toggle("on");
