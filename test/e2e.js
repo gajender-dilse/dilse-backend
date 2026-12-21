@@ -28,7 +28,10 @@ async function api(method, p, { token, body } = {}) {
 
 async function main() {
   const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: dbPath },
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: dbPath,
+      // Dummy Google OAuth sirf authorize URL test ke liye (asli login nahi)
+      GOOGLE_CLIENT_ID: 'test-client-id', GOOGLE_CLIENT_SECRET: 'test-secret',
+      PUBLIC_BASE_URL: BASE },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let serverLog = '';
@@ -43,6 +46,21 @@ async function main() {
     const health = await api('GET', '/api/health');
     check('health endpoint', health.status === 200 && health.json.ok === true, health);
     check('CORS header present', health.cors === '*', health.cors);
+
+    // Google OAuth authorize URL: normal mail ID chunne ke liye
+    // prompt=select_account hona chahiye (passkey app se band nahi hota)
+    const gStart = await fetch(BASE + '/auth/google/start', { redirect: 'manual' });
+    const gLoc = gStart.headers.get('location') || '';
+    const gUrl = new URL(gLoc);
+    check('google start redirects to Google', gStart.status === 302 && gUrl.origin + gUrl.pathname === 'https://accounts.google.com/o/oauth2/v2/auth', gLoc);
+    check('google authorize prompt=select_account', gUrl.searchParams.get('prompt') === 'select_account', gLoc);
+    check('google authorize scope + redirect_uri sahi', gUrl.searchParams.get('scope') === 'openid email profile'
+      && gUrl.searchParams.get('redirect_uri') === BASE + '/auth/google/callback'
+      && gUrl.searchParams.get('response_type') === 'code' && !!gUrl.searchParams.get('state'), gLoc);
+    const providers = await api('GET', '/api/auth/providers');
+    check('providers: google on, baaki social off (dummy env)', providers.json.providers.google === true
+      && providers.json.providers.facebook === false && providers.json.providers.instagram === false
+      && providers.json.providers.apple === false && providers.json.providers.mobile === true, providers.json);
 
     // 18+ gate + validation
     const underAge = await api('POST', '/api/auth/register', { body: { identifier: 'chotu@example.com', password: 'secret1', age: 16 } });
