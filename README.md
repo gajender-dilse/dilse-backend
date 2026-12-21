@@ -146,9 +146,18 @@ Owner access ke liye alag admin page hai: **`/admin`**
 
 - Admin password se login hota hai. Password code mein saaf nahi likha —
   sirf uska hash hai; asli password owner ko alag se diya jata hai.
-- Password badalna ho to hosting (Render) dashboard mein env var
-  `ADMIN_PASSWORD` set kar do — wo code wale password se upar chalega.
-  `ADMIN_SESSION_HOURS` se admin login kitne ghante chalega, ye badal sakte ho
+- **Password panel se badlo:** login karke neeche "Password badlo" hisse mein
+  purana + naya password (kam se kam 8 akshar) daalo. Naya password database
+  mein hash hokar save hota hai (`admin_settings` table) aur wahi sabse upar
+  chalta hai. Badalne par doosri jagah ke admin login band ho jate hain,
+  current wala chalta rehta hai.
+- **Password bhool jao (reset):** hosting (Render) dashboard mein env var
+  `ADMIN_PASSWORD` mein apna naya password set karo, phir usi se `/admin`
+  par login karo — login hote hi panel se badla purana password reset (saaf)
+  ho jayega aur env wala password chalega. Phir chaaho to panel se phir
+  badal lo. Order ye hai: panel wala (DB) > env `ADMIN_PASSWORD` > code
+  default; env login hamesha reset ka kaam karta hai.
+- `ADMIN_SESSION_HOURS` se admin login kitne ghante chalega, ye badal sakte ho
   (default 24).
 - Panel mein dikhta hai: total asli users, profiles, matches, messages,
   khuli reports, block users; users ki list (contact aadha chhupa hua),
@@ -156,3 +165,6 @@ Owner access ke liye alag admin page hai: **`/admin`**
   aur report ko hal/hata sakta hai. Demo profiles delete nahi hoti.
 - Galat password 5 baar daalne par 15 minute ke liye admin login band
   ho jata hai.
+- Dhyaan do: free hosting par database `/tmp` mein hai, restart/redeploy par
+  reset ho sakta hai — tab panel se badla password bhi reset hokar env/code
+  wala password phir chalega. Permanent disk wali hosting par ye nahi hoga.

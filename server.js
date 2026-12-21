@@ -24,8 +24,9 @@ try { INDEX_HTML = fs.readFileSync(INDEX_PATH); } catch { INDEX_HTML = null; }
 const ADMIN_PATH = path.join(__dirname, 'public', 'admin.html');
 let ADMIN_HTML = null;
 try { ADMIN_HTML = fs.readFileSync(ADMIN_PATH); } catch { ADMIN_HTML = null; }
-// Admin password: env ADMIN_PASSWORD overrides; otherwise hashed default
-// (hash only in code, plaintext given to owner privately). Rotate via env.
+// Admin password order: panel se badla hua (DB admin_settings) > env
+// ADMIN_PASSWORD > hashed default (hash only, plaintext owner ko privately).
+// Bhool jao to env ADMIN_PASSWORD set karke login = reset (DB password saaf).
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const ADMIN_PASSWORD_HASH = 'scrypt$b64d3419d4a0e252c3c85f8f85478db4$bacd23402318981055a5e88d583254fc43e062bb45909d1484e6d3bbf90f73f290be8a5b2c7d7de47abeea48a70c62f16b7e0d9b0b2513d2c3a8701349f42bd8';
 const ADMIN_SESSION_HOURS = Number(process.env.ADMIN_SESSION_HOURS || 24);
@@ -116,6 +117,11 @@ db.exec(`
     token_hash TEXT PRIMARY KEY,
     expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS admin_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
   );
 `);
 // Migrations for existing DBs
@@ -255,12 +261,32 @@ function maskIdentifier(id) {
   const digits = v.replace(/[^\d]/g, '');
   return digits.length > 4 ? '******' + digits.slice(-4) : '******';
 }
+/* Admin password order: panel se badla hua (DB) > env ADMIN_PASSWORD > code default.
+   Recovery: agar password bhool jao to Render mein ADMIN_PASSWORD set karke usi se
+   login karo — env login DB wala badla password saaf kar deta hai (reset). */
+function getDbAdminPasswordHash() {
+  const row = db.prepare("SELECT value FROM admin_settings WHERE key='password_hash'").get();
+  return row ? row.value : null;
+}
+function timingEqualStr(a, b) {
+  const x = Buffer.from(a); const y = Buffer.from(b);
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+// Returns 'db' | 'env' | 'default' | null
 function checkAdminPassword(password) {
+  if (typeof password !== 'string' || !password) return null;
+  const dbHash = getDbAdminPasswordHash();
+  if (dbHash && verifyPassword(password, dbHash)) return 'db';
+  if (ADMIN_PASSWORD && timingEqualStr(password, ADMIN_PASSWORD)) return 'env';
+  if (!dbHash && !ADMIN_PASSWORD && verifyPassword(password, ADMIN_PASSWORD_HASH)) return 'default';
+  return null;
+}
+// Change ke liye current password: DB wala hai to wahi, warna env/default.
+function checkCurrentAdminPassword(password) {
   if (typeof password !== 'string' || !password) return false;
-  if (ADMIN_PASSWORD) {
-    const a = Buffer.from(password); const b = Buffer.from(ADMIN_PASSWORD);
-    return a.length === b.length && crypto.timingSafeEqual(a, b);
-  }
+  const dbHash = getDbAdminPasswordHash();
+  if (dbHash) return verifyPassword(password, dbHash);
+  if (ADMIN_PASSWORD) return timingEqualStr(password, ADMIN_PASSWORD);
   return verifyPassword(password, ADMIN_PASSWORD_HASH);
 }
 function createAdminSession() {
@@ -379,18 +405,49 @@ async function handle(req, res) {
     if (route === 'POST /api/admin/login') {
       const ip = req.socket.remoteAddress || 'unknown';
       if (adminRateLimited(ip)) return fail(res, 429, 'Bahut galat koshish hui. 15 minute baad try karo');
-      if (!checkAdminPassword(body.password)) {
+      const source = checkAdminPassword(body.password);
+      if (!source) {
         adminLoginFailed(ip);
         return fail(res, 401, 'Admin password galat hai');
       }
       adminLoginFails.delete(ip);
-      return send(res, 200, { ok: true, token: createAdminSession() });
+      // Recovery reset: env password se login = DB wala badla password saaf.
+      let passwordReset = false;
+      if (source === 'env' && getDbAdminPasswordHash()) {
+        db.prepare("DELETE FROM admin_settings WHERE key='password_hash'").run();
+        db.prepare('DELETE FROM admin_sessions').run();
+        passwordReset = true;
+      }
+      return send(res, 200, { ok: true, token: createAdminSession(), passwordReset });
     }
     if (!authAdmin(req)) return fail(res, 401, 'Pehle admin login karo');
     if (route === 'POST /api/admin/logout') {
       const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
       db.prepare('DELETE FROM admin_sessions WHERE token_hash=?').run(sha256(token));
       return send(res, 200, { ok: true });
+    }
+    if (route === 'POST /api/admin/change-password') {
+      const ip = req.socket.remoteAddress || 'unknown';
+      if (adminRateLimited(ip)) return fail(res, 429, 'Bahut galat koshish hui. 15 minute baad try karo');
+      const current = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      const next = typeof body.newPassword === 'string' ? body.newPassword : '';
+      const confirm = typeof body.confirmPassword === 'string' ? body.confirmPassword : '';
+      if (!checkCurrentAdminPassword(current)) {
+        adminLoginFailed(ip);
+        return fail(res, 401, 'Purana password galat hai');
+      }
+      if (next.length < 8) return fail(res, 400, 'Naya password kam se kam 8 akshar ka rakho');
+      if (next.length > 128) return fail(res, 400, 'Naya password bahut lamba hai');
+      if (next !== confirm) return fail(res, 400, 'Naya password dono jagah ek jaisa nahi hai');
+      if (next === current) return fail(res, 400, 'Naya password purane se alag rakho');
+      adminLoginFails.delete(ip);
+      db.prepare(`INSERT INTO admin_settings (key,value,updated_at) VALUES ('password_hash',?,?)
+        ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at`)
+        .run(hashPassword(next), now());
+      // Current session chalta rahe, baaki sab band.
+      const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+      db.prepare('DELETE FROM admin_sessions WHERE token_hash != ?').run(sha256(token));
+      return send(res, 200, { ok: true, message: 'Password badal gaya. Ab naye password se login hoga.' });
     }
     if (route === 'GET /api/admin/stats') {
       const one = (sql) => db.prepare(sql).get().n;
