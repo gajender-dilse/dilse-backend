@@ -16,6 +16,11 @@ const HOST = process.env.HOST || '0.0.0.0';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'dilse.db');
 const SESSION_DAYS = Number(process.env.SESSION_DAYS || 30);
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
+// The app frontend lives next to this file; GET / serves it so the backend
+// URL itself opens the live app. Fixed path only — no user input, no traversal.
+const INDEX_PATH = path.join(__dirname, 'public', 'index.html');
+let INDEX_HTML = null;
+try { INDEX_HTML = fs.readFileSync(INDEX_PATH); } catch { INDEX_HTML = null; }
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -206,8 +211,19 @@ async function handle(req, res) {
   const route = `${req.method} ${url.pathname}`;
   if (req.method === 'OPTIONS') return send(res, 204, {});
 
-  if (route === 'GET /' || route === 'GET /api/health') {
+  if (route === 'GET /api/health') {
     return send(res, 200, { ok: true, app: 'DilSe', version: '1.0.0', time: now() });
+  }
+
+  if (route === 'GET /' || route === 'GET /index.html') {
+    if (!INDEX_HTML) return fail(res, 500, 'App file nahi mili');
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': INDEX_HTML.length,
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    return res.end(INDEX_HTML);
   }
 
   const body = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : {};

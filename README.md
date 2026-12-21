@@ -4,6 +4,13 @@ DilSe dating app ka asli backend. **Koi dependency nahi** — sirf Node.js chahi
 (version 22.5 ya usse naya; Node 24 par test hua hai). Data ek SQLite file mein
 save hota hai. Abhi sab free hai, membership baad mein plan hoga.
 
+Live app: https://dilse-backend-p768.onrender.com — yahi link kholne par app
+(`public/index.html`) bhi yahi server deta hai aur API bhi yahi hai.
+Note: Render free hosting par server kuch der idle rehne par so jata hai
+(pehli request par jaagne mein ~40 second lag sakte hain) aur database
+`/tmp` mein hai, isliye restart/redeploy par data reset ho sakta hai.
+Asli launch se pehle permanent disk/paid hosting lagegi.
+
 ## Apne computer par chalao (local test)
 
 ```bash
