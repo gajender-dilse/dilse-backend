@@ -347,6 +347,41 @@
   .login-btn.apple{background:#000;color:#fff;border-color:#000}
   .login-btn.apple .lic{background:rgba(255,255,255,.16);color:#fff}
   .login-note{margin:12px 2px 0;color:var(--muted);font-size:12.5px;line-height:1.55;font-weight:600}
+  /* Step-by-step registration / login wizard */
+  .wiz-top{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+  .wiz-back{flex:none;width:42px;height:42px;border-radius:50%;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+  .wiz-prog{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .wiz-prog i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .3s}
+  .wiz-step{display:none}.wiz-step.on{display:block}
+  .wiz-step h2{font-size:27px;line-height:1.2;margin:6px 0 8px}
+  .wiz-step .sub{color:var(--muted);font-weight:600;line-height:1.55;margin:0 0 18px;font-size:15px}
+  .phone-row{display:grid;grid-template-columns:104px 1fr;gap:10px}
+  .phone-row .cc{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;min-height:56px}
+  .phone-row input{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:19px;font-weight:700;outline:none;min-height:56px;width:100%}
+  .phone-row input:focus{border-color:var(--rose)}
+  .wiz-next{margin-top:18px}
+  .avatar-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .avatar-opt{border:2.5px solid var(--line);border-radius:18px;overflow:hidden;padding:0;background:var(--surface)}
+  .avatar-opt svg{width:100%;height:86px;display:block}
+  .avatar-opt.on{border-color:var(--rose);box-shadow:var(--shadow)}
+  /* Shaadi-style side drawer */
+  .drawer-wrap{position:absolute;inset:0;z-index:55;display:none}
+  .drawer-wrap.show{display:block}
+  .drawer-bg{position:absolute;inset:0;background:rgba(24,5,14,.55)}
+  .drawer{position:absolute;top:0;bottom:0;left:0;width:min(86%,340px);background:var(--bg);overflow-y:auto;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:20px 0 50px rgba(0,0,0,.3);scrollbar-width:none}
+  .drawer-head{display:flex;gap:13px;align-items:center;margin-bottom:16px}
+  .drawer-head .ava{width:66px;height:66px;border-radius:50%;overflow:hidden;flex:none;border:3px solid var(--rose);background:var(--surface2)}
+  .drawer-head .ava svg{width:100%;height:100%;display:block}
+  .drawer-head b{font-size:20px;display:block}
+  .drawer-head small{color:var(--muted);font-weight:800}
+  .member-banner{width:100%;background:var(--grad);color:#fff;border-radius:999px;padding:15px;font-weight:900;font-size:16.5px;margin-bottom:8px;box-shadow:var(--shadow)}
+  .member-sub{text-align:center;color:var(--muted);font-weight:800;font-size:13px;margin:0 0 16px}
+  .drawer .menu{margin-bottom:12px}
+  .menu .chev{color:var(--muted);font-size:20px;flex:none}
+  .bio-text{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;line-height:1.7;font-size:15px;font-weight:600}
+  .story{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+  .story b{font-size:16.5px}.story p{color:var(--muted);line-height:1.6;margin:6px 0 0;font-size:14.5px}
+  .spot-chip{position:absolute;top:14px;right:14px;background:linear-gradient(120deg,#f59e0b,#f43f5e);color:#fff;font-size:11.5px;font-weight:900;letter-spacing:.4px;padding:6px 10px;border-radius:999px;z-index:2}
 
 </style>
 </head>
@@ -389,6 +424,8 @@
       <div class="skel"></div><div class="skel" style="width:min(240px,70%)"></div>
     </div>
     <div class="appbar">
+      <button class="icon-btn" id="btn-drawer" aria-label="Menu kholo" style="display:none">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
       <div class="name">Dil<span>Se</span></div>
       <div class="free-pill">SAB FREE</div><div class="free-pill" id="mode-pill" style="margin-left:6px;background:#6b7280">DEMO</div>
@@ -401,75 +438,159 @@
     </div>
 
     <div class="screens">
-      <!-- Onboarding -->
+      <!-- Onboarding: step-by-step login + registration -->
       <section class="screen active" id="scr-onboard">
-        <div class="hero-card">
-          <h2>Apna wala<br>milne wala hai.</h2>
-          <p>1 minute mein profile banao. Match, chat, likes — sab free, koi membership nahi.</p>
-          <svg class="big-heart" width="150" height="150" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        </div>
-
-        <div class="login-card" id="login-card">
-          <div class="login-logo"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
-          <div class="login-brand">Dil<span>Se</span></div>
-          <h3>Login karo, apna wala dhoondho</h3>
-          <p class="sub">Jo tareeka asaan lage, wahi chuno. Sab free hai.</p>
-          <div class="login-btns">
-            <button type="button" class="login-btn mobile" id="login-mobile"><span class="lic">☎</span>Mobile number se login</button>
-            <button type="button" class="login-btn google" data-oauth="google"><span class="lic">G</span>Google se login</button>
-            <button type="button" class="login-btn facebook" data-oauth="facebook"><span class="lic">f</span>Facebook se login</button>
-            <button type="button" class="login-btn instagram" data-oauth="instagram"><span class="lic">◎</span>Instagram se login</button>
-            <button type="button" class="login-btn apple" data-oauth="apple"><span class="lic"></span>Apple ID se login</button>
-            <button type="button" class="login-btn email" id="login-email"><span class="lic">@</span>Email se login</button>
-          </div>
-          <p class="login-note">Mobile login abhi number + password se hai. OTP ke liye SMS service lagegi, isliye jhootha OTP nahi dikhaya gaya.</p>
+        <div class="wiz-top" id="wiz-top" style="display:none">
+          <button type="button" class="wiz-back" id="wiz-back" aria-label="Peeche jao">‹</button>
+          <div class="wiz-prog"><i id="wiz-bar" style="width:10%"></i></div>
+          <b id="wiz-count" style="font-size:13px;color:var(--muted)"></b>
         </div>
         <div class="err" id="ob-err"></div>
-        <div class="field"><label for="ob-name">Tumhara naam</label>
-          <input id="ob-name" type="text" placeholder="Jaise: Gajender" autocomplete="name" maxlength="30"></div>
-        <div class="row2">
-          <div class="field"><label for="ob-age">Umar</label>
-            <input id="ob-age" type="number" inputmode="numeric" placeholder="25" min="18" max="70"></div>
+
+        <!-- Step: Welcome -->
+        <div class="wiz-step on" data-step="welcome">
+          <div class="hero-card">
+            <h2>Apna wala<br>milne wala hai.</h2>
+            <p>1 minute mein profile banao. Match, chat, likes — sab free, koi membership nahi.</p>
+          </div>
+          <div class="login-card" id="login-card">
+            <div class="login-logo"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+            <div class="login-brand">Dil<span>Se</span></div>
+            <h3>Login karo, apna wala dhoondho</h3>
+            <p class="sub">Jo tareeka asaan lage, wahi chuno. Sab free hai.</p>
+            <div class="login-btns">
+              <button type="button" class="login-btn mobile" id="login-mobile"><span class="lic">☎</span>Mobile number se login</button>
+              <button type="button" class="login-btn google" data-oauth="google"><span class="lic">G</span>Google se login</button>
+              <button type="button" class="login-btn facebook" data-oauth="facebook"><span class="lic">f</span>Facebook se login</button>
+              <button type="button" class="login-btn instagram" data-oauth="instagram"><span class="lic">◎</span>Instagram se login</button>
+              <button type="button" class="login-btn apple" data-oauth="apple"><span class="lic"></span>Apple ID se login</button>
+              <button type="button" class="login-btn email" id="login-email"><span class="lic">@</span>Email se login</button>
+            </div>
+            <p class="login-note">Mobile login abhi number + password se hai. OTP ke liye SMS service lagegi, isliye jhootha OTP nahi dikhaya gaya.</p>
+          </div>
+          <button class="cta" id="wiz-register">Naya account banao — bilkul free</button>
+          <button class="ghost" id="ob-demo">Bina profile banaye demo dekho</button>
+          <p class="fine" id="ob-mode-note">Backend check ho raha hai…</p>
+        </div>
+
+        <!-- Step: Mobile number -->
+        <div class="wiz-step" data-step="mobile">
+          <h2 id="mobile-title">Tumhara mobile number?</h2>
+          <p class="sub">Hum number sirf isliye lete hain taaki DilSe par sab asli log hon. Number kisi ko dikhega nahi, profile par bhi nahi.</p>
+          <label style="font-weight:800;font-size:13.5px;display:block;margin-bottom:7px">Country &nbsp;&nbsp;·&nbsp;&nbsp; Phone number</label>
+          <div class="phone-row">
+            <div class="cc">IN +91</div>
+            <input id="wiz-mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210">
+          </div>
+          <button class="ghost" id="wiz-use-email" style="text-align:left;padding-left:2px">Email se karna hai?</button>
+          <button class="cta wiz-next" id="wiz-mobile-next">Aage badho →</button>
+        </div>
+
+        <!-- Step: Email -->
+        <div class="wiz-step" data-step="email">
+          <h2 id="email-title">Tumhara email?</h2>
+          <p class="sub">Email kisi ko dikhega nahi. Account isi se banega.</p>
+          <div class="field"><label for="wiz-email">Email</label>
+            <input id="wiz-email" type="email" inputmode="email" autocomplete="email" maxlength="60" placeholder="naam@example.com"></div>
+          <button class="ghost" id="wiz-use-mobile" style="text-align:left;padding-left:2px">Mobile number se karna hai?</button>
+          <button class="cta wiz-next" id="wiz-email-next">Aage badho →</button>
+        </div>
+
+        <!-- Step: Password -->
+        <div class="wiz-step" data-step="password">
+          <h2 id="pass-title">Password banao</h2>
+          <p class="sub" id="pass-sub">Kam se kam 6 akshar ka password rakho. Kisi ko mat batana.</p>
+          <div class="field"><label for="wiz-password">Password</label>
+            <input id="wiz-password" type="password" autocomplete="new-password" maxlength="60" placeholder="Apna password likho"></div>
+          <div class="field" id="wiz-pass2-wrap"><label for="wiz-password2">Password phir se likho</label>
+            <input id="wiz-password2" type="password" autocomplete="new-password" maxlength="60" placeholder="Wahi password dobara"></div>
+          <button class="cta wiz-next" id="wiz-password-next">Aage badho →</button>
+        </div>
+
+        <!-- Step: Name -->
+        <div class="wiz-step" data-step="name">
+          <h2>Tumhara naam kya hai?</h2>
+          <p class="sub">Yahi naam tumhari profile par dikhega.</p>
+          <div class="field"><label for="ob-name">Naam</label>
+            <input id="ob-name" type="text" placeholder="Jaise: Gajender" autocomplete="name" maxlength="30"></div>
+          <button class="cta wiz-next" data-next="dob">Aage badho →</button>
+        </div>
+
+        <!-- Step: DOB -->
+        <div class="wiz-step" data-step="dob">
+          <h2>Tumhari janam tareekh?</h2>
+          <p class="sub">DilSe sirf 18 saal se upar ke logo ke liye hai. Poori tareekh kisi ko nahi dikhegi, sirf umar dikhegi.</p>
+          <div class="field"><label for="ob-dob">Janam tareekh</label>
+            <input id="ob-dob" type="date"></div>
+          <p class="fine" id="dob-age" style="text-align:left"></p>
+          <button class="cta wiz-next" data-next="gender">Aage badho →</button>
+        </div>
+
+        <!-- Step: Gender + looking -->
+        <div class="wiz-step" data-step="gender">
+          <h2>Tum kaun ho, kya dhoondh rahe ho?</h2>
+          <p class="sub">Sahi chuno, taaki sahi log milein.</p>
+          <div class="field"><label>Main hoon</label>
+            <div class="chips" id="ob-gender">
+              <button type="button" class="chip" data-v="Ladka">Ladka</button>
+              <button type="button" class="chip" data-v="Ladki">Ladki</button>
+              <button type="button" class="chip" data-v="Other">Other</button>
+            </div></div>
+          <div class="field"><label>Mujhe dikhao</label>
+            <div class="chips" id="ob-show">
+              <button type="button" class="chip on" data-v="Sab">Sab</button>
+              <button type="button" class="chip" data-v="Ladki">Ladkiyan</button>
+              <button type="button" class="chip" data-v="Ladka">Ladke</button>
+            </div></div>
+          <div class="field"><label>Kya dhoondh rahe ho?</label>
+            <div class="chips" id="ob-looking">
+              <button type="button" class="chip on" data-v="Serious relationship">Serious relationship</button>
+              <button type="button" class="chip" data-v="Shaadi ke liye">Shaadi ke liye</button>
+              <button type="button" class="chip" data-v="Dosti pehle">Dosti pehle</button>
+            </div></div>
+          <button class="cta wiz-next" data-next="city">Aage badho →</button>
+        </div>
+
+        <!-- Step: City + work -->
+        <div class="wiz-step" data-step="city">
+          <h2>Kahan rehte ho?</h2>
+          <p class="sub">Sheher se aas-paas ke log pehle dikhenge.</p>
           <div class="field"><label for="ob-city">Sheher</label>
             <select id="ob-city">
               <option>Delhi</option><option>Gurgaon</option><option>Noida</option>
               <option>Ghaziabad</option><option>Faridabad</option><option>Greater Noida</option>
+              <option>Jaipur</option><option>Lucknow</option><option>Mumbai</option><option>Pune</option>
             </select></div>
+          <div class="field"><label for="ob-area">Area (chaaho to)</label>
+            <input id="ob-area" type="text" placeholder="Jaise: Paschim Vihar" maxlength="40"></div>
+          <div class="field"><label for="ob-work">Kaam kya karte ho? (chaaho to)</label>
+            <input id="ob-work" type="text" placeholder="Jaise: Apna business" maxlength="50"></div>
+          <button class="cta wiz-next" data-next="avatar">Aage badho →</button>
         </div>
-        <div class="field"><label>Main hoon</label>
-          <div class="chips" id="ob-gender">
-            <button type="button" class="chip" data-v="Ladka">Ladka</button>
-            <button type="button" class="chip" data-v="Ladki">Ladki</button>
-          </div></div>
-        <div class="field"><label>Mujhe dikhao</label>
-          <div class="chips" id="ob-show">
-            <button type="button" class="chip on" data-v="Sab">Sab</button>
-            <button type="button" class="chip" data-v="Ladki">Ladkiyan</button>
-            <button type="button" class="chip" data-v="Ladka">Ladke</button>
-          </div></div>
-        <div class="field"><label>Kya dhoondh rahe ho?</label>
-          <div class="chips" id="ob-looking">
-            <button type="button" class="chip on" data-v="Serious relationship">Serious relationship</button>
-            <button type="button" class="chip" data-v="Shaadi ke liye">Shaadi ke liye</button>
-            <button type="button" class="chip" data-v="Dosti pehle">Dosti pehle</button>
-          </div></div>
-        <div class="field"><label>Interests chuno (3–5)</label>
-          <div class="chips" id="ob-interests"></div></div>
-        <div class="field"><label for="ob-bio">Apne baare mein 2 line</label>
-          <textarea id="ob-bio" maxlength="160" placeholder="Jaise: Delhi se hoon, chai aur purane gaane pasand hain. Serious rishta dhoondh raha hoon."></textarea></div>
-        <div class="field">
-          <button type="button" class="age-confirm" id="ob-adult">
-            <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
-            <span>Main 18 saal se upar hoon aur app ke safety rules maanunga/maanungi.</span>
-          </button></div>
-        <div class="field" id="auth-fields"><label for="ob-identifier">Email ya mobile number</label>
-          <input id="ob-identifier" type="text" placeholder="Jaise: naam@example.com ya 9876543210" autocomplete="username" maxlength="60"></div>
-        <div class="field"><label for="ob-password">Password (kam se kam 6 akshar)</label>
-          <input id="ob-password" type="password" placeholder="Apna password banao" autocomplete="new-password" maxlength="60"></div>
-        <button class="cta" id="ob-start">Profile banao — bilkul free</button>
-        <button class="ghost" id="ob-login">Pehle se account hai? Login karo</button>
-        <button class="ghost" id="ob-demo">Bina profile banaye demo dekho</button>
-        <p class="fine" id="ob-mode-note">Backend check ho raha hai…</p>
+
+        <!-- Step: Avatar -->
+        <div class="wiz-step" data-step="avatar">
+          <h2>Apni photo wali style chuno</h2>
+          <p class="sub">Abhi photo upload nahi hai, isliye apne jaisi style chuno. Ye tumhari profile par dikhegi.</p>
+          <div class="avatar-opts" id="ob-avatar"></div>
+          <button class="cta wiz-next" data-next="interests">Aage badho →</button>
+        </div>
+
+        <!-- Step: Interests + bio -->
+        <div class="wiz-step" data-step="interests">
+          <h2>Apne shauk batao</h2>
+          <p class="sub">3 se 5 interests chuno, aur apne baare mein 2 line likho.</p>
+          <div class="field"><label>Interests</label>
+            <div class="chips" id="ob-interests"></div></div>
+          <div class="field"><label for="ob-bio">Apne baare mein</label>
+            <textarea id="ob-bio" maxlength="300" placeholder="Jaise: Delhi se hoon, chai aur purane gaane pasand hain. Serious rishta dhoondh raha hoon."></textarea></div>
+          <div class="field">
+            <button type="button" class="age-confirm" id="ob-adult">
+              <span class="box"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>
+              <span>Main 18 saal se upar hoon aur app ke safety rules maanunga/maanungi.</span>
+            </button></div>
+          <button class="cta wiz-next" id="ob-start">Profile banao — bilkul free</button>
+        </div>
       </section>
 
       <!-- Discover -->
@@ -643,6 +764,38 @@
       </div>
     </div>
 
+    <!-- Shaadi-style side menu -->
+    <div class="drawer-wrap" id="drawer-wrap">
+      <div class="drawer-bg" id="drawer-bg"></div>
+      <aside class="drawer" aria-label="Menu">
+        <div class="drawer-head">
+          <div class="ava" id="drawer-ava"></div>
+          <div style="min-width:0"><b id="drawer-name">DilSe user</b><small id="drawer-id">ID - DS000000</small></div>
+          <button class="icon-btn" id="drawer-close" aria-label="Menu band karo" style="margin-left:auto">✕</button>
+        </div>
+        <button class="member-banner" data-menu="membership">Membership — Abhi sab FREE hai</button>
+        <p class="member-sub">Koi paisa nahi, sab suvidha khuli hai</p>
+        <div class="menu" id="drawer-menu">
+          <button data-menu="edit"><span class="mic">✎</span><span class="grow">Edit Profile<small>Naam, sheher, bio badlo</small></span><span class="chev">›</span></button>
+          <button data-menu="biodata"><span class="mic">▤</span><span class="grow">Biodata<small>Apna biodata dekho aur share karo</small></span><span class="chev">›</span></button>
+          <button data-menu="prefs"><span class="mic">♥</span><span class="grow">Partner Preferences<small>Kaisa saathi chahiye</small></span><span class="chev">›</span></button>
+          <button data-menu="search-id"><span class="mic">⌕</span><span class="grow">Search by Profile ID<small>ID se profile dhoondho</small></span><span class="chev">›</span></button>
+          <button data-menu="spotlight"><span class="mic">✦</span><span class="grow">Spotlight<small>24 ghante profile upar — free</small></span><span class="chev">›</span></button>
+          <button data-menu="kundli"><span class="mic">☸</span><span class="grow">Kundli Matches<small>Basic guna score dekho</small></span><span class="chev">›</span></button>
+          <button data-menu="settings"><span class="mic">⚙</span><span class="grow">Account &amp; Settings<small>Profile dikhao, logout, delete</small></span><span class="chev">›</span></button>
+          <button data-menu="safety"><span class="mic">🛡</span><span class="grow">Safety Centre<small>Safe rehne ke niyam</small></span><span class="chev">›</span></button>
+          <button data-menu="help"><span class="mic">🎧</span><span class="grow">Help &amp; Support<small>Sawaal-jawaab</small></span><span class="chev">›</span></button>
+          <button data-menu="stories"><span class="mic">❤</span><span class="grow">Success Stories<small>Demo kahaniyan</small></span><span class="chev">›</span></button>
+        </div>
+        <p class="fine">DilSe · Serious rishta, bina jhanjhat</p>
+      </aside>
+    </div>
+
+    <!-- Menu page sheet -->
+    <div class="overlay" id="ov-menu">
+      <div class="sheet" id="menu-body"></div>
+    </div>
+
     <div class="toast" id="toast"></div>
   </div>
 </div>
@@ -727,7 +880,7 @@ var state = {
   me:null, verified:false, queue:[], swiped:{}, history:[],
   matches:[], chats:{}, unread:{}, replyIdx:{},
   likes:0, supers:0, filter:{show:"Sab",city:"",maxAge:40,looking:""},
-  threadId:null, onboarded:false, shortlist:{}, search:"", onlyShort:false
+  threadId:null, onboarded:false, shortlist:{}, search:"", onlyShort:false, prefs:null
 };
 try{ state.shortlist = JSON.parse(localStorage.getItem("dilse_shortlist")||"{}"); }catch(e){}
 function $(id){return document.getElementById(id)}
@@ -774,11 +927,24 @@ function avatarSVG(a){
     +'<path d="M176 264 q24 20 48 0" stroke="#8a3b2e" stroke-width="6" fill="none" stroke-linecap="round"/>'
     +extra+'</svg>';
 }
-function myArt(){
-  var g=state.me&&state.me.gender;
-  return {bg:"#ffe4ec",skin:"#b97a52",hair:"#241611",style:g==="Ladki"?"long":"short",
-    top:"#e63e6d",beard:g!=="Ladki",earring:g==="Ladki"};
+var AVATAR_OPTS=[
+ {key:"long|#e63e6d|#ffe4ec",label:"Ladki, laal",art:{bg:"#ffe4ec",skin:"#b97a52",hair:"#241611",style:"long",top:"#e63e6d",earring:true}},
+ {key:"bun|#f59e0b|#fef3c7",label:"Ladki, peeli",art:{bg:"#fef3c7",skin:"#d9a066",hair:"#3b2416",style:"bun",top:"#f59e0b",earring:true}},
+ {key:"curly|#7c3aed|#ede9fe",label:"Ladki, baingani",art:{bg:"#ede9fe",skin:"#c68863",hair:"#2a1a12",style:"curly",top:"#7c3aed",earring:true}},
+ {key:"long|#0ea5e9|#e0f2fe",label:"Ladki, neeli",art:{bg:"#e0f2fe",skin:"#a9714b",hair:"#171310",style:"long",top:"#0ea5e9",earring:true,glasses:true}},
+ {key:"short|#2563eb|#dbeafe",label:"Ladka, neela",art:{bg:"#dbeafe",skin:"#a9714b",hair:"#171310",style:"short",top:"#2563eb",beard:true}},
+ {key:"short|#16a34a|#dcfce7",label:"Ladka, hara",art:{bg:"#dcfce7",skin:"#b97a52",hair:"#241611",style:"short",top:"#16a34a",beard:true}},
+ {key:"short|#2b1220|#ffe4ec",label:"Ladka, kaala",art:{bg:"#ffe4ec",skin:"#c68863",hair:"#171310",style:"short",top:"#2b1220",beard:false,glasses:true}},
+ {key:"curly|#f43f5e|#fff1f2",label:"Ladka, gulaabi",art:{bg:"#fff1f2",skin:"#d9a066",hair:"#241611",style:"curly",top:"#f43f5e",beard:true}}
+];
+function artFromAvatar(avatar,gender){
+  var found=AVATAR_OPTS.filter(function(o){return o.key===avatar})[0];
+  if(found)return found.art;
+  var girl=gender==="Ladki";
+  return {bg:girl?"#ffe4ec":"#e0ecff",skin:"#b97a52",hair:"#241611",style:girl?"long":"short",
+    top:girl?"#e63e6d":"#2563eb",beard:!girl,earring:girl};
 }
+function myArt(){ return artFromAvatar(state.me&&state.me.avatar, state.me&&state.me.gender); }
 function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'}
 
 
@@ -823,16 +989,12 @@ function setModeUI(){
     ? "DilSe LIVE · Profile aur chat server par save hote hain · Sab free hai."
     : "DilSe demo version · Sample profiles ke saath · Backend judte hi sab save hoga, aur tab bhi sab free rahega.";
 }
-function artFor(p){
-  var girl = p.gender==="Ladki";
-  return {bg: girl?"#ffe4ec":"#e0ecff", skin:"#b97a52", hair:"#241611",
-    style: girl?"long":"short", top: girl?"#e63e6d":"#2563eb",
-    beard: !girl, earring: girl};
-}
+function artFor(p){ return artFromAvatar(p.avatar, p.gender); }
 function liveProfile(p){
   return { id:String(p.id), name:p.name, age:p.age, gender:p.gender,
     city:p.city||"", area:p.area||p.city||"", dist:"—", work:p.work||"",
     looking:p.looking||"", verified:!!p.verified, likesYou:!!p.likesYou, demo:!!p.demo,
+    profileCode:p.profileCode||"", avatar:p.avatar||"", spotlight:!!p.spotlight,
     bio:p.bio||"", interests:p.interests||[],
     prompts:p.demo?[["Demo profile","Ye sample profile hai taaki app ka maza le sako. Asli users judte hi unki profiles upar aayengi."]]:[],
     replies:[], art:artFor(p) };
@@ -840,6 +1002,7 @@ function liveProfile(p){
 function loadLiveData(){
   var f = state.filter;
   var qs = "?limit=50&maxAge="+encodeURIComponent(f.maxAge||99)
+    + (state.prefs&&state.prefs.minAge ? "&minAge="+encodeURIComponent(state.prefs.minAge) : "")
     + (f.city ? "&city="+encodeURIComponent(f.city) : "")
     + (f.show && f.show!=="Sab" ? "&gender="+encodeURIComponent(f.show) : "")
     + (f.looking ? "&looking="+encodeURIComponent(f.looking) : "");
@@ -889,30 +1052,112 @@ function checkBackend(){
 }
 
 
-/* ---------- Login choices (mobile/email + OAuth) ---------- */
+/* ---------- Login + step-by-step registration wizard ---------- */
 function showObError(msg){
   var err=$("ob-err");err.textContent=msg;err.classList.add("show");
   err.scrollIntoView({behavior:"smooth",block:"center"});
 }
-function focusAuth(kind){
-  var input=$("ob-identifier");
-  if(kind==="mobile"){
-    input.type="tel";input.inputMode="tel";input.autocomplete="tel";
-    input.placeholder="Apna mobile number, jaise 9876543210";
-    document.querySelector('label[for="ob-identifier"]').textContent="Mobile number";
-  }else{
-    input.type="email";input.inputMode="email";input.autocomplete="email";
-    input.placeholder="Apna email, jaise naam@example.com";
-    document.querySelector('label[for="ob-identifier"]').textContent="Email";
-  }
-  $("auth-fields").scrollIntoView({behavior:"smooth",block:"center"});
-  setTimeout(function(){input.focus();},350);
-  toast(kind==="mobile"
-    ? "Mobile number aur password likho. Naya account hai to pehle profile bhar kar 'Profile banao' dabao."
-    : "Email aur password likho. Naya account hai to pehle profile bhar kar 'Profile banao' dabao.");
+function clearObError(){$("ob-err").classList.remove("show")}
+var WIZ={mode:"register",method:"mobile",step:"welcome",history:[],identifier:"",password:"",editing:false};
+var WIZ_ORDER=["welcome","mobile","password","name","dob","gender","city","avatar","interests"];
+function wizShow(step,push){
+  if(push!==false&&WIZ.step!==step)WIZ.history.push(WIZ.step);
+  WIZ.step=step;clearObError();
+  document.querySelectorAll(".wiz-step").forEach(function(el){
+    el.classList.toggle("on",el.getAttribute("data-step")===step);
+  });
+  var idx=WIZ_ORDER.indexOf(step);
+  $("wiz-top").style.display=step==="welcome"?"none":"flex";
+  if(idx>=0){$("wiz-bar").style.width=Math.round((idx+1)/WIZ_ORDER.length*100)+"%";
+    $("wiz-count").textContent=(idx+1)+" / "+WIZ_ORDER.length;}
+  $("scr-onboard").scrollTop=0;
+  var focusMap={mobile:"wiz-mobile",email:"wiz-email",password:"wiz-password",name:"ob-name",dob:"ob-dob"};
+  if(focusMap[step])setTimeout(function(){var el=$(focusMap[step]);if(el)el.focus();},250);
 }
-$("login-mobile").addEventListener("click",function(){focusAuth("mobile")});
-$("login-email").addEventListener("click",function(){focusAuth("email")});
+$("wiz-back").addEventListener("click",function(){
+  var prev=WIZ.history.pop();
+  if(prev)wizShow(prev,false);
+  else if(WIZ.editing&&state.onboarded){showScreen("profile");}
+  else wizShow("welcome",false);
+});
+function wizStart(mode,method){
+  WIZ.mode=mode;WIZ.method=method||"mobile";WIZ.editing=false;WIZ.history=[];
+  $("mobile-title").textContent=mode==="login"?"Mobile number likho":"Tumhara mobile number?";
+  $("email-title").textContent=mode==="login"?"Email likho":"Tumhara email?";
+  $("pass-title").textContent=mode==="login"?"Password likho":"Password banao";
+  $("pass-sub").textContent=mode==="login"
+    ?"Wahi password jo account banate time rakha tha."
+    :"Kam se kam 6 akshar ka password rakho. Kisi ko mat batana.";
+  $("wiz-pass2-wrap").style.display=mode==="login"?"none":"block";
+  $("wiz-password").autocomplete=mode==="login"?"current-password":"new-password";
+  $("wiz-password-next").textContent=mode==="login"?"Login karo":"Aage badho →";
+  $("ob-start").textContent="Profile banao — bilkul free";
+  wizShow(WIZ.method==="email"?"email":"mobile",false);
+}
+$("wiz-register").addEventListener("click",function(){wizStart("register","mobile")});
+$("login-mobile").addEventListener("click",function(){wizStart("login","mobile")});
+$("login-email").addEventListener("click",function(){wizStart("login","email")});
+$("wiz-use-email").addEventListener("click",function(){WIZ.method="email";wizShow("email")});
+$("wiz-use-mobile").addEventListener("click",function(){WIZ.method="mobile";wizShow("mobile")});
+function validMobile(v){
+  var d=String(v||"").replace(/[^\d]/g,"");
+  if(d.length===11&&d.charAt(0)==="0")d=d.slice(1);
+  if(d.length===12&&d.indexOf("91")===0)d=d.slice(2);
+  return /^[6-9]\d{9}$/.test(d)?d:null;
+}
+$("wiz-mobile-next").addEventListener("click",function(){
+  var d=validMobile($("wiz-mobile").value);
+  if(!d){showObError("Sahi 10 ank ka mobile number likho, jaise 98765 43210.");return}
+  WIZ.identifier=d;wizShow("password");
+});
+$("wiz-mobile").addEventListener("keydown",function(e){if(e.key==="Enter")$("wiz-mobile-next").click()});
+$("wiz-email-next").addEventListener("click",function(){
+  var v=$("wiz-email").value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){showObError("Sahi email likho, jaise naam@example.com.");return}
+  WIZ.identifier=v;wizShow("password");
+});
+$("wiz-email").addEventListener("keydown",function(e){if(e.key==="Enter")$("wiz-email-next").click()});
+$("wiz-password-next").addEventListener("click",function(){
+  var pw=$("wiz-password").value;
+  if(pw.length<6){showObError("Password kam se kam 6 akshar ka rakho.");return}
+  if(WIZ.mode==="register"&&pw!==$("wiz-password2").value){
+    showObError("Password dono jagah ek jaisa nahi hai. Phir se likho.");return}
+  WIZ.password=pw;
+  if(WIZ.mode==="login"){doLogin();return}
+  wizShow("name");
+});
+$("wiz-password").addEventListener("keydown",function(e){if(e.key==="Enter")$("wiz-password-next").click()});
+function ageFromDobStr(dob){
+  if(!dob)return null;
+  var parts=dob.split("-");if(parts.length!==3)return null;
+  var birth=new Date(+parts[0],+parts[1]-1,+parts[2]),today=new Date();
+  var age=today.getFullYear()-birth.getFullYear();
+  var m=today.getMonth()-birth.getMonth();
+  if(m<0||(m===0&&today.getDate()<birth.getDate()))age--;
+  return age;
+}
+function wizValidate(step){
+  if(step==="name"&&!$("ob-name").value.trim())return "Pehle apna naam likho.";
+  if(step==="dob"){
+    var age=ageFromDobStr($("ob-dob").value);
+    if(age===null)return "Apni janam tareekh chuno.";
+    if(age<18)return "DilSe sirf 18 saal se upar ke logo ke liye hai.";
+    if(age>99)return "Janam tareekh sahi se chuno.";
+  }
+  if(step==="gender"&&!chipVal("ob-gender"))return "Batao, tum ladka ho ya ladki?";
+  return "";
+}
+document.querySelectorAll("[data-next]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var msg=wizValidate(WIZ.step);
+    if(msg){showObError(msg);return}
+    wizShow(btn.getAttribute("data-next"));
+  });
+});
+$("ob-dob").addEventListener("change",function(){
+  var age=ageFromDobStr(this.value);
+  $("dob-age").textContent=age===null?"":"Tumhari umar: "+age+" saal"+(age<18?" — DilSe 18+ ke liye hai.":"");
+});
 var OAUTH_LABEL={google:"Google",facebook:"Facebook",instagram:"Instagram",apple:"Apple ID"};
 document.querySelectorAll("[data-oauth]").forEach(function(btn){
   btn.addEventListener("click",function(){
@@ -946,7 +1191,7 @@ function handleOAuthReturn(){
   return token;
 }
 
-/* ---------- Onboarding ---------- */
+/* ---------- Onboarding helpers ---------- */
 function chipGroup(id,multi){
   var box=$(id);
   box.addEventListener("click",function(e){
@@ -958,25 +1203,50 @@ function chipGroup(id,multi){
 function chipVal(id){var c=$(id).querySelector(".chip.on");return c?c.getAttribute("data-v"):""}
 function chipVals(id){var out=[];$(id).querySelectorAll(".chip.on").forEach(function(c){out.push(c.getAttribute("data-v"))});return out}
 function setChip(id,v){$(id).querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-v")===v)})}
-
 $("ob-interests").innerHTML=INTERESTS.map(function(i){return '<button type="button" class="chip" data-v="'+esc(i)+'">'+esc(i)+'</button>'}).join("");
 chipGroup("ob-gender",false);chipGroup("ob-show",false);chipGroup("ob-looking",false);chipGroup("ob-interests",true);
 chipGroup("f-show",false);chipGroup("f-looking",false);
 $("ob-adult").addEventListener("click",function(){this.classList.toggle("on")});
-
+var selectedAvatar="";
+function renderAvatarOpts(){
+  $("ob-avatar").innerHTML=AVATAR_OPTS.map(function(o){
+    return '<button type="button" class="avatar-opt'+(selectedAvatar===o.key?" on":"")+'" data-avatar="'+esc(o.key)+'" aria-label="'+esc(o.label)+'">'+avatarSVG(o.art)+'</button>';
+  }).join("");
+}
+$("ob-avatar").addEventListener("click",function(e){
+  var b=e.target.closest("[data-avatar]");if(!b)return;
+  selectedAvatar=b.getAttribute("data-avatar");renderAvatarOpts();
+});
+renderAvatarOpts();
 function startApp(me){
   state.me=me;state.onboarded=true;
   state.filter.show=me.show||"Sab";
-  buildQueue();renderDeck();renderMatches();renderChats();renderProfile();
+  if(state.prefs){
+    if(state.prefs.gender)state.filter.show=state.prefs.gender;
+    if(state.prefs.city)state.filter.city=state.prefs.city;
+    if(state.prefs.maxAge)state.filter.maxAge=state.prefs.maxAge;
+    if(state.prefs.looking)state.filter.looking=state.prefs.looking;
+  }
+  buildQueue();renderDeck();renderMatches();renderChats();renderProfile();renderDrawer();
   $("nav").classList.add("show");
+  $("btn-drawer").style.display="grid";
   showScreen("discover");
   toast("Welcome, "+me.name+"! Profile taiyaar hai.");
 }
 function formProfile(){
-  return {name:$("ob-name").value.trim(),age:parseInt($("ob-age").value,10),
-    city:$("ob-city").value,gender:chipVal("ob-gender"),show:chipVal("ob-show"),
+  var dob=$("ob-dob").value;
+  return {name:$("ob-name").value.trim(),age:ageFromDobStr(dob),dob:dob,
+    city:$("ob-city").value,area:$("ob-area").value.trim(),work:$("ob-work").value.trim(),
+    gender:chipVal("ob-gender"),show:chipVal("ob-show"),
     looking:chipVal("ob-looking"),interests:chipVals("ob-interests"),
+    avatar:selectedAvatar,
     bio:$("ob-bio").value.trim()||"Naya hoon yahan. Serious rishta dhoondh raha/rahi hoon, baat karke dekho."};
+}
+function meFromLive(p,code){
+  return {name:p.name,age:p.age,dob:p.dob||"",city:p.city,area:p.area||"",work:p.work||"",
+    gender:p.gender,show:(state.prefs&&state.prefs.gender)||"Sab",looking:p.looking,
+    interests:p.interests||[],bio:p.bio,verified:p.verified,
+    avatar:p.avatar||"",profileCode:p.profileCode||code||"",spotlight:!!p.spotlight};
 }
 function enterLive(me){
   return loadLiveData().then(function(){
@@ -984,69 +1254,74 @@ function enterLive(me){
     startApp(me);
   });
 }
-$("ob-login").addEventListener("click",function(){
-  var err=$("ob-err");
-  function bad(m){err.textContent=m;err.classList.add("show")}
-  if(!LIVE.on){ bad("Backend nahi mila — abhi DEMO mode hai, login nahi hoga."); return; }
-  var identifier=$("ob-identifier").value.trim(), password=$("ob-password").value;
-  if(!identifier||!password){ bad("Email/mobile aur password dono likho."); return; }
-  api("/api/auth/login",{method:"POST",body:{identifier:identifier,password:password}})
+function doLogin(){
+  if(!LIVE.on){ showObError("Backend nahi mila — abhi DEMO mode hai, login nahi hoga. Live link kholo."); return; }
+  api("/api/auth/login",{method:"POST",body:{identifier:WIZ.identifier,password:WIZ.password}})
     .then(function(j){
       LIVE.token=j.token; LIVE.meId=j.user.id;
+      state.prefs=j.partnerPreferences||null;
       try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
-      if(j.profile){
-        var p=j.profile;
-        return enterLive({name:p.name,age:p.age,city:p.city,gender:p.gender,
-          show:chipVal("ob-show")||"Sab",looking:p.looking,interests:p.interests,
-          bio:p.bio,verified:p.verified});
-      }
-      toast("Login ho gaya! Ab profile bharo, phir 'Profile banao' dabao.");
+      if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
+      toast("Login ho gaya! Ab apni profile banao.");
+      WIZ.mode="register";WIZ.history=[];
+      $("ob-start").textContent="Profile banao — bilkul free";
+      wizShow("name",false);
     })
-    .catch(function(e){ bad(e.message); });
-});
+    .catch(function(e){ showObError(e.message); });
+}
 $("ob-start").addEventListener("click",function(){
-  var name=$("ob-name").value.trim(),age=parseInt($("ob-age").value,10);
-  var gender=chipVal("ob-gender"),interests=chipVals("ob-interests");
-  var err=$("ob-err"),msg="";
-  if(!name)msg="Pehle apna naam likho.";
-  else if(!age||age<18)msg="DilSe sirf 18 saal se upar ke logo ke liye hai. Sahi umar likho.";
-  else if(age>70)msg="Umar sahi se likho.";
-  else if(!gender)msg="Batao, tum ladka ho ya ladki?";
+  var interests=chipVals("ob-interests"),msg="";
+  if(!selectedAvatar&&!WIZ.editing)msg="Ek photo wali style chuno, peeche jaakar.";
   else if(interests.length<3)msg="Kam se kam 3 interests chuno, taaki sahi log milein.";
   else if(!$("ob-adult").classList.contains("on"))msg="18+ wala box tick karo, phir aage badho.";
-  if(LIVE.on && !LIVE.token){
-    var identifier=$("ob-identifier").value.trim(), password=$("ob-password").value;
-    if(!msg && !identifier) msg="Email ya mobile number likho — account isi se banega.";
-    if(!msg && password.length<6) msg="Password kam se kam 6 akshar ka rakho.";
-  }
-  if(msg){err.textContent=msg;err.classList.add("show");err.scrollIntoView({behavior:"smooth",block:"center"});return}
-  err.classList.remove("show");
+  if(msg){showObError(msg);return}
+  clearObError();
   var me=formProfile();
+  if(state.me&&state.me.profileCode)me.profileCode=state.me.profileCode;
   if(!LIVE.on){ startApp(me); return; }
   var saveProfile=function(){
-    return api("/api/profile",{method:"PUT",body:me}).then(function(){ return enterLive(me); });
+    return api("/api/profile",{method:"PUT",body:me}).then(function(j){
+      if(j.profile)me=meFromLive(j.profile,me.profileCode);
+      return enterLive(me);
+    });
   };
   var flow;
   if(LIVE.token){ flow=saveProfile(); }
   else{
     flow=api("/api/auth/register",{method:"POST",body:{
-        identifier:$("ob-identifier").value.trim(),
-        password:$("ob-password").value, age:age}})
+        identifier:WIZ.identifier,password:WIZ.password,age:me.age,dob:me.dob}})
       .then(function(j){
-        LIVE.token=j.token; LIVE.meId=j.user.id;
+        LIVE.token=j.token; LIVE.meId=j.user.id; me.profileCode=j.user.profileCode||"";
         try{ localStorage.setItem("dilse_token", j.token); }catch(e){}
         return saveProfile();
       });
   }
-  flow.catch(function(e){
-    err.textContent=e.message;err.classList.add("show");
-    err.scrollIntoView({behavior:"smooth",block:"center"});
-  });
+  flow.catch(function(e){ showObError(e.message); });
 });
 $("ob-demo").addEventListener("click",function(){
   startApp({name:"Guest",age:25,city:"Delhi",gender:"Ladka",show:"Sab",looking:"Serious relationship",
-    interests:["Chai","Cricket","Filmein"],bio:"Demo profile — bina naam diye app dekh raha hoon."});
+    interests:["Chai","Cricket","Filmein"],bio:"Demo profile — bina naam diye app dekh raha hoon.",
+    profileCode:"DS000000",avatar:AVATAR_OPTS[4].key});
 });
+function openEditProfile(){
+  var me=state.me;if(!me)return;
+  WIZ.editing=true;WIZ.history=[];
+  $("ob-name").value=me.name==="Guest"?"":me.name;
+  $("ob-dob").value=me.dob||"";
+  if(!me.dob&&me.age){var y=new Date().getFullYear()-me.age;$("ob-dob").value=y+"-01-01";}
+  $("ob-city").value=me.city||"Delhi";$("ob-area").value=me.area||"";
+  $("ob-work").value=me.work||"";$("ob-bio").value=me.bio||"";
+  setChip("ob-gender",me.gender);setChip("ob-show",me.show||"Sab");setChip("ob-looking",me.looking);
+  $("ob-interests").querySelectorAll(".chip").forEach(function(c){
+    c.classList.toggle("on",(me.interests||[]).indexOf(c.getAttribute("data-v"))>-1);
+  });
+  selectedAvatar=me.avatar||"";renderAvatarOpts();
+  $("ob-adult").classList.add("on");
+  $("ob-start").textContent="Profile save karo";
+  closeDrawer();
+  showScreen("onboard");
+  wizShow("name",false);
+}
 
 /* ---------- Navigation ---------- */
 function showScreen(name){
@@ -1105,9 +1380,11 @@ $("btn-shortlist").addEventListener("click",function(){
 function cardHTML(p){
   return '<div class="art">'+avatarSVG(p.art)+'</div><div class="shade"></div>'
     +(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')
+    +(p.spotlight?'<div class="spot-chip">✦ SPOTLIGHT</div>':"")
     +'<div class="stamp like">PASAND</div><div class="stamp nope">NAHI</div>'
     +'<div class="info"><div class="nm">'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</div>'
-    +'<div class="meta"><span>'+esc(p.area)+', '+esc(p.city)+'</span><span>·</span><span>'+p.dist+' km door</span><span>·</span><span>'+esc(p.work)+'</span></div>'
+    +'<div class="meta"><span>'+esc(p.area)+', '+esc(p.city)+'</span><span>·</span><span>'+esc(p.work)+'</span>'
+    +(p.profileCode?'<span>·</span><span>ID '+esc(p.profileCode)+'</span>':"")+'</div>'
     +'<p class="bio">'+esc(p.bio)+'</p>'
     +'<div class="tags"><span class="tag">'+esc(p.looking)+'</span>'
     +p.interests.slice(0,3).map(function(i){return '<span class="tag">'+esc(i)+'</span>'}).join("")
@@ -1449,13 +1726,278 @@ $("thread-menu").addEventListener("click",function(){
   var p=profileById(state.threadId);if(p)openDetail(p);
 });
 
+/* ---------- Shaadi-style side menu ---------- */
+function renderDrawer(){
+  if(!state.me)return;
+  $("drawer-ava").innerHTML=avatarSVG(myArt());
+  $("drawer-name").textContent=state.me.name;
+  $("drawer-id").textContent="ID - "+(state.me.profileCode||"DS000000");
+}
+function openDrawer(){renderDrawer();$("drawer-wrap").classList.add("show")}
+function closeDrawer(){$("drawer-wrap").classList.remove("show")}
+$("btn-drawer").addEventListener("click",openDrawer);
+$("drawer-close").addEventListener("click",closeDrawer);
+$("drawer-bg").addEventListener("click",closeDrawer);
+function menuSheet(title,html){
+  $("menu-body").innerHTML='<div class="grab"></div><h3>'+esc(title)+'</h3>'+html
+    +'<button class="ghost" id="menu-close">Band karo</button>';
+  $("ov-menu").classList.add("show");
+  $("menu-close").addEventListener("click",function(){$("ov-menu").classList.remove("show")});
+}
+$("ov-menu").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
+function biodataText(){
+  var me=state.me||{};
+  var lines=["DilSe Biodata","Naam: "+(me.name||""),"Profile ID: "+(me.profileCode||""),
+    "Umar: "+(me.age||"")+" saal","Gender: "+(me.gender||""),
+    "Sheher: "+[me.area,me.city].filter(Boolean).join(", "),
+    me.work?"Kaam: "+me.work:"",
+    "Dhoondh rahe hain: "+(me.looking||"Serious relationship"),
+    "Shauk: "+(me.interests||[]).join(", "),
+    me.bio?"Mere baare mein: "+me.bio:"",
+    state.prefs?"Partner pasand: "+state.prefs.minAge+"-"+state.prefs.maxAge+" saal"
+      +(state.prefs.city?", "+state.prefs.city:"")+(state.prefs.looking?", "+state.prefs.looking:""):"",
+    "DilSe par sab free hai — Profile ID se mujhe dhoondho!"].filter(Boolean);
+  return lines.join("\n");
+}
+function kundliScore(p){
+  var me=state.me||{};
+  var seed=(me.name||"")+"|"+(me.dob||me.age||"")+"|"+p.name+"|"+p.age;
+  var h=0;for(var i=0;i<seed.length;i++)h=((h*31)+seed.charCodeAt(i))>>>0;
+  var common=(p.interests||[]).filter(function(x){return (me.interests||[]).indexOf(x)>-1});
+  return {score:Math.min(36,18+(h%13)+common.length*2),common:common};
+}
+var MENU_PAGES={
+  membership:function(){
+    menuSheet("Membership",
+      '<div class="hero-strip"><b>Abhi sab FREE hai 🎉</b><span>Match, chat, likes, shortlist, Spotlight — sab bina paise ke. Koi membership nahi leni.</span></div>'
+      +'<div class="menu">'
+      +'<div class="mrow"><span class="mic">♥</span><span class="grow">Unlimited likes<small>Roz jitna chaaho pasand karo</small></span><b style="color:var(--green)">FREE</b></div>'
+      +'<div class="mrow"><span class="mic">💬</span><span class="grow">Match ke baad chat<small>Bina membership ke baat karo</small></span><b style="color:var(--green)">FREE</b></div>'
+      +'<div class="mrow"><span class="mic">✦</span><span class="grow">Spotlight<small>24 ghante profile upar</small></span><b style="color:var(--green)">FREE</b></div>'
+      +'<div class="mrow"><span class="mic">👀</span><span class="grow">Tumhe pasand karne wale<small>Doosri apps mein paisa lagta hai</small></span><b style="color:var(--green)">FREE</b></div>'
+      +'</div><p class="fine">Baad mein membership aayegi to pehle sabko bataya jayega. Abhi ke liye maza lo!</p>');
+  },
+  biodata:function(){
+    var show=function(text){
+      menuSheet("Mera Biodata",
+        '<div class="bio-text">'+esc(text)+'</div>'
+        +'<button class="cta wiz-next" id="bio-share">Biodata share karo</button>'
+        +'<button class="ghost" id="bio-copy">Copy karo</button>');
+      $("bio-copy").addEventListener("click",function(){
+        if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast("Biodata copy ho gaya!")});
+        else toast("Copy nahi hua — text dabakar rakho aur copy karo.");
+      });
+      $("bio-share").addEventListener("click",function(){
+        if(navigator.share)navigator.share({title:"DilSe Biodata",text:text}).catch(function(){});
+        else if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){toast("Biodata copy ho gaya — jahan chaaho bhej do!")});
+      });
+    };
+    if(LIVE.on&&LIVE.token){
+      api("/api/biodata").then(function(j){show(j.biodata)}).catch(function(){show(biodataText())});
+    }else show(biodataText());
+  },
+  prefs:function(){
+    var pr=state.prefs||{minAge:18,maxAge:40,city:"",gender:"",looking:""};
+    menuSheet("Partner Preferences",
+      '<p class="sec-sub">Kaisa saathi chahiye, ye batao. Dhoondho wale page par aisi hi profiles pehle dikhengi.</p>'
+      +'<div class="row2"><div class="field"><label for="pp-min">Kam se kam umar</label>'
+      +'<input id="pp-min" type="number" inputmode="numeric" min="18" max="99" value="'+pr.minAge+'"></div>'
+      +'<div class="field"><label for="pp-max">Zyada se zyada umar</label>'
+      +'<input id="pp-max" type="number" inputmode="numeric" min="18" max="99" value="'+pr.maxAge+'"></div></div>'
+      +'<div class="field"><label for="pp-city">Sheher</label><select id="pp-city">'
+      +["","Delhi","Gurgaon","Noida","Ghaziabad","Faridabad","Greater Noida","Jaipur","Lucknow","Mumbai","Pune"].map(function(c){
+          return '<option value="'+c+'"'+(pr.city===c?" selected":"")+'>'+(c||"Koi bhi sheher")+'</option>';}).join("")
+      +'</select></div>'
+      +'<div class="field"><label>Partner</label><div class="chips" id="pp-gender">'
+      +[["","Sab"],["Ladki","Ladki"],["Ladka","Ladka"]].map(function(g){
+          return '<button type="button" class="chip'+((pr.gender||"")===g[0]?" on":"")+'" data-v="'+g[0]+'">'+g[1]+'</button>';}).join("")
+      +'</div></div>'
+      +'<div class="field"><label>Wo kya dhoondh raha/rahi ho</label><div class="chips" id="pp-looking">'
+      +[["","Kuch bhi"],["Serious relationship","Serious relationship"],["Shaadi ke liye","Shaadi ke liye"],["Dosti pehle","Dosti pehle"]].map(function(g){
+          return '<button type="button" class="chip'+((pr.looking||"")===g[0]?" on":"")+'" data-v="'+g[0]+'">'+g[1]+'</button>';}).join("")
+      +'</div></div>'
+      +'<button class="cta" id="pp-save">Pasand save karo</button>');
+    chipGroup("pp-gender",false);chipGroup("pp-looking",false);
+    $("pp-save").addEventListener("click",function(){
+      var prefs={minAge:Math.max(18,parseInt($("pp-min").value,10)||18),
+        maxAge:Math.min(99,parseInt($("pp-max").value,10)||99),
+        city:$("pp-city").value,gender:chipVal("pp-gender"),looking:chipVal("pp-looking")};
+      if(prefs.maxAge<prefs.minAge){var t=prefs.minAge;prefs.minAge=prefs.maxAge;prefs.maxAge=t;}
+      state.prefs=prefs;
+      state.filter={show:prefs.gender||"Sab",city:prefs.city,maxAge:prefs.maxAge,looking:prefs.looking};
+      var done=function(){
+        $("ov-menu").classList.remove("show");
+        toast("Partner pasand save ho gayi!");
+        if(LIVE.on)loadLiveData().then(function(){buildQueue();renderDeck();showScreen("discover")}).catch(function(e){toast(e.message)});
+        else{buildQueue();renderDeck();showScreen("discover");}
+      };
+      if(LIVE.on&&LIVE.token)api("/api/partner-preferences",{method:"PUT",body:prefs}).then(done).catch(function(e){toast(e.message)});
+      else done();
+    });
+  },
+  "search-id":function(){
+    menuSheet("Search by Profile ID",
+      '<p class="sec-sub">Jiski Profile ID pata hai (jaise DS123456), use yahan likho.</p>'
+      +'<div class="field"><label for="sid-input">Profile ID</label>'
+      +'<input id="sid-input" type="text" placeholder="DS123456" maxlength="10" style="text-transform:uppercase"></div>'
+      +'<button class="cta" id="sid-go">Profile dhoondho</button>'
+      +'<div id="sid-result" style="margin-top:16px"></div>');
+    $("sid-go").addEventListener("click",function(){
+      var code=$("sid-input").value.trim().toUpperCase();
+      var box=$("sid-result");
+      if(!/^DS\d{6}$/.test(code)){box.innerHTML='<p class="fine">Sahi ID likho — DS ke baad 6 ank, jaise DS123456.</p>';return}
+      var showP=function(p){
+        box.innerHTML='<button class="list-item" id="sid-open"><span class="ava">'+avatarSVG(p.art)+'</span>'
+          +'<span class="tx"><b>'+esc(p.name)+', '+p.age+(p.verified?vbadge():"")+'</b>'
+          +'<p>'+esc(p.area||"")+', '+esc(p.city)+' · ID '+esc(p.profileCode||code)+(p.demo?" · DEMO":"")+'</p></span></button>';
+        $("sid-open").addEventListener("click",function(){
+          $("ov-menu").classList.remove("show");openDetail(p);
+        });
+      };
+      if(LIVE.on&&LIVE.token){
+        api("/api/profile-by-id/"+encodeURIComponent(code)).then(function(j){
+          var p=liveProfile(j.profile);
+          if(!profileById(p.id))PROFILES.push(p);
+          showP(p);
+        }).catch(function(e){box.innerHTML='<p class="fine">'+esc(e.message)+'</p>'});
+      }else{
+        var found=PROFILES.filter(function(p){return (p.profileCode||"")===code})[0];
+        if(found)showP(found);
+        else box.innerHTML='<p class="fine">Demo mode mein ye ID nahi mili. Live app mein asli ID chalegi.</p>';
+      }
+    });
+  },
+  spotlight:function(){
+    var on=state.me&&state.me.spotlight;
+    menuSheet("Spotlight",
+      '<div class="hero-strip"><b>✦ Spotlight — bilkul free</b><span>Chalu karne par 24 ghante tumhari profile Dhoondho wale page par sabse upar dikhegi.</span></div>'
+      +(on?'<p class="fine" style="text-align:left">Tumhara Spotlight abhi chalu hai. Kal phir chalu kar sakte ho.</p>'
+          :'<button class="cta" id="spot-go">Spotlight chalu karo — free</button>'));
+    var btn=$("spot-go");
+    if(btn)btn.addEventListener("click",function(){
+      var done=function(){
+        if(state.me)state.me.spotlight=true;
+        $("ov-menu").classList.remove("show");
+        toast("Spotlight chalu! 24 ghante profile upar dikhegi.");
+        renderProfile();
+      };
+      if(LIVE.on&&LIVE.token)api("/api/spotlight",{method:"POST",body:{}}).then(done).catch(function(e){toast(e.message)});
+      else done();
+    });
+  },
+  kundli:function(){
+    var list=PROFILES.slice(0,8);
+    menuSheet("Kundli Matches",
+      '<p class="sec-sub">Ye sirf ek basic/fun guna score hai (naam aur janam jaankari se) — asli kundli milan nahi hai. 36 mein se score dikh raha hai.</p>'
+      +list.map(function(p){
+        var k=kundliScore(p);
+        return '<button class="list-item" data-kundli="'+p.id+'"><span class="ava">'+avatarSVG(p.art)+'</span>'
+          +'<span class="tx"><b>'+esc(p.name)+', '+p.age+'</b><p>'
+          +(k.common.length?"Dono ko pasand: "+esc(k.common.join(", ")):"Shauk alag hain, baat karke dekho")
+          +(p.demo?" · DEMO":"")+'</p></span>'
+          +'<b style="color:var(--rose);font-size:18px">'+k.score+'/36</b></button>';
+      }).join(""));
+    $("menu-body").querySelectorAll("[data-kundli]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var p=profileById(b.getAttribute("data-kundli"));if(!p)return;
+        if(LIVE.on&&LIVE.token){
+          api("/api/kundli/"+encodeURIComponent(p.id)).then(function(j){
+            toast(p.name+" ke saath guna score: "+j.kundli.score+"/36 (basic/fun score)");
+          }).catch(function(e){toast(e.message)});
+        }else toast(p.name+" ke saath guna score: "+kundliScore(p).score+"/36 (basic/fun score)");
+      });
+    });
+  },
+  settings:function(){
+    menuSheet("Account & Settings",
+      '<div class="menu">'
+      +'<div class="mrow"><span class="mic">👀</span><span class="grow">Profile dikhao<small>Band karne par tum kisi ko nahi dikhoge</small></span>'
+      +'<button class="switch on" id="set-visible" aria-label="Profile dikhao"></button></div>'
+      +'<div class="mrow"><span class="mic">🪪</span><span class="grow">Meri Profile ID<small>'+esc((state.me&&state.me.profileCode)||"DS000000")+' — doston ko ye ID do, wo tumhe dhoondh lenge</small></span></div>'
+      +'<button id="set-logout"><span class="mic">⎋</span><span class="grow">Logout karo<small>Phir mobile number se login hoga</small></span></button>'
+      +'<button id="set-delete"><span class="mic">🗑</span><span class="grow" style="color:#dc2626">Account delete karo<small>Profile, match, chat sab mit jayega</small></span></button>'
+      +'</div>');
+    $("set-visible").addEventListener("click",function(){
+      this.classList.toggle("on");
+      var vis=this.classList.contains("on");
+      toast(vis?"Profile dikh rahi hai.":"Profile chhupa di. Ab tum kisi ko nahi dikhoge.");
+      if(LIVE.on&&LIVE.token&&state.me){
+        api("/api/profile",{method:"PUT",body:{name:state.me.name,age:state.me.age,dob:state.me.dob,
+          gender:state.me.gender,city:state.me.city,area:state.me.area,work:state.me.work,
+          bio:state.me.bio,interests:state.me.interests,looking:state.me.looking,
+          avatar:state.me.avatar,visible:vis}}).catch(function(e){toast(e.message)});
+      }
+    });
+    $("set-logout").addEventListener("click",function(){
+      var done=function(){
+        LIVE.token="";try{localStorage.removeItem("dilse_token")}catch(e){}
+        state.onboarded=false;state.me=null;
+        $("nav").classList.remove("show");$("btn-drawer").style.display="none";
+        $("ov-menu").classList.remove("show");closeDrawer();
+        showScreen("onboard");wizShow("welcome",false);
+        toast("Logout ho gaya. Phir milenge!");
+      };
+      if(LIVE.on&&LIVE.token)api("/api/auth/logout",{method:"POST",body:{}}).then(done).catch(done);
+      else done();
+    });
+    $("set-delete").addEventListener("click",function(){
+      if(!confirm("Pakka account delete karna hai? Profile, match aur chat sab mit jayega."))return;
+      var done=function(){
+        LIVE.token="";try{localStorage.removeItem("dilse_token")}catch(e){}
+        state.onboarded=false;state.me=null;
+        $("nav").classList.remove("show");$("btn-drawer").style.display="none";
+        $("ov-menu").classList.remove("show");closeDrawer();
+        showScreen("onboard");wizShow("welcome",false);
+        toast("Account delete ho gaya.");
+      };
+      if(LIVE.on&&LIVE.token)api("/api/me",{method:"DELETE"}).then(done).catch(function(e){toast(e.message)});
+      else done();
+    });
+  },
+  safety:function(){
+    menuSheet("Safety Centre",
+      '<div class="safety"><h4>Safe rehne ke niyam</h4><ul>'
+      +'<li>Pehli baar hamesha public jagah par milo, dost ko bata kar jao.</li>'
+      +'<li>Paise, OTP ya bank ki jaankari kabhi mat do — jo maange, wo fraud hai.</li>'
+      +'<li>Apna number tabhi do jab pura bharosa ho jaye.</li>'
+      +'<li>Kuch galat lage to profile par Report ya Block karo — turant band ho jayegi.</li>'
+      +'<li>18 saal se kam umar ke log DilSe par nahi aa sakte.</li>'
+      +'</ul></div>'
+      +'<p class="sec-sub">Koi pareshan kare to uski profile kholo, neeche Report / Block button hai. Report owner ke paas jaati hai.</p>');
+  },
+  help:function(){
+    menuSheet("Help & Support",
+      '<div class="story"><b>Login nahi ho raha?</b><p>Mobile number ke 10 ank sahi likho aur wahi password jo account banate time rakha tha. Naya account hai to pehle "Naya account banao" dabao.</p></div>'
+      +'<div class="story"><b>Profile ID kya hai?</b><p>Har user ki ek ID hoti hai, jaise DS123456. Menu mein upar dikhti hai. Doston ko ID do, wo "Search by Profile ID" se tumhe dhoondh lenge.</p></div>'
+      +'<div class="story"><b>Kya sab free hai?</b><p>Haan, abhi match, chat, likes, Spotlight sab free hai. Membership baad mein aayegi to pehle bataya jayega.</p></div>'
+      +'<div class="story"><b>Koi galat profile dikhi?</b><p>Profile kholo aur Report karo. Owner check karke band kar dega.</p></div>');
+  },
+  stories:function(){
+    menuSheet("Success Stories",
+      '<p class="sec-sub">Ye demo kahaniyan hain — asli users ki kahaniyan aate hi yahan unki kahani lagegi.</p>'
+      +'<div class="story"><b>Priya aur Rahul — Delhi (Demo)</b><p>"Pehle chai par baat hui, phir roz baat hone lagi. Teen mahine mein ghar walo se mil liye. DilSe par sab free tha, isliye bina soche baat shuru kar di."</p></div>'
+      +'<div class="story"><b>Sneha aur Arjun — Gurgaon (Demo)</b><p>"Profile ID dost ne bheji thi. Search karke profile mili, match hua, aur ab shaadi ki taiyaari chal rahi hai."</p></div>'
+      +'<div class="story"><b>Kavita aur Sandeep — Ghaziabad (Demo)</b><p>"Dono shaadi ke liye serious the. Partner Preferences se sahi profile mili, biodata ghar bheja, baat pakki ho gayi."</p></div>');
+  }
+};
+$("drawer-menu").addEventListener("click",function(e){
+  var b=e.target.closest("[data-menu]");if(!b)return;
+  var key=b.getAttribute("data-menu");
+  closeDrawer();
+  if(key==="edit"){openEditProfile();return}
+  if(MENU_PAGES[key])MENU_PAGES[key]();
+});
+document.querySelector(".member-banner").addEventListener("click",function(){
+  closeDrawer();MENU_PAGES.membership();
+});
+
 /* ---------- Profile tab ---------- */
 function renderProfile(){
   if(!state.me)return;
   var me=state.me;
   $("my-profile").innerHTML='<div class="my-card"><div class="art">'+avatarSVG(myArt())+'</div>'
     +'<div class="body"><h3>'+esc(me.name)+', '+me.age+(state.verified?vbadge():"")+'</h3>'
-    +'<div class="meta">'+esc(me.city)+' · '+esc(me.looking)+'</div>'
+    +'<div class="meta">'+esc(me.city)+' · '+esc(me.looking)+(me.profileCode?' · ID '+esc(me.profileCode):"")+(me.spotlight?' · ✦ Spotlight chalu':"")+'</div>'
     +'<p class="bio">'+esc(me.bio)+'</p>'
     +'<div class="tags">'+me.interests.map(function(i){
         return '<span class="tag" style="background:var(--surface2);color:var(--rose-dark)">'+esc(i)+'</span>';
@@ -1467,19 +2009,7 @@ function renderProfile(){
     ?'Verified ho gaya<small>Neela tick tumhari profile par lag gaya hai</small>'
     :'Verification karo<small>Selfie se neela tick milega, bharosa badhega</small>';
 }
-$("m-edit").addEventListener("click",function(){
-  var me=state.me;if(!me)return;
-  $("ob-name").value=me.name==="Guest"?"":me.name;
-  $("ob-age").value=me.age;$("ob-city").value=me.city;$("ob-bio").value=me.bio;
-  setChip("ob-gender",me.gender);setChip("ob-show",me.show);setChip("ob-looking",me.looking);
-  $("ob-interests").querySelectorAll(".chip").forEach(function(c){
-    c.classList.toggle("on",me.interests.indexOf(c.getAttribute("data-v"))>-1);
-  });
-  $("ob-adult").classList.add("on");
-  $("ob-start").textContent="Profile save karo";
-  showScreen("onboard");
-  $("scr-onboard").scrollTop=0;
-});
+$("m-edit").addEventListener("click",openEditProfile);
 $("m-verify").addEventListener("click",function(){
   if(state.verified){toast("Tum pehle se verified ho. Neela tick laga hua hai.");return}
   $("ov-verify").classList.add("show");
@@ -1502,13 +2032,10 @@ checkBackend().then(function(on){
   LIVE.token=saved;
   api("/api/me").then(function(j){
     LIVE.meId=j.user.id;
-    if(j.profile){
-      var p=j.profile;
-      return enterLive({name:p.name,age:p.age,city:p.city,gender:p.gender,
-        show:"Sab",looking:p.looking,interests:p.interests,bio:p.bio,verified:p.verified});
-    }
-    toast("Login ho gaya! Ab profile bharo, phir 'Profile banao' dabao.");
-    $("ob-name").scrollIntoView({behavior:"smooth",block:"center"});
+    state.prefs=j.partnerPreferences||null;
+    if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
+    toast("Login ho gaya! Ab apni profile banao.");
+    WIZ.mode="register";WIZ.history=[];wizShow("name",false);
   }).catch(function(){
     LIVE.token="";
     try{ localStorage.removeItem("dilse_token"); }catch(e){}
