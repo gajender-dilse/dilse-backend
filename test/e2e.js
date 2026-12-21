@@ -81,15 +81,15 @@ async function main() {
 
     // discovery sees each other, not self
     const discA = await api('GET', '/api/discover?city=Delhi&gender=Ladki', { token: tokenA });
-    check('A discovers B (filtered)', discA.status === 200 && discA.json.profiles.length === 1 && discA.json.profiles[0].id === idB, discA);
+    check('A discovers B first, demo after (filtered)', discA.status === 200 && discA.json.profiles[0].id === idB && discA.json.profiles[0].demo === false && discA.json.profiles.slice(1).every((x) => x.demo === true), discA);
     const discB = await api('GET', '/api/discover', { token: tokenB });
-    check('B discovers A, not self', discB.json.profiles.length === 1 && discB.json.profiles[0].id === idA, discB);
+    check('B discovers A first, not self, demo labelled', discB.json.profiles[0].id === idA && !discB.json.profiles.some((x) => x.id === idB) && discB.json.profiles.some((x) => x.demo === true), discB);
 
     // chat before match must fail (no match id exists); swipe one-way = no match
     const swipeA = await api('POST', '/api/swipe', { token: tokenA, body: { targetId: idB, action: 'like' } });
     check('A likes B, no match yet', swipeA.status === 200 && swipeA.json.matched === false, swipeA);
     const discAfter = await api('GET', '/api/discover', { token: tokenA });
-    check('swiped profile leaves discovery', discAfter.json.profiles.length === 0, discAfter);
+    check('swiped profile leaves discovery', !discAfter.json.profiles.some((x) => x.id === idB), discAfter);
 
     // mutual like -> match
     const swipeB = await api('POST', '/api/swipe', { token: tokenB, body: { targetId: idA, action: 'super' } });
@@ -122,6 +122,14 @@ async function main() {
     check('chat after block rejected (403)', chatAfterBlock.status === 403, chatAfterBlock);
     const matchesAfterBlock = await api('GET', '/api/matches', { token: tokenB });
     check('blocked match hidden from list', matchesAfterBlock.json.matches.length === 0, matchesAfterBlock);
+
+    // demo profiles: liked-you, instant demo match, canned reply
+    const likedYou = await api('GET', '/api/liked-you', { token: tokenA });
+    check('liked-you has labelled demo profiles', likedYou.json.profiles.length > 0 && likedYou.json.profiles.every((x) => x.demo && x.likesYou), likedYou);
+    const demoSwipe = await api('POST', '/api/swipe', { token: tokenA, body: { targetId: 'demo-priya', action: 'like' } });
+    check('liking demo profile matches', demoSwipe.json.matched === true && demoSwipe.json.match.profile.demo === true, demoSwipe);
+    const demoMsg = await api('POST', `/api/matches/${demoSwipe.json.match.id}/messages`, { token: tokenA, body: { text: 'Hii!' } });
+    check('demo chat canned reply', demoMsg.status === 201 && !!demoMsg.json.demoReply && demoMsg.json.demoReply.fromMe === false, demoMsg);
 
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
