@@ -54,6 +54,17 @@ button.danger{background:#b00020}button.small{padding:7px 10px;font-size:13px;ma
       <h2>Reports / Shikayatein</h2>
       <div id="reports"></div>
     </div>
+
+    <div class="card">
+      <h2>Password badlo</h2>
+      <p class="muted">Admin password yahin se badal sakte ho. Naya password kam se kam 8 akshar ka rakho aur kahin surakshit likh lo. Badalne ke baad doosri jagah ke admin login band ho jayenge, ye wala chalta rahega.</p>
+      <input id="curPass" type="password" placeholder="Purana password" autocomplete="current-password">
+      <input id="newPass" type="password" placeholder="Naya password (kam se kam 8 akshar)" autocomplete="new-password">
+      <input id="confirmPass" type="password" placeholder="Naya password phir se likho" autocomplete="new-password">
+      <button id="changePassBtn" style="width:100%">Password badal do</button>
+      <p id="passMsg"></p>
+      <p class="muted">Password bhool jao to ghabrana mat — hosting (Render) mein <b>ADMIN_PASSWORD</b> set karke usi se login karne par password reset ho jayega, phir yahan se naya bana lena.</p>
+    </div>
   </section>
 </main>
 <script>
@@ -71,6 +82,7 @@ async function login(){
   try{
     const d=await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:$('password').value})});
     token=d.token;sessionStorage.setItem('dilse_admin_token',token);
+    if(d.passwordReset)alert('Password reset ho gaya hai. Ab panel ke "Password badlo" hisse se naya password bana lo.');
     showPanel();
   }catch(e){$('loginErr').textContent=e.message}
 }
@@ -117,6 +129,19 @@ async function act(kind,id,action){
   try{await api(`/api/admin/${kind}/${encodeURIComponent(id)}/${action}`,{method:'POST',body:'{}'});loadAll()}
   catch(e){alert(e.message)}
 }
+async function changePassword(){
+  const msg=$('passMsg');msg.textContent='';msg.className='';
+  const cur=$('curPass').value,nw=$('newPass').value,cf=$('confirmPass').value;
+  if(nw.length<8){msg.textContent='Naya password kam se kam 8 akshar ka rakho.';msg.className='err';return}
+  if(nw!==cf){msg.textContent='Naya password dono jagah ek jaisa nahi hai.';msg.className='err';return}
+  if(!confirm('Pakka password badal dein? Phir naye password se hi login hoga.'))return;
+  try{
+    const d=await api('/api/admin/change-password',{method:'POST',body:JSON.stringify({currentPassword:cur,newPassword:nw,confirmPassword:cf})});
+    $('curPass').value=$('newPass').value=$('confirmPass').value='';
+    msg.textContent='✅ '+(d.message||'Password badal gaya.');msg.style.color='#1b7a43';msg.style.fontWeight='700';
+  }catch(e){msg.textContent=e.message;msg.className='err'}
+}
+$('changePassBtn').onclick=changePassword;
 $('loginBtn').onclick=login;
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
 $('refreshBtn').onclick=loadAll;
