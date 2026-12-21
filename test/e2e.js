@@ -15,15 +15,15 @@ function check(name, cond, extra) {
   passed++;
   console.log(`  ok - ${name}`);
 }
-async function api(method, p, { token, body } = {}) {
+async function api(method, p, { token, body, cookie } = {}) {
   const res = await fetch(BASE + p, {
     method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(cookie ? { Cookie: cookie } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
   let json = null;
   try { json = await res.json(); } catch { /* empty */ }
-  return { status: res.status, json, cors: res.headers.get('access-control-allow-origin') };
+  return { status: res.status, json, cors: res.headers.get('access-control-allow-origin'), cookie: res.headers.get('set-cookie') || '' };
 }
 
 async function main() {
@@ -214,6 +214,18 @@ async function main() {
     const homeHtml = await (await fetch(BASE + '/')).text();
     check('frontend submit loading + visible error + default avatar hai',
       homeHtml.includes('Profile ban rahi hai') && homeHtml.includes('toast(msg)') && homeHtml.includes('step==="avatar"&&!selectedAvatar'));
+
+    // login persistence: 90-din cookie, cookie se /api/me, frontend draft/autofill
+    const persist = await api('POST', '/api/auth/login', { body: { identifier: 'shotuser@example.com', password: 'secret1' } });
+    check('login par 90 din ki session cookie milti hai',
+      persist.status === 200 && persist.cookie.includes('dilse_session=') && persist.cookie.includes('Max-Age=' + 90 * 86400) && persist.cookie.includes('HttpOnly'), persist.cookie);
+    const cookieMe = await api('GET', '/api/me', { cookie: persist.cookie.split(';')[0] });
+    check('sirf cookie se session restore hota hai (localStorage saaf ho tab bhi)',
+      cookieMe.status === 200 && cookieMe.json.profile && cookieMe.json.profile.name === 'Gajender', cookieMe);
+    check('frontend: last-login autofill + profile draft + token network error par nahi mitta',
+      homeHtml.includes('dilse_last_login') && homeHtml.includes('dilse_profile_draft')
+      && homeHtml.includes('autocomplete="username tel-national"')
+      && homeHtml.includes('e.status===401') && homeHtml.includes('90 din tak save'));
 
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
