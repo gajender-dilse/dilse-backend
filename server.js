@@ -154,6 +154,15 @@ db.exec(`
     expires_at TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS partner_preferences (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    min_age INTEGER NOT NULL DEFAULT 18,
+    max_age INTEGER NOT NULL DEFAULT 99,
+    city TEXT NOT NULL DEFAULT '',
+    gender TEXT NOT NULL DEFAULT '',
+    looking TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS admin_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
@@ -163,6 +172,44 @@ db.exec(`
 // Migrations for existing DBs
 try { db.exec("ALTER TABLE users ADD COLUMN admin_blocked INTEGER NOT NULL DEFAULT 0"); } catch {}
 try { db.exec("ALTER TABLE reports ADD COLUMN status TEXT NOT NULL DEFAULT 'open'"); } catch {}
+try { db.exec("ALTER TABLE users ADD COLUMN profile_code TEXT"); } catch {}
+try { db.exec("ALTER TABLE profiles ADD COLUMN dob TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE profiles ADD COLUMN avatar TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE profiles ADD COLUMN spotlight_until TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profile_code ON users(profile_code)"); } catch {}
+function makeProfileCode() {
+  for (let i = 0; i < 50; i++) {
+    const code = 'DS' + String(crypto.randomInt(100000, 1000000));
+    if (!db.prepare('SELECT 1 FROM users WHERE profile_code=?').get(code)) return code;
+  }
+  return 'DS' + Date.now().toString().slice(-6);
+}
+function ensureProfileCode(userId) {
+  const row = db.prepare('SELECT profile_code FROM users WHERE id=?').get(userId);
+  if (!row) return null;
+  if (row.profile_code) return row.profile_code;
+  const code = makeProfileCode();
+  db.prepare('UPDATE users SET profile_code=? WHERE id=?').run(code, userId);
+  return code;
+}
+// Purane accounts ko bhi Profile ID do (DS123456)
+for (const u of db.prepare("SELECT id FROM users WHERE profile_code IS NULL OR profile_code=''").all()) ensureProfileCode(u.id);
+function ageFromDob(dob) {
+  const m = String(dob || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const birth = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (Number.isNaN(birth.getTime()) || birth.getUTCFullYear() !== +m[1]) return null;
+  const today = new Date();
+  let age = today.getUTCFullYear() - birth.getUTCFullYear();
+  const mm = today.getUTCMonth() - birth.getUTCMonth();
+  if (mm < 0 || (mm === 0 && today.getUTCDate() < birth.getUTCDate())) age--;
+  return age;
+}
+function getPartnerPrefs(userId) {
+  const r = db.prepare('SELECT * FROM partner_preferences WHERE user_id=?').get(userId);
+  if (!r) return null;
+  return { minAge: r.min_age, maxAge: r.max_age, city: r.city, gender: r.gender, looking: r.looking };
+}
 
 /* ---------------- helpers ---------------- */
 const now = () => new Date().toISOString();
@@ -230,12 +277,13 @@ const DEMO_PROFILES = [
 const DEMO_BY_ID = new Map(DEMO_PROFILES.map((d) => ['demo-' + d.slug, d]));
 const isDemoId = (id) => DEMO_BY_ID.has(id);
 function seedDemoProfiles() {
-  const insUser = db.prepare('INSERT OR IGNORE INTO users (id,identifier,password_hash,created_at) VALUES (?,?,?,?)');
+  const insUser = db.prepare('INSERT OR IGNORE INTO users (id,identifier,password_hash,created_at,profile_code) VALUES (?,?,?,?,?)');
   const insProfile = db.prepare(`INSERT OR IGNORE INTO profiles
     (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,verified,updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)`);
   for (const d of DEMO_PROFILES) {
-    insUser.run('demo-' + d.slug, 'demo+' + d.slug + '@dilse.demo', 'scrypt$00$00', now());
+    insUser.run('demo-' + d.slug, 'demo+' + d.slug + '@dilse.demo', 'scrypt$00$00', now(), makeProfileCode());
+    ensureProfileCode('demo-' + d.slug);
     insProfile.run('demo-' + d.slug, d.name, d.age, d.gender, d.city, d.area, d.bio,
       JSON.stringify(d.interests), d.looking, d.work, d.verified, now());
   }
@@ -245,8 +293,13 @@ seedDemoProfiles();
 
 function publicProfile(row) {
   if (!row) return null;
+  const codeRow = row.profile_code ? { profile_code: row.profile_code }
+    : db.prepare('SELECT profile_code FROM users WHERE id=?').get(row.user_id);
   return {
     id: row.user_id,
+    profileCode: (codeRow && codeRow.profile_code) || ensureProfileCode(row.user_id),
+    avatar: row.avatar || '',
+    spotlight: !!(row.spotlight_until && new Date(row.spotlight_until).getTime() > Date.now()),
     name: row.name,
     age: row.age,
     gender: row.gender,
@@ -515,8 +568,8 @@ function loginWithOAuth(provider, profile) {
     userId = uid();
     const identifier = `oauth+${provider}+${profile.id}@dilse.local`.toLowerCase();
     // Password login is account par band hai: random hash, kisi ko pata nahi.
-    db.prepare('INSERT INTO users (id,identifier,password_hash,created_at) VALUES (?,?,?,?)')
-      .run(userId, identifier, hashPassword(crypto.randomBytes(32).toString('hex')), now());
+    db.prepare('INSERT INTO users (id,identifier,password_hash,created_at,profile_code) VALUES (?,?,?,?,?)')
+      .run(userId, identifier, hashPassword(crypto.randomBytes(32).toString('hex')), now(), makeProfileCode());
   }
   const user = db.prepare('SELECT admin_blocked FROM users WHERE id=?').get(userId);
   if (user && user.admin_blocked) throw Object.assign(new Error('Tumhara account band kar diya gaya hai'), { status: 403 });
@@ -802,7 +855,8 @@ async function handle(req, res) {
   if (route === 'POST /api/auth/register') {
     const identifier = normaliseIdentifier(body.identifier);
     const password = typeof body.password === 'string' ? body.password : '';
-    const age = Number(body.age);
+    const dobAge = body.dob ? ageFromDob(cleanStr(body.dob, 10)) : null;
+    const age = dobAge === null ? Number(body.age) : dobAge;
     if (!identifier) return fail(res, 400, 'Sahi email ya mobile number likho');
     if (password.length < 6) return fail(res, 400, 'Password kam se kam 6 akshar ka rakho');
     if (!Number.isInteger(age) || age < 18) return fail(res, 400, 'DilSe sirf 18 saal se upar ke logo ke liye hai');
@@ -811,9 +865,10 @@ async function handle(req, res) {
       return fail(res, 409, 'Ye email/number pehle se registered hai — login karo');
     }
     const id = uid();
-    db.prepare('INSERT INTO users (id,identifier,password_hash,created_at) VALUES (?,?,?,?)')
-      .run(id, identifier, hashPassword(password), now());
-    return send(res, 201, { ok: true, token: createSession(id), user: { id, identifier } });
+    const profileCode = makeProfileCode();
+    db.prepare('INSERT INTO users (id,identifier,password_hash,created_at,profile_code) VALUES (?,?,?,?,?)')
+      .run(id, identifier, hashPassword(password), now(), profileCode);
+    return send(res, 201, { ok: true, token: createSession(id), user: { id, identifier, profileCode } });
   }
 
   if (route === 'POST /api/auth/login') {
@@ -828,8 +883,9 @@ async function handle(req, res) {
     if (user.admin_blocked) return fail(res, 403, 'Tumhara account band kar diya gaya hai');
     return send(res, 200, {
       ok: true, token: createSession(user.id),
-      user: { id: user.id, identifier: user.identifier },
+      user: { id: user.id, identifier: user.identifier, profileCode: ensureProfileCode(user.id) },
       profile: publicProfile(getProfile(user.id)),
+      partnerPreferences: getPartnerPrefs(user.id),
     });
   }
 
@@ -846,8 +902,12 @@ async function handle(req, res) {
   }
 
   if (route === 'GET /api/me') {
-    const user = db.prepare('SELECT id,identifier,created_at FROM users WHERE id=?').get(me);
-    return send(res, 200, { ok: true, user, profile: publicProfile(getProfile(me)) });
+    const user = db.prepare('SELECT id,identifier,created_at,profile_code FROM users WHERE id=?').get(me);
+    if (user) { user.profileCode = ensureProfileCode(me); delete user.profile_code; }
+    const prof = getProfile(me);
+    const profile = publicProfile(prof);
+    if (profile && prof) profile.dob = prof.dob || '';
+    return send(res, 200, { ok: true, user, profile, partnerPreferences: getPartnerPrefs(me) });
   }
 
   if (route === 'DELETE /api/me') {
@@ -859,42 +919,122 @@ async function handle(req, res) {
   /* ---- profile ---- */
   if (route === 'PUT /api/profile') {
     const name = cleanStr(body.name, 40);
-    const age = Number(body.age);
+    const dob = cleanStr(body.dob, 10);
+    const dobAge = dob ? ageFromDob(dob) : null;
+    if (dob && dobAge === null) return fail(res, 400, 'Janam tareekh sahi se likho');
+    const age = dobAge === null ? Number(body.age) : dobAge;
     const gender = cleanStr(body.gender, 20);
     if (!name) return fail(res, 400, 'Naam likho');
     if (!Number.isInteger(age) || age < 18 || age > 99) return fail(res, 400, 'Umar 18 se 99 ke beech honi chahiye');
     if (!GENDERS.includes(gender)) return fail(res, 400, 'Gender chuno: Ladka, Ladki ya Other');
     const interests = cleanInterests(body.interests);
     db.prepare(`
-      INSERT INTO profiles (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+      INSERT INTO profiles (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,updated_at,dob,avatar)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(user_id) DO UPDATE SET
         name=excluded.name, age=excluded.age, gender=excluded.gender, city=excluded.city,
         area=excluded.area, bio=excluded.bio, interests=excluded.interests,
         looking=excluded.looking, work=excluded.work, visible=excluded.visible,
-        updated_at=excluded.updated_at
+        updated_at=excluded.updated_at,
+        dob=CASE WHEN excluded.dob='' THEN profiles.dob ELSE excluded.dob END,
+        avatar=CASE WHEN excluded.avatar='' THEN profiles.avatar ELSE excluded.avatar END
     `).run(
       me, name, age, gender,
       cleanStr(body.city, 40), cleanStr(body.area, 60), cleanStr(body.bio, 300),
       JSON.stringify(interests), cleanStr(body.looking, 60), cleanStr(body.work, 60),
-      body.visible === false ? 0 : 1, now()
+      body.visible === false ? 0 : 1, now(), dob, cleanStr(body.avatar, 60)
     );
-    return send(res, 200, { ok: true, profile: publicProfile(getProfile(me)) });
+    const saved = getProfile(me);
+    const out = publicProfile(saved); if (out) out.dob = saved.dob || '';
+    return send(res, 200, { ok: true, profile: out });
   }
 
   if (route === 'GET /api/profile') {
-    return send(res, 200, { ok: true, profile: publicProfile(getProfile(me)) });
+    const prof = getProfile(me); const out = publicProfile(prof);
+    if (out && prof) out.dob = prof.dob || '';
+    return send(res, 200, { ok: true, profile: out, partnerPreferences: getPartnerPrefs(me) });
+  }
+
+  /* ---- partner preferences / profile ID / spotlight / biodata / kundli ---- */
+  if (route === 'GET /api/partner-preferences') {
+    return send(res, 200, { ok: true, partnerPreferences: getPartnerPrefs(me) });
+  }
+  if (route === 'PUT /api/partner-preferences') {
+    let minAge = Math.max(18, Math.min(99, Number(body.minAge) || 18));
+    let maxAge = Math.max(18, Math.min(99, Number(body.maxAge) || 99));
+    if (maxAge < minAge) [minAge, maxAge] = [maxAge, minAge];
+    const genderPref = cleanStr(body.gender, 20);
+    if (genderPref && !GENDERS.includes(genderPref)) return fail(res, 400, 'Partner gender sahi chuno');
+    db.prepare(`INSERT INTO partner_preferences (user_id,min_age,max_age,city,gender,looking,updated_at)
+      VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET min_age=excluded.min_age,
+      max_age=excluded.max_age, city=excluded.city, gender=excluded.gender,
+      looking=excluded.looking, updated_at=excluded.updated_at`)
+      .run(me, minAge, maxAge, cleanStr(body.city, 40), genderPref, cleanStr(body.looking, 60), now());
+    return send(res, 200, { ok: true, partnerPreferences: getPartnerPrefs(me) });
+  }
+  const byIdMatch = url.pathname.match(/^\/api\/profile-by-id\/([A-Za-z0-9]+)$/);
+  if (byIdMatch && req.method === 'GET') {
+    const code = byIdMatch[1].toUpperCase();
+    const target = db.prepare('SELECT id FROM users WHERE UPPER(profile_code)=?').get(code);
+    if (!target) return fail(res, 404, 'Is ID ki profile nahi mili');
+    if (target.id !== me && isBlockedEither(me, target.id)) return fail(res, 404, 'Is ID ki profile nahi mili');
+    const prof = getProfile(target.id);
+    if (!prof || (!prof.visible && target.id !== me)) return fail(res, 404, 'Is ID ki profile nahi mili');
+    return send(res, 200, { ok: true, profile: publicProfile(prof) });
+  }
+  if (route === 'POST /api/spotlight') {
+    if (!getProfile(me)) return fail(res, 409, 'Pehle apni profile banao');
+    const until = new Date(Date.now() + 24 * 3600e3).toISOString();
+    db.prepare('UPDATE profiles SET spotlight_until=?, updated_at=? WHERE user_id=?').run(until, now(), me);
+    return send(res, 200, { ok: true, spotlight: true, spotlightUntil: until, message: 'Spotlight chalu! 24 ghante tumhari profile upar dikhegi. Bilkul free.' });
+  }
+  if (route === 'GET /api/biodata') {
+    const prof = getProfile(me);
+    if (!prof) return fail(res, 409, 'Pehle apni profile banao');
+    const prefs = getPartnerPrefs(me);
+    const lines = [
+      'DilSe Biodata', 'Naam: ' + prof.name, 'Profile ID: ' + ensureProfileCode(me),
+      'Umar: ' + prof.age + ' saal', 'Gender: ' + prof.gender,
+      'Sheher: ' + [prof.area, prof.city].filter(Boolean).join(', '),
+      prof.work ? 'Kaam: ' + prof.work : '',
+      'Dhoondh rahe hain: ' + (prof.looking || 'Serious relationship'),
+      'Shauk: ' + JSON.parse(prof.interests || '[]').join(', '),
+      prof.bio ? 'Mere baare mein: ' + prof.bio : '',
+      prefs ? 'Partner pasand: ' + prefs.minAge + '-' + prefs.maxAge + ' saal'
+        + (prefs.city ? ', ' + prefs.city : '') + (prefs.looking ? ', ' + prefs.looking : '') : '',
+      'DilSe par sab free hai — Profile ID se mujhe dhoondho!',
+    ].filter(Boolean);
+    return send(res, 200, { ok: true, biodata: lines.join('\n'), profile: publicProfile(prof), partnerPreferences: prefs });
+  }
+  const kundliMatch = url.pathname.match(/^\/api\/kundli\/([^/]+)$/);
+  if (kundliMatch && req.method === 'GET') {
+    const targetId = decodeURIComponent(kundliMatch[1]);
+    const mine = getProfile(me); const theirs = getProfile(targetId);
+    if (!mine) return fail(res, 409, 'Pehle apni profile banao');
+    if (!theirs) return fail(res, 404, 'Ye profile nahi mili');
+    // Basic/fun score sirf naam + janam tareekh/umar se — asli jyotish ka daava nahi.
+    const seed = (mine.name + '|' + (mine.dob || mine.age) + '|' + theirs.name + '|' + (theirs.dob || theirs.age));
+    let h = 0; for (const ch of seed) h = ((h * 31) + ch.charCodeAt(0)) >>> 0;
+    const common = JSON.parse(mine.interests || '[]').filter((i) => JSON.parse(theirs.interests || '[]').includes(i));
+    const guna = Math.min(36, 18 + (h % 13) + common.length * 2);
+    return send(res, 200, { ok: true, kundli: {
+      score: guna, outOf: 36, commonInterests: common,
+      note: 'Ye sirf ek basic/fun score hai (naam aur janam jaankari se), asli kundli milan nahi hai.',
+      profile: publicProfile(theirs),
+    }});
   }
 
   /* ---- discovery ---- */
   if (route === 'GET /api/discover') {
     if (!getProfile(me)) return fail(res, 409, 'Pehle apni profile banao');
     const q = url.searchParams;
-    const city = cleanStr(q.get('city') || '', 40);
-    const gender = cleanStr(q.get('gender') || '', 20);
-    const looking = cleanStr(q.get('looking') || '', 60);
-    const minAge = Math.max(18, Number(q.get('minAge')) || 18);
-    const maxAge = Math.min(99, Number(q.get('maxAge')) || 99);
+    const prefs = getPartnerPrefs(me);
+    const has = (k) => q.has(k);
+    const city = cleanStr(has('city') ? (q.get('city') || '') : ((prefs && prefs.city) || ''), 40);
+    const gender = cleanStr(has('gender') ? (q.get('gender') || '') : ((prefs && prefs.gender) || ''), 20);
+    const looking = cleanStr(has('looking') ? (q.get('looking') || '') : ((prefs && prefs.looking) || ''), 60);
+    const minAge = Math.max(18, Number(has('minAge') ? q.get('minAge') : (prefs && prefs.minAge)) || 18);
+    const maxAge = Math.min(99, Number(has('maxAge') ? q.get('maxAge') : (prefs && prefs.maxAge)) || 99);
     const limit = Math.min(50, Math.max(1, Number(q.get('limit')) || 20));
     const rows = db.prepare(`
       SELECT p.* FROM profiles p
@@ -907,9 +1047,9 @@ async function handle(req, res) {
         AND p.user_id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ?)
         AND p.user_id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ?)
         AND p.user_id NOT IN (SELECT id FROM users WHERE admin_blocked = 1)
-      ORDER BY (p.user_id LIKE 'demo-%') ASC, p.updated_at DESC
+      ORDER BY (p.user_id LIKE 'demo-%') ASC, (p.spotlight_until > ?) DESC, p.updated_at DESC
       LIMIT ?
-    `).all(me, minAge, maxAge, city, city, gender, gender, looking, looking, me, me, me, limit);
+    `).all(me, minAge, maxAge, city, city, gender, gender, looking, looking, me, me, me, now(), limit);
     return send(res, 200, { ok: true, profiles: rows.map(publicProfile) });
   }
 

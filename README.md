@@ -22,7 +22,7 @@ node server.js
 Test chalana ho to:
 
 ```bash
-node test/e2e.js    # 32 checks: register, profile, demo, match, chat, block, delete
+node test/e2e.js    # 46 checks: register, profile, demo, match, chat, block, Profile ID, prefs, spotlight, biodata, kundli, delete
 ```
 
 ## Settings (env vars)
@@ -59,6 +59,30 @@ Sab jawab JSON mein aate hain: `{ ok: true, ... }` ya galti par
 | `POST /api/matches/:id/messages` | Message bhejo — `{text}` (sirf match ke saath) |
 | `POST /api/report` | Profile report karo — `{targetId, reason}` |
 | `POST /api/block` / `POST /api/unblock` | Block / unblock karo — `{targetId}` |
+| `GET/PUT /api/partner-preferences` | Partner pasand — `{minAge, maxAge, city, gender, looking}`; discover mein apne aap lagti hai |
+| `GET /api/profile-by-id/DS123456` | Profile ID se profile dhoondho |
+| `POST /api/spotlight` | 24 ghante profile upar — abhi bilkul free |
+| `GET /api/biodata` | Apna biodata text (share karne ke liye) |
+| `GET /api/kundli/:targetId` | Basic/fun guna score /36 (asli kundli milan nahi) |
+
+Har user ko ek **Profile ID** milti hai (jaise `DS123456`) — register/login/profile
+jawab mein `profileCode` aata hai. Register/profile mein `dob` (janam tareekh)
+bhej sakte ho, umar usi se gin li jati hai (18+ check wahi). Profile mein
+`avatar` style key bhi save hoti hai.
+
+## User app flow (login + registration + side menu)
+
+- **Welcome screen:** wallpaper hero + DilSe logo + Mobile/Google/Facebook/
+  Instagram/Apple/Email login button + "Naya account banao".
+- **Registration step-by-step:** mobile number (IN +91) ya email → password →
+  naam → janam tareekh (18+) → gender/kya dhoondh rahe ho → sheher/area/kaam →
+  photo wali avatar style → interests + bio. Upar progress bar, peeche ka
+  button, har step par Hinglish validation.
+- **Login:** mobile number → password → seedha app. Email wala rasta bhi hai.
+- **Side menu (☰):** photo/avatar, naam, Profile ID, "Membership — Abhi sab
+  FREE hai" banner, phir Edit Profile, Biodata, Partner Preferences, Search
+  by Profile ID, Spotlight, Kundli Matches, Account & Settings, Safety
+  Centre, Help & Support, Success Stories (demo kahaniyan, labelled).
 
 ## Live karne ke steps (asli users ke liye)
 
