@@ -138,3 +138,21 @@ banner aata hai — Android Chrome mein Install, iPhone Safari mein
 Share → Add to Home Screen. Isse WhatsApp par APK bhejne wali
 "This file may be harmful" warning nahi aati; link share karo, log
 home screen par app install kar lenge.
+
+## Admin panel (owner ke liye)
+
+Owner access ke liye alag admin page hai: **`/admin`**
+(live: https://dilse-backend-p768.onrender.com/admin).
+
+- Admin password se login hota hai. Password code mein saaf nahi likha —
+  sirf uska hash hai; asli password owner ko alag se diya jata hai.
+- Password badalna ho to hosting (Render) dashboard mein env var
+  `ADMIN_PASSWORD` set kar do — wo code wale password se upar chalega.
+  `ADMIN_SESSION_HOURS` se admin login kitne ghante chalega, ye badal sakte ho
+  (default 24).
+- Panel mein dikhta hai: total asli users, profiles, matches, messages,
+  khuli reports, block users; users ki list (contact aadha chhupa hua),
+  reports ki list. Owner kisi user ko block/unblock/delete kar sakta hai
+  aur report ko hal/hata sakta hai. Demo profiles delete nahi hoti.
+- Galat password 5 baar daalne par 15 minute ke liye admin login band
+  ho jata hai.

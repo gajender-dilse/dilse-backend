@@ -21,6 +21,14 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const INDEX_PATH = path.join(__dirname, 'public', 'index.html');
 let INDEX_HTML = null;
 try { INDEX_HTML = fs.readFileSync(INDEX_PATH); } catch { INDEX_HTML = null; }
+const ADMIN_PATH = path.join(__dirname, 'public', 'admin.html');
+let ADMIN_HTML = null;
+try { ADMIN_HTML = fs.readFileSync(ADMIN_PATH); } catch { ADMIN_HTML = null; }
+// Admin password: env ADMIN_PASSWORD overrides; otherwise hashed default
+// (hash only in code, plaintext given to owner privately). Rotate via env.
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_PASSWORD_HASH = 'scrypt$b64d3419d4a0e252c3c85f8f85478db4$bacd23402318981055a5e88d583254fc43e062bb45909d1484e6d3bbf90f73f290be8a5b2c7d7de47abeea48a70c62f16b7e0d9b0b2513d2c3a8701349f42bd8';
+const ADMIN_SESSION_HOURS = Number(process.env.ADMIN_SESSION_HOURS || 24);
 // PWA files (manifest, service worker, icons) — fixed allowlist only,
 // fixed paths, no user input, so no path traversal.
 const STATIC_FILES = {
@@ -104,7 +112,15 @@ db.exec(`
     reason TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS admin_sessions (
+    token_hash TEXT PRIMARY KEY,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
 `);
+// Migrations for existing DBs
+try { db.exec("ALTER TABLE users ADD COLUMN admin_blocked INTEGER NOT NULL DEFAULT 0"); } catch {}
+try { db.exec("ALTER TABLE reports ADD COLUMN status TEXT NOT NULL DEFAULT 'open'"); } catch {}
 
 /* ---------------- helpers ---------------- */
 const now = () => new Date().toISOString();
@@ -232,6 +248,51 @@ function authUser(req) {
   return row.user_id;
 }
 
+/* ---- admin helpers ---- */
+function maskIdentifier(id) {
+  const v = String(id || '');
+  if (v.includes('@')) { const [a, d] = v.split('@'); return (a[0] || '*') + '***@' + d; }
+  const digits = v.replace(/[^\d]/g, '');
+  return digits.length > 4 ? '******' + digits.slice(-4) : '******';
+}
+function checkAdminPassword(password) {
+  if (typeof password !== 'string' || !password) return false;
+  if (ADMIN_PASSWORD) {
+    const a = Buffer.from(password); const b = Buffer.from(ADMIN_PASSWORD);
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  }
+  return verifyPassword(password, ADMIN_PASSWORD_HASH);
+}
+function createAdminSession() {
+  const token = crypto.randomBytes(32).toString('base64url');
+  const expires = new Date(Date.now() + ADMIN_SESSION_HOURS * 3600e3).toISOString();
+  db.prepare('INSERT INTO admin_sessions (token_hash,expires_at,created_at) VALUES (?,?,?)')
+    .run(sha256(token), expires, now());
+  return token;
+}
+function authAdmin(req) {
+  const m = (req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+  if (!m) return false;
+  const row = db.prepare('SELECT * FROM admin_sessions WHERE token_hash=?').get(sha256(m[1].trim()));
+  if (!row) return false;
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    db.prepare('DELETE FROM admin_sessions WHERE token_hash=?').run(row.token_hash);
+    return false;
+  }
+  return true;
+}
+const adminLoginFails = new Map(); // ip -> {count, lockedUntil}
+function adminRateLimited(ip) {
+  const e = adminLoginFails.get(ip);
+  return !!(e && e.lockedUntil > Date.now());
+}
+function adminLoginFailed(ip) {
+  const e = adminLoginFails.get(ip) || { count: 0, lockedUntil: 0 };
+  e.count += 1;
+  if (e.count >= 5) { e.lockedUntil = Date.now() + 15 * 60e3; e.count = 0; }
+  adminLoginFails.set(ip, e);
+}
+
 /* ---------------- HTTP plumbing ---------------- */
 function send(res, status, body) {
   const data = JSON.stringify(body);
@@ -299,7 +360,115 @@ async function handle(req, res) {
     return res.end(data);
   }
 
+  if (route === 'GET /admin' || route === 'GET /admin.html') {
+    if (!ADMIN_HTML) return fail(res, 500, 'Admin page nahi mili');
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': ADMIN_HTML.length,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex, nofollow',
+    });
+    return res.end(ADMIN_HTML);
+  }
+
   const body = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : {};
+
+  /* ---- admin API (owner only) ---- */
+  if (url.pathname.startsWith('/api/admin/')) {
+    if (route === 'POST /api/admin/login') {
+      const ip = req.socket.remoteAddress || 'unknown';
+      if (adminRateLimited(ip)) return fail(res, 429, 'Bahut galat koshish hui. 15 minute baad try karo');
+      if (!checkAdminPassword(body.password)) {
+        adminLoginFailed(ip);
+        return fail(res, 401, 'Admin password galat hai');
+      }
+      adminLoginFails.delete(ip);
+      return send(res, 200, { ok: true, token: createAdminSession() });
+    }
+    if (!authAdmin(req)) return fail(res, 401, 'Pehle admin login karo');
+    if (route === 'POST /api/admin/logout') {
+      const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+      db.prepare('DELETE FROM admin_sessions WHERE token_hash=?').run(sha256(token));
+      return send(res, 200, { ok: true });
+    }
+    if (route === 'GET /api/admin/stats') {
+      const one = (sql) => db.prepare(sql).get().n;
+      return send(res, 200, { ok: true, stats: {
+        users: one("SELECT COUNT(*) n FROM users WHERE id NOT LIKE 'demo-%'"),
+        demoProfiles: one("SELECT COUNT(*) n FROM users WHERE id LIKE 'demo-%'"),
+        profiles: one("SELECT COUNT(*) n FROM profiles WHERE user_id NOT LIKE 'demo-%'"),
+        matches: one('SELECT COUNT(*) n FROM matches'),
+        messages: one('SELECT COUNT(*) n FROM messages'),
+        reportsOpen: one("SELECT COUNT(*) n FROM reports WHERE status='open'"),
+        reportsTotal: one('SELECT COUNT(*) n FROM reports'),
+        blockedUsers: one('SELECT COUNT(*) n FROM users WHERE admin_blocked=1'),
+      }});
+    }
+    if (route === 'GET /api/admin/users') {
+      const q = cleanStr(url.searchParams.get('q') || '', 60).toLowerCase();
+      const rows = db.prepare(`
+        SELECT u.id,u.identifier,u.created_at,u.admin_blocked,
+               p.name,p.age,p.gender,p.city,p.area,p.looking,p.work,p.bio,p.verified,p.visible
+        FROM users u LEFT JOIN profiles p ON p.user_id=u.id
+        ORDER BY (u.id LIKE 'demo-%') ASC, u.created_at DESC LIMIT 500`).all();
+      const users = rows.filter((r) => !q ||
+        [r.name, r.city, r.identifier].some((v) => String(v || '').toLowerCase().includes(q)))
+        .map((r) => ({
+          id: r.id, contact: maskIdentifier(r.identifier), createdAt: r.created_at,
+          adminBlocked: !!r.admin_blocked, demo: isDemoId(r.id),
+          name: r.name || '(profile nahi banayi)', age: r.age, gender: r.gender,
+          city: r.city, area: r.area, looking: r.looking, work: r.work,
+          bio: r.bio, verified: !!r.verified, visible: r.visible === null ? null : !!r.visible,
+        }));
+      return send(res, 200, { ok: true, users });
+    }
+    if (route === 'GET /api/admin/reports') {
+      const rows = db.prepare(`
+        SELECT r.id,r.reason,r.created_at,r.status,r.reporter_id,r.reported_id,
+               pr.name AS reporter_name, pd.name AS reported_name
+        FROM reports r
+        LEFT JOIN profiles pr ON pr.user_id=r.reporter_id
+        LEFT JOIN profiles pd ON pd.user_id=r.reported_id
+        ORDER BY (r.status='open') DESC, r.created_at DESC LIMIT 500`).all();
+      return send(res, 200, { ok: true, reports: rows.map((r) => ({
+        id: r.id, reason: r.reason, createdAt: r.created_at, status: r.status,
+        reporterId: r.reporter_id, reporterName: r.reporter_name || r.reporter_id,
+        reportedId: r.reported_id, reportedName: r.reported_name || r.reported_id,
+        reportedDemo: isDemoId(r.reported_id),
+      }))});
+    }
+    const userAction = url.pathname.match(/^\/api\/admin\/users\/([^/]+)\/(block|unblock|delete)$/);
+    if (userAction && req.method === 'POST') {
+      const targetId = decodeURIComponent(userAction[1]);
+      const action = userAction[2];
+      const target = db.prepare('SELECT id FROM users WHERE id=?').get(targetId);
+      if (!target) return fail(res, 404, 'User nahi mila');
+      if (isDemoId(targetId) && action === 'delete') return fail(res, 400, 'Demo profile delete nahi hoti');
+      if (action === 'block') {
+        db.prepare('UPDATE users SET admin_blocked=1 WHERE id=?').run(targetId);
+        db.prepare('DELETE FROM sessions WHERE user_id=?').run(targetId);
+      } else if (action === 'unblock') {
+        db.prepare('UPDATE users SET admin_blocked=0 WHERE id=?').run(targetId);
+      } else {
+        db.prepare('DELETE FROM users WHERE id=?').run(targetId);
+      }
+      return send(res, 200, { ok: true, action, id: targetId });
+    }
+    const reportAction = url.pathname.match(/^\/api\/admin\/reports\/([^/]+)\/(resolve|delete)$/);
+    if (reportAction && req.method === 'POST') {
+      const rid = decodeURIComponent(reportAction[1]);
+      if (reportAction[2] === 'resolve') {
+        const info = db.prepare("UPDATE reports SET status='resolved' WHERE id=?").run(rid);
+        if (!info.changes) return fail(res, 404, 'Report nahi mili');
+      } else {
+        const info = db.prepare('DELETE FROM reports WHERE id=?').run(rid);
+        if (!info.changes) return fail(res, 404, 'Report nahi mili');
+      }
+      return send(res, 200, { ok: true, action: reportAction[2], id: rid });
+    }
+    return fail(res, 404, 'Admin rasta nahi mila');
+  }
 
   /* ---- auth ---- */
   if (route === 'POST /api/auth/register') {
@@ -328,6 +497,7 @@ async function handle(req, res) {
     if (!user || !verifyPassword(password, user.password_hash)) {
       return fail(res, 401, 'Email/number ya password galat hai');
     }
+    if (user.admin_blocked) return fail(res, 403, 'Tumhara account band kar diya gaya hai');
     return send(res, 200, {
       ok: true, token: createSession(user.id),
       user: { id: user.id, identifier: user.identifier },
@@ -338,6 +508,8 @@ async function handle(req, res) {
   /* everything below needs a session */
   const me = authUser(req);
   if (!me) return fail(res, 401, 'Pehle login karo');
+  const meRow = db.prepare('SELECT admin_blocked FROM users WHERE id=?').get(me);
+  if (meRow && meRow.admin_blocked) return fail(res, 403, 'Tumhara account band kar diya gaya hai');
 
   if (route === 'POST /api/auth/logout') {
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
@@ -406,6 +578,7 @@ async function handle(req, res) {
         AND p.user_id NOT IN (SELECT target_id FROM swipes WHERE swiper_id = ?)
         AND p.user_id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ?)
         AND p.user_id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ?)
+        AND p.user_id NOT IN (SELECT id FROM users WHERE admin_blocked = 1)
       ORDER BY (p.user_id LIKE 'demo-%') ASC, p.updated_at DESC
       LIMIT ?
     `).all(me, minAge, maxAge, city, city, gender, gender, looking, looking, me, me, me, limit);
