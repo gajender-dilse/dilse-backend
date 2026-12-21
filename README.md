@@ -148,7 +148,7 @@ APK dobara banana hoga (Android project ke `build.sh` se).
 
 ## Demo profiles
 
-Discover khaali na lage isliye server 16 clearly-labelled demo profiles seed
+Discover khaali na lage isliye server 40 clearly-labelled demo profiles (20 ladkiyan + 20 ladke) seed
 karta hai (`demo: true`, UI par DEMO PROFILE chip). Ye asli log nahi hain.
 Asli profiles hamesha demo se pehle dikhti hain. Default mein ladka ko
 ladkiyan aur ladki ko ladke dikhte/match hote hain; user ne Partner
