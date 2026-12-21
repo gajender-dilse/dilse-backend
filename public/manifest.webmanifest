@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#e63e6d",
-  "background_color": "#fff5f7",
+  "theme_color": "#9d2c4a",
+  "background_color": "#faf8f7",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -28,5 +28,14 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "id": "/",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "social",
+    "lifestyle"
   ]
 }
