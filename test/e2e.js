@@ -265,6 +265,25 @@ async function main() {
       && homeHtml.includes('beforeinstallprompt') && homeHtml.includes('display-mode: standalone')
       && homeHtml.includes('navigator.standalone') && homeHtml.includes("register('/sw.js')"));
 
+
+    // registration loop fix: snapshot auto-restore (server wipe ke baad refill nahi)
+    check('frontend: profile snapshot + auto-restore + complete user ko registration nahi',
+      homeHtml.includes('dilse_profile_snapshot') && homeHtml.includes('maybeRestoreProfile')
+      && homeHtml.includes('saveSnapshot(me)') && homeHtml.includes('fillFormFromSnapshot')
+      && homeHtml.includes('purani profile wapas lag gayi')
+      && homeHtml.includes('free hosting reset ho sakta hai')
+      && homeHtml.includes('state.onboarded&&!WIZ.editing&&profileIsComplete(state.me)'));
+    // wipe simulation: naya account (jaise DB reset ke baad wahi aadmi) + snapshot PUT
+    const wipe = await api('POST', '/api/auth/register', { body: { identifier: 'wipeuser@example.com', password: 'secret1', age: 26, dob: '2000-01-15' } });
+    const wipeMe = await api('GET', '/api/me', { token: wipe.json.token });
+    check('wipe ke baad server profile khaali hoti hai (restore ki zaroorat)', wipeMe.status === 200 && !wipeMe.json.profile, wipeMe);
+    const snapBody = { name: 'Gajender', age: 26, dob: '2000-01-15', city: 'Delhi', area: 'Paschim Vihar', work: 'Apna business', gender: 'Ladka', show: 'Ladki', looking: 'Serious relationship', interests: ['Cricket', 'Chai', 'Filmein'], avatar: '', photo: '', bio: 'Delhi se hu, serious rishta chahiye.', visible: true };
+    const restored = await api('PUT', '/api/profile', { token: wipe.json.token, body: snapBody });
+    const wipeMe2 = await api('GET', '/api/me', { token: wipe.json.token });
+    check('snapshot PUT se profile bina refill restore ho jati hai',
+      restored.status === 200 && wipeMe2.json.profile && wipeMe2.json.profile.name === 'Gajender'
+      && wipeMe2.json.profile.area === 'Paschim Vihar' && wipeMe2.json.profile.interests.length === 3, wipeMe2);
+
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
     check('account delete works', del.status === 200 && del.json.deleted === true, del);
