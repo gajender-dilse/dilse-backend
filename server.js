@@ -181,6 +181,7 @@ try { db.exec("ALTER TABLE users ADD COLUMN profile_code TEXT"); } catch {}
 try { db.exec("ALTER TABLE profiles ADD COLUMN dob TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE profiles ADD COLUMN avatar TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec("ALTER TABLE profiles ADD COLUMN spotlight_until TEXT NOT NULL DEFAULT ''"); } catch {}
+try { db.exec("ALTER TABLE profiles ADD COLUMN photo TEXT NOT NULL DEFAULT ''"); } catch {}
 try { db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_profile_code ON users(profile_code)"); } catch {}
 function makeProfileCode() {
   for (let i = 0; i < 50; i++) {
@@ -347,6 +348,23 @@ function seedDemoProfiles() {
 seedDemoProfiles();
 
 
+
+const MAX_PHOTO_BYTES = 200 * 1024;
+function cleanPhoto(value) {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return '';
+  if (typeof value !== 'string') return null;
+  const m = value.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m || value.length > 280000) return null;
+  let buf;
+  try { buf = Buffer.from(m[2], 'base64'); } catch { return null; }
+  if (!buf.length || buf.length > MAX_PHOTO_BYTES) return null;
+  const magicOk =
+    (m[1] === 'jpeg' && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) ||
+    (m[1] === 'png' && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) ||
+    (m[1] === 'webp' && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP');
+  return magicOk ? value : null;
+}
 function publicProfile(row) {
   if (!row) return null;
   const codeRow = row.profile_code ? { profile_code: row.profile_code }
@@ -355,6 +373,7 @@ function publicProfile(row) {
     id: row.user_id,
     profileCode: (codeRow && codeRow.profile_code) || ensureProfileCode(row.user_id),
     avatar: row.avatar || '',
+    photo: row.photo || '',
     spotlight: !!(row.spotlight_until && new Date(row.spotlight_until).getTime() > Date.now()),
     name: row.name,
     age: row.age,
@@ -929,7 +948,7 @@ function readBody(req) {
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 64 * 1024) { reject(Object.assign(new Error('Body bahut bada hai'), { status: 413 })); req.destroy(); return; }
+      if (size > 512 * 1024) { reject(Object.assign(new Error('Body bahut bada hai'), { status: 413 })); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -1254,21 +1273,24 @@ async function handle(req, res) {
     if (!Number.isInteger(age) || age < 18 || age > 99) return fail(res, 400, 'Umar 18 se 99 ke beech honi chahiye');
     if (!GENDERS.includes(gender)) return fail(res, 400, 'Gender chuno: Ladka, Ladki ya Other');
     const interests = cleanInterests(body.interests);
+    const photo = cleanPhoto(body.photo);
+    if (photo === null) return fail(res, 413, 'Photo sahi nahi hai ya bahut badi hai. Chhoti photo chuno.');
     db.prepare(`
-      INSERT INTO profiles (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,updated_at,dob,avatar)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      INSERT INTO profiles (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,updated_at,dob,avatar,photo)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       ON CONFLICT(user_id) DO UPDATE SET
         name=excluded.name, age=excluded.age, gender=excluded.gender, city=excluded.city,
         area=excluded.area, bio=excluded.bio, interests=excluded.interests,
         looking=excluded.looking, work=excluded.work, visible=excluded.visible,
         updated_at=excluded.updated_at,
         dob=CASE WHEN excluded.dob='' THEN profiles.dob ELSE excluded.dob END,
-        avatar=CASE WHEN excluded.avatar='' THEN profiles.avatar ELSE excluded.avatar END
+        avatar=CASE WHEN excluded.avatar='' THEN profiles.avatar ELSE excluded.avatar END,
+        photo=CASE WHEN ? = 0 THEN profiles.photo ELSE excluded.photo END
     `).run(
       me, name, age, gender,
       cleanStr(body.city, 40), cleanStr(body.area, 60), cleanStr(body.bio, 300),
       JSON.stringify(interests), cleanStr(body.looking, 60), cleanStr(body.work, 60),
-      body.visible === false ? 0 : 1, now(), dob, cleanStr(body.avatar, 60)
+      body.visible === false ? 0 : 1, now(), dob, cleanStr(body.avatar, 60), photo || '', photo === undefined ? 0 : 1
     );
     const saved = getProfile(me);
     const out = publicProfile(saved); if (out) out.dob = saved.dob || '';

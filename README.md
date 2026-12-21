@@ -22,7 +22,7 @@ node server.js
 Test chalana ho to:
 
 ```bash
-node test/e2e.js    # 65 checks: register, profile, gender-aware demo match/chat, block, Profile ID, prefs, spotlight, biodata, kundli, delete
+node test/e2e.js    # 84 checks: register, profile photo upload, gender-aware demo match/chat, block, Profile ID, prefs, spotlight, biodata, kundli, delete
 ```
 
 ## Settings (env vars)
@@ -49,7 +49,7 @@ Sab jawab JSON mein aate hain: `{ ok: true, ... }` ya galti par
 | `POST /api/auth/logout` | Logout (token band) |
 | `GET /api/me` | Mera account + profile |
 | `DELETE /api/me` | Mera account aur saara data hamesha ke liye delete |
-| `PUT /api/profile` | Profile banao/badlo — `{name, age, gender (Ladka/Ladki/Other), city, area, bio, interests[], looking, work, visible}` |
+| `PUT /api/profile` | Profile banao/badlo — `{name, age, gender (Ladka/Ladki/Other), city, area, bio, interests[], looking, work, visible, photo}`; photo JPEG/PNG/WebP data URL, max 200 KB |
 | `GET /api/profile` | Meri profile |
 | `GET /api/discover?city=&gender=&looking=&minAge=&maxAge=&limit=` | Naye log dekho (khud ko, swipe kiye hue aur block wale nahi dikhte) |
 | `POST /api/swipe` | `{targetId, action: like/pass/super}` → dono ne pasand kiya to `matched: true` |
@@ -68,7 +68,7 @@ Sab jawab JSON mein aate hain: `{ ok: true, ... }` ya galti par
 Har user ko ek **Profile ID** milti hai (jaise `DS123456`) — register/login/profile
 jawab mein `profileCode` aata hai. Register/profile mein `dob` (janam tareekh)
 bhej sakte ho, umar usi se gin li jati hai (18+ check wahi). Profile mein
-`avatar` style key bhi save hoti hai.
+`avatar` style key aur asli profile `photo` bhi save hoti hai. Photo na ho to Ladies/Gents image dikhti hai.
 
 ## User app flow (login + registration + side menu)
 
@@ -76,9 +76,13 @@ bhej sakte ho, umar usi se gin li jati hai (18+ check wahi). Profile mein
   Instagram/Apple/Email login button + "Naya account banao".
 - **Registration step-by-step:** mobile number (IN +91) ya email → password →
   naam → janam tareekh (18+) → gender/kya dhoondh rahe ho → sheher/area/kaam →
-  photo wali avatar style → interests + bio. Upar progress bar, peeche ka
+  asli photo upload (ya Ladies/Gents image) → interests + bio. Upar progress bar, peeche ka
   button, har step par Hinglish validation.
 - **Login:** mobile number → password → seedha app. Email wala rasta bhi hai.
+- **Profile tab:** asli photo, profile-complete %, Complete profile, Membership /
+  Photo insights / Safety tabs, Spotlight + Super Like cards, "Abhi sab free hai"
+  membership card aur shamil suvidhaon ki list. Bottom nav: Profile, Discover,
+  People, Liked You, Chats.
 - **Side menu (☰):** photo/avatar, naam, Profile ID, "Membership — Abhi sab
   FREE hai" banner, phir Edit Profile, Biodata, Partner Preferences, Search
   by Profile ID, Spotlight, Kundli Matches, Account & Settings, Safety
@@ -140,8 +144,9 @@ APK dobara banana hoga (Android project ke `build.sh` se).
   page/process banana hoga (abhi reports sirf database mein jaati hain).
 - User apna account khud delete kar sakta hai (`DELETE /api/me`) —
   profile, match, chat sab saath mein delete ho jata hai.
-- Abhi **photo upload, selfie verification aur OTP nahi hai** — ye launch
-  se pehle jodna hoga. Neela tick (verified) abhi sirf database se lagta hai.
+- **Photo upload hai:** browser photo ko 720×900 JPEG mein chhota karke bhejta
+  hai; server type/magic bytes aur 200 KB limit check karta hai. Selfie
+  verification aur OTP abhi nahi hai. Neela tick abhi demo/database se lagta hai.
 - Launch se pehle privacy policy + terms ka page aur Play Store ke
   dating-app rules (18+ rating, report/block, data deletion) pure karne honge.
 
