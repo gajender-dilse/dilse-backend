@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: dilse-backend
+    runtime: node
+    plan: free
+    buildCommand: echo "no dependencies to install"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DB_PATH
+        value: /tmp/dilse.db

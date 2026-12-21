@@ -1,0 +1,138 @@
+'use strict';
+/* End-to-end test: starts the real server on a temp DB and drives the API. */
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const PORT = 18787;
+const BASE = `http://127.0.0.1:${PORT}`;
+const dbPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dilse-test-')), 'test.db');
+
+let passed = 0;
+function check(name, cond, extra) {
+  if (!cond) throw new Error(`FAIL: ${name} ${extra ? JSON.stringify(extra) : ''}`);
+  passed++;
+  console.log(`  ok - ${name}`);
+}
+async function api(method, p, { token, body } = {}) {
+  const res = await fetch(BASE + p, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let json = null;
+  try { json = await res.json(); } catch { /* empty */ }
+  return { status: res.status, json, cors: res.headers.get('access-control-allow-origin') };
+}
+
+async function main() {
+  const server = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', DB_PATH: dbPath },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let serverLog = '';
+  server.stdout.on('data', (d) => { serverLog += d; });
+  server.stderr.on('data', (d) => { serverLog += d; });
+  try {
+    // wait for health
+    for (let i = 0; i < 50; i++) {
+      try { const r = await api('GET', '/api/health'); if (r.status === 200) break; } catch { /* not up yet */ }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const health = await api('GET', '/api/health');
+    check('health endpoint', health.status === 200 && health.json.ok === true, health);
+    check('CORS header present', health.cors === '*', health.cors);
+
+    // 18+ gate + validation
+    const underAge = await api('POST', '/api/auth/register', { body: { identifier: 'chotu@example.com', password: 'secret1', age: 16 } });
+    check('under-18 register rejected (400)', underAge.status === 400, underAge);
+    const badId = await api('POST', '/api/auth/register', { body: { identifier: 'not-an-email', password: 'secret1', age: 25 } });
+    check('bad identifier rejected (400)', badId.status === 400, badId);
+
+    // register two users (email + phone)
+    const a = await api('POST', '/api/auth/register', { body: { identifier: 'gajender@example.com', password: 'secret1', age: 26 } });
+    check('user A register (201 + token)', a.status === 201 && !!a.json.token, a);
+    const b = await api('POST', '/api/auth/register', { body: { identifier: '+91 98765 43210', password: 'secret2', age: 24 } });
+    check('user B register by phone (201 + token)', b.status === 201 && !!b.json.token, b);
+    const dup = await api('POST', '/api/auth/register', { body: { identifier: 'gajender@example.com', password: 'secret1', age: 26 } });
+    check('duplicate register rejected (409)', dup.status === 409, dup);
+
+    // login: wrong then right
+    const wrong = await api('POST', '/api/auth/login', { body: { identifier: 'gajender@example.com', password: 'galat' } });
+    check('wrong password rejected (401)', wrong.status === 401, wrong);
+    const loginA = await api('POST', '/api/auth/login', { body: { identifier: 'gajender@example.com', password: 'secret1' } });
+    check('user A login', loginA.status === 200 && !!loginA.json.token, loginA);
+    const noAuth = await api('GET', '/api/discover');
+    check('discover without token rejected (401)', noAuth.status === 401, noAuth);
+
+    const tokenA = loginA.json.token;
+    const tokenB = b.json.token;
+    const idA = a.json.user.id;
+    const idB = b.json.user.id;
+
+    // profiles
+    const profA = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'Gajender', age: 26, gender: 'Ladka', city: 'Delhi', area: 'Paschim Vihar', bio: 'Chai aur dost.', interests: ['Chai', 'Cricket', 'Filmein'], looking: 'Serious relationship' } });
+    check('profile A saved', profA.status === 200 && profA.json.profile.name === 'Gajender', profA);
+    const profB = await api('PUT', '/api/profile', { token: tokenB, body: { name: 'Priya', age: 24, gender: 'Ladki', city: 'Delhi', area: 'Rohini', bio: 'Purane gaane pasand.', interests: ['Chai', 'Purane gaane'], looking: 'Serious relationship' } });
+    check('profile B saved', profB.status === 200 && profB.json.profile.name === 'Priya', profB);
+    const badProf = await api('PUT', '/api/profile', { token: tokenA, body: { name: 'X', age: 17, gender: 'Ladka' } });
+    check('under-18 profile rejected (400)', badProf.status === 400, badProf);
+
+    // discovery sees each other, not self
+    const discA = await api('GET', '/api/discover?city=Delhi&gender=Ladki', { token: tokenA });
+    check('A discovers B (filtered)', discA.status === 200 && discA.json.profiles.length === 1 && discA.json.profiles[0].id === idB, discA);
+    const discB = await api('GET', '/api/discover', { token: tokenB });
+    check('B discovers A, not self', discB.json.profiles.length === 1 && discB.json.profiles[0].id === idA, discB);
+
+    // chat before match must fail (no match id exists); swipe one-way = no match
+    const swipeA = await api('POST', '/api/swipe', { token: tokenA, body: { targetId: idB, action: 'like' } });
+    check('A likes B, no match yet', swipeA.status === 200 && swipeA.json.matched === false, swipeA);
+    const discAfter = await api('GET', '/api/discover', { token: tokenA });
+    check('swiped profile leaves discovery', discAfter.json.profiles.length === 0, discAfter);
+
+    // mutual like -> match
+    const swipeB = await api('POST', '/api/swipe', { token: tokenB, body: { targetId: idA, action: 'super' } });
+    check('B super-likes A -> MATCH', swipeB.status === 200 && swipeB.json.matched === true && !!swipeB.json.match.id, swipeB);
+    const matchId = swipeB.json.match.id;
+
+    const matchesA = await api('GET', '/api/matches', { token: tokenA });
+    check('A matches list has Priya', matchesA.json.matches.length === 1 && matchesA.json.matches[0].profile.name === 'Priya', matchesA);
+
+    // chat both ways
+    const msg1 = await api('POST', `/api/matches/${matchId}/messages`, { token: tokenA, body: { text: 'Hii Priya! Kaise ho?' } });
+    check('A sends chat message (201)', msg1.status === 201, msg1);
+    const msg2 = await api('POST', `/api/matches/${matchId}/messages`, { token: tokenB, body: { text: 'Hii! Main badhiya, tum batao?' } });
+    check('B replies (201)', msg2.status === 201, msg2);
+    const thread = await api('GET', `/api/matches/${matchId}/messages`, { token: tokenA });
+    check('thread has 2 messages in order', thread.json.messages.length === 2 && thread.json.messages[0].fromMe === true && thread.json.messages[1].fromMe === false, thread);
+
+    // third user cannot read the thread
+    const c = await api('POST', '/api/auth/register', { body: { identifier: 'teesra@example.com', password: 'secret3', age: 30 } });
+    await api('PUT', '/api/profile', { token: c.json.token, body: { name: 'Teesra', age: 30, gender: 'Ladka', city: 'Noida' } });
+    const snoop = await api('GET', `/api/matches/${matchId}/messages`, { token: c.json.token });
+    check('outsider cannot read chat (404)', snoop.status === 404, snoop);
+
+    // report + block: B blocks A -> match/chat/discovery cut off
+    const report = await api('POST', '/api/report', { token: tokenB, body: { targetId: idA, reason: 'test report' } });
+    check('report saved (201)', report.status === 201, report);
+    const block = await api('POST', '/api/block', { token: tokenB, body: { targetId: idA } });
+    check('block saved', block.status === 200 && block.json.blocked === true, block);
+    const chatAfterBlock = await api('POST', `/api/matches/${matchId}/messages`, { token: tokenA, body: { text: 'hello?' } });
+    check('chat after block rejected (403)', chatAfterBlock.status === 403, chatAfterBlock);
+    const matchesAfterBlock = await api('GET', '/api/matches', { token: tokenB });
+    check('blocked match hidden from list', matchesAfterBlock.json.matches.length === 0, matchesAfterBlock);
+
+    // account deletion
+    const del = await api('DELETE', '/api/me', { token: c.json.token });
+    check('account delete works', del.status === 200 && del.json.deleted === true, del);
+    const meAfter = await api('GET', '/api/me', { token: c.json.token });
+    check('deleted account token dead (401)', meAfter.status === 401, meAfter);
+
+    console.log(`\nALL ${passed} CHECKS PASSED`);
+  } finally {
+    server.kill('SIGTERM');
+    if (process.env.VERBOSE) console.log(serverLog);
+  }
+}
+main().catch((e) => { console.error(e.message); process.exit(1); });

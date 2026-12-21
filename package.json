@@ -1,0 +1,1 @@
+{"description":"DilSe dating app backend — Node built-ins only, no dependencies","engines":{"node":">=22.5"},"main":"server.js","name":"dilse-backend","private":true,"scripts":{"start":"node server.js","test":"node test/e2e.js"},"type":"commonjs","version":"1.0.0"}
