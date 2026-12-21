@@ -320,6 +320,34 @@
   .hero-card{background:linear-gradient(180deg,rgba(43,10,28,.02) 0%,rgba(43,10,28,.10) 55%,rgba(43,10,28,.78) 100%),url('/wallpaper.webp') center 8%/cover no-repeat;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;text-shadow:0 1px 10px rgba(0,0,0,.5)}
   .hero-card .big-heart{display:none}
   @media(max-width:380px){.hero-card{min-height:265px;padding:18px}.hero-card h2{font-size:24px}}
+  /* Bumble-style login choices, DilSe branding (original) */
+  .login-card{background:var(--surface);border:1px solid var(--line);border-radius:26px;
+    padding:20px 18px 16px;margin:0 0 18px;box-shadow:var(--shadow);text-align:center}
+  .login-logo{width:76px;height:76px;margin:0 auto 8px;border-radius:24px;background:var(--grad);
+    display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
+  .login-brand{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1}
+  .login-brand span{color:var(--rose)}
+  .login-card h3{margin:10px 0 4px;font-size:21px}
+  .login-card .sub{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5;font-weight:600}
+  .login-btns{display:grid;gap:10px}
+  .login-btn{width:100%;min-height:54px;border-radius:999px;padding:13px 18px;font-size:16px;
+    font-weight:800;display:flex;align-items:center;justify-content:center;gap:11px;
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+  .login-btn:active{transform:scale(.985)}
+  .login-btn .lic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    font-size:15px;font-weight:900;background:var(--surface2);color:var(--rose-dark)}
+  .login-btn.mobile{background:#2b1220;color:#fff;border-color:#2b1220}
+  .login-btn.mobile .lic{background:rgba(255,255,255,.16);color:#fff}
+  .login-btn.google{background:#fff;color:#1f2937;border-color:#e5e7eb}
+  .login-btn.google .lic{background:#fff;color:#4285f4;border:1px solid #e5e7eb}
+  .login-btn.facebook{background:#1877f2;color:#fff;border-color:#1877f2}
+  .login-btn.facebook .lic{background:rgba(255,255,255,.18);color:#fff}
+  .login-btn.instagram{background:linear-gradient(45deg,#f59e0b,#ec4899 55%,#7c3aed);color:#fff;border:none}
+  .login-btn.instagram .lic{background:rgba(255,255,255,.2);color:#fff}
+  .login-btn.apple{background:#000;color:#fff;border-color:#000}
+  .login-btn.apple .lic{background:rgba(255,255,255,.16);color:#fff}
+  .login-note{margin:12px 2px 0;color:var(--muted);font-size:12.5px;line-height:1.55;font-weight:600}
+
 </style>
 </head>
 <body>
@@ -379,6 +407,22 @@
           <h2>Apna wala<br>milne wala hai.</h2>
           <p>1 minute mein profile banao. Match, chat, likes — sab free, koi membership nahi.</p>
           <svg class="big-heart" width="150" height="150" viewBox="0 0 24 24" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+
+        <div class="login-card" id="login-card">
+          <div class="login-logo"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+          <div class="login-brand">Dil<span>Se</span></div>
+          <h3>Login karo, apna wala dhoondho</h3>
+          <p class="sub">Jo tareeka asaan lage, wahi chuno. Sab free hai.</p>
+          <div class="login-btns">
+            <button type="button" class="login-btn mobile" id="login-mobile"><span class="lic">☎</span>Mobile number se login</button>
+            <button type="button" class="login-btn google" data-oauth="google"><span class="lic">G</span>Google se login</button>
+            <button type="button" class="login-btn facebook" data-oauth="facebook"><span class="lic">f</span>Facebook se login</button>
+            <button type="button" class="login-btn instagram" data-oauth="instagram"><span class="lic">◎</span>Instagram se login</button>
+            <button type="button" class="login-btn apple" data-oauth="apple"><span class="lic"></span>Apple ID se login</button>
+            <button type="button" class="login-btn email" id="login-email"><span class="lic">@</span>Email se login</button>
+          </div>
+          <p class="login-note">Mobile login abhi number + password se hai. OTP ke liye SMS service lagegi, isliye jhootha OTP nahi dikhaya gaya.</p>
         </div>
         <div class="err" id="ob-err"></div>
         <div class="field"><label for="ob-name">Tumhara naam</label>
@@ -842,6 +886,64 @@ function checkBackend(){
       return LIVE.on;
     })
     .catch(function(){ if(timer) clearTimeout(timer); LIVE.on=false; setModeUI(); hideBoot(); return false; });
+}
+
+
+/* ---------- Login choices (mobile/email + OAuth) ---------- */
+function showObError(msg){
+  var err=$("ob-err");err.textContent=msg;err.classList.add("show");
+  err.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function focusAuth(kind){
+  var input=$("ob-identifier");
+  if(kind==="mobile"){
+    input.type="tel";input.inputMode="tel";input.autocomplete="tel";
+    input.placeholder="Apna mobile number, jaise 9876543210";
+    document.querySelector('label[for="ob-identifier"]').textContent="Mobile number";
+  }else{
+    input.type="email";input.inputMode="email";input.autocomplete="email";
+    input.placeholder="Apna email, jaise naam@example.com";
+    document.querySelector('label[for="ob-identifier"]').textContent="Email";
+  }
+  $("auth-fields").scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(function(){input.focus();},350);
+  toast(kind==="mobile"
+    ? "Mobile number aur password likho. Naya account hai to pehle profile bhar kar 'Profile banao' dabao."
+    : "Email aur password likho. Naya account hai to pehle profile bhar kar 'Profile banao' dabao.");
+}
+$("login-mobile").addEventListener("click",function(){focusAuth("mobile")});
+$("login-email").addEventListener("click",function(){focusAuth("email")});
+var OAUTH_LABEL={google:"Google",facebook:"Facebook",instagram:"Instagram",apple:"Apple ID"};
+document.querySelectorAll("[data-oauth]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var provider=btn.getAttribute("data-oauth");
+    if(!LIVE.on){ showObError("Backend nahi mila — abhi DEMO mode hai. Mobile se login ke liye live link kholo."); return; }
+    btn.disabled=true;
+    api("/api/auth/providers").then(function(j){
+      if(j.providers && j.providers[provider]){
+        location.href=LIVE.api+"/auth/"+provider+"/start";
+      }else{
+        btn.disabled=false;
+        showObError(OAUTH_LABEL[provider]+" login abhi setup ho raha hai, mobile se login karo.");
+      }
+    }).catch(function(){
+      btn.disabled=false;
+      showObError(OAUTH_LABEL[provider]+" login abhi setup ho raha hai, mobile se login karo.");
+    });
+  });
+});
+function handleOAuthReturn(){
+  if(!location.hash || location.hash.length<2) return null;
+  var params=new URLSearchParams(location.hash.slice(1));
+  var token=params.get("oauth_token"), error=params.get("oauth_error");
+  if(!token && !error) return null;
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  if(error){ setTimeout(function(){showObError(error);},300); return null; }
+  LIVE.token=token;
+  try{ localStorage.setItem("dilse_token",token); }catch(e){}
+  var name=params.get("oauth_name")||"";
+  if(name && !$("ob-name").value) $("ob-name").value=name.slice(0,30);
+  return token;
 }
 
 /* ---------- Onboarding ---------- */
@@ -1393,7 +1495,8 @@ $("sw-visible").addEventListener("click",function(){
 });
 checkBackend().then(function(on){
   if(!on)return;
-  var saved=null;
+  var oauthToken=handleOAuthReturn();
+  var saved=oauthToken;
   try{ saved=localStorage.getItem("dilse_token"); }catch(e){}
   if(!saved)return;
   LIVE.token=saved;
@@ -1404,6 +1507,8 @@ checkBackend().then(function(on){
       return enterLive({name:p.name,age:p.age,city:p.city,gender:p.gender,
         show:"Sab",looking:p.looking,interests:p.interests,bio:p.bio,verified:p.verified});
     }
+    toast("Login ho gaya! Ab profile bharo, phir 'Profile banao' dabao.");
+    $("ob-name").scrollIntoView({behavior:"smooth",block:"center"});
   }).catch(function(){
     LIVE.token="";
     try{ localStorage.removeItem("dilse_token"); }catch(e){}
