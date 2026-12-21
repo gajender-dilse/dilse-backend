@@ -259,6 +259,12 @@ async function main() {
       && homeHtml.includes('>Chats</span>') && homeHtml.includes('profileCompleteness')
       && homeHtml.includes('processPhotoFile') && homeHtml.includes('DEMO PROFILE'));
 
+    check('PWA install obvious hai: bade button, iPhone steps, Android prompt, standalone hide',
+      homeHtml.includes('App install karo') && homeHtml.includes('install-trigger')
+      && homeHtml.includes('id="ov-install"') && homeHtml.includes('Add to Home Screen')
+      && homeHtml.includes('beforeinstallprompt') && homeHtml.includes('display-mode: standalone')
+      && homeHtml.includes('navigator.standalone') && homeHtml.includes("register('/sw.js')"));
+
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
     check('account delete works', del.status === 200 && del.json.deleted === true, del);
