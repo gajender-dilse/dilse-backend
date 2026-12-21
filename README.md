@@ -129,3 +129,12 @@ karta hai (`demo: true`, UI par DEMO PROFILE chip). Ye asli log nahi hain.
 Asli profiles hamesha demo se pehle dikhti hain. Demo profile ko like karne
 par demo match aur canned Hinglish chat reply milta hai, taaki pura flow try
 ho sake. Asli users badhne par demo profiles peeche hat jayengi.
+## PWA install (bina APK warning)
+
+App installable PWA hai: `public/manifest.webmanifest`, `public/sw.js`
+(service worker, API network-first) aur icons (`icon-192.png`,
+`icon-512.png`, maskable, apple-touch). Link kholne par "Install app"
+banner aata hai — Android Chrome mein Install, iPhone Safari mein
+Share → Add to Home Screen. Isse WhatsApp par APK bhejne wali
+"This file may be harmful" warning nahi aati; link share karo, log
+home screen par app install kar lenge.

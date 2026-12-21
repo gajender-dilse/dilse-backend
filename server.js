@@ -21,6 +21,21 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 const INDEX_PATH = path.join(__dirname, 'public', 'index.html');
 let INDEX_HTML = null;
 try { INDEX_HTML = fs.readFileSync(INDEX_PATH); } catch { INDEX_HTML = null; }
+// PWA files (manifest, service worker, icons) — fixed allowlist only,
+// fixed paths, no user input, so no path traversal.
+const STATIC_FILES = {
+  '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+  '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
+  '/icon-192.png': ['icon-192.png', 'image/png'],
+  '/icon-512.png': ['icon-512.png', 'image/png'],
+  '/icon-maskable-512.png': ['icon-maskable-512.png', 'image/png'],
+  '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
+};
+const STATIC_CACHE = {};
+for (const [route, [file]] of Object.entries(STATIC_FILES)) {
+  try { STATIC_CACHE[route] = fs.readFileSync(path.join(__dirname, 'public', file)); }
+  catch { STATIC_CACHE[route] = null; }
+}
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -267,6 +282,20 @@ async function handle(req, res) {
       'X-Content-Type-Options': 'nosniff',
     });
     return res.end(INDEX_HTML);
+  }
+
+  if (req.method === 'GET' && STATIC_FILES[url.pathname]) {
+    const data = STATIC_CACHE[url.pathname];
+    if (!data) return fail(res, 404, 'File nahi mili');
+    res.writeHead(200, {
+      'Content-Type': STATIC_FILES[url.pathname][1],
+      'Content-Length': data.length,
+      // Service worker/manifest hamesha fresh; icons cache ho sakte hain.
+      'Cache-Control': url.pathname.endsWith('.png') ? 'public, max-age=604800' : 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+      ...(url.pathname === '/sw.js' ? { 'Service-Worker-Allowed': '/' } : {}),
+    });
+    return res.end(data);
   }
 
   const body = ['POST', 'PUT', 'DELETE'].includes(req.method) ? await readBody(req) : {};
