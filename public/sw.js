@@ -1,5 +1,5 @@
 /* DilSe service worker — app shell cache, API hamesha network-first */
-const CACHE = 'dilse-v8';
+const CACHE = 'dilse-v9';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png', '/apple-touch-icon.png', '/wallpaper.webp'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -19,7 +19,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.mode === 'navigate') {
     e.respondWith(fetch(e.request).then((r) => {
       const copy = r.clone();
-      caches.open(CACHE).then((c) => c.put('/', copy));
+      if (url.pathname === '/' || url.pathname === '/index.html') caches.open(CACHE).then((c) => c.put('/', copy));
       return r;
     }).catch(() => caches.match('/')));
     return;
