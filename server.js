@@ -262,25 +262,76 @@ const DEMO_PROFILES = [
   {slug:'sneha',name:'Sneha',age:24,gender:'Ladki',city:'Gurgaon',area:'Sector 29',work:'Graphic designer',looking:'Dosti pehle',verified:1,likesYou:true,bio:'Design wali ladki. Pehle dosti, phir jo hoga dekha jayega. Coffee, sketching aur nayi jagah ghumna pasand hai.',interests:['Photography','Ghumna','Dance','Shopping'],replies:['Heyy! Demo chat mein swagat hai. Kya haal hai?','Tumhe ghumna pasand hai? Meri list mein Jaipur sabse upar hai.','Weekend par kya plan rehta hai tumhara?','Design ki baatein karun to rukti nahi main, pehle bata rahi hoon.']},
   {slug:'aman',name:'Aman',age:27,gender:'Ladka',city:'Delhi',area:'Lajpat Nagar',work:'Apna business',looking:'Serious relationship',verified:0,likesYou:true,bio:'Delhi mein kapdon ka business hai. Kaam mein busy, lekin rishte ke liye time pakka nikalunga. Comedy reels ka shaukeen.',interests:['Comedy','Filmein','Khana banana','Cricket'],replies:['Match ho gaya! Ye demo chat hai, maza lo. Kya haal hai?','Comedy pasand hai? Main to roz reels dekhta hoon.','Delhi mein ho to kabhi chaat khane chalte hain.','Business ki baat baad mein, pehle tum batao apne baare mein.']},
   {slug:'kavita',name:'Kavita',age:29,gender:'Ladki',city:'Ghaziabad',area:'Indirapuram',work:'Bank officer',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Bank mein naukri, ghar Ghaziabad. Shaadi ke liye sahi insaan dhoondh rahi hoon. Kitabein aur shanti pasand hai.',interests:['Kitabein','Mandir / Shanti','Chai','Purane gaane'],replies:['Namaste. Ye demo profile hai, phir bhi izzat se baat karte hain.','Main shaadi ke liye serious hoon, isliye pehle hi saaf bol rahi hoon.','Aap kya kaam karte hain?','Ghar par sab kaise hain?']},
-  {slug:'vikram',name:'Vikram',age:30,gender:'Ladka',city:'Faridabad',area:'Sector 15',work:'Sales manager',looking:'Serious relationship',verified:1,likesYou:false,bio:'Faridabad se hoon, sales mein kaam karta hoon. Gym roz, jhooth kabhi nahi. Ek achha rishta chahiye bas.',interests:['Gym','Bike ride','Cricket','Gaming'],replies:['Hello, kaise ho? Demo chat hai ye.','Gym jaate ho kya? Main roz subah 6 baje.','Faridabad aana hua hai kabhi?','Batao, tumhe kaisa rishta chahiye?']},
+  {slug:'vikram',name:'Vikram',age:30,gender:'Ladka',city:'Faridabad',area:'Sector 15',work:'Sales manager',looking:'Serious relationship',verified:1,likesYou:true,bio:'Faridabad se hoon, sales mein kaam karta hoon. Gym roz, jhooth kabhi nahi. Ek achha rishta chahiye bas.',interests:['Gym','Bike ride','Cricket','Gaming'],replies:['Hello, kaise ho? Demo chat hai ye.','Gym jaate ho kya? Main roz subah 6 baje.','Faridabad aana hua hai kabhi?','Batao, tumhe kaisa rishta chahiye?']},
   {slug:'anjali',name:'Anjali',age:25,gender:'Ladki',city:'Delhi',area:'Rohini',work:'Nurse',looking:'Serious relationship',verified:1,likesYou:true,bio:'Hospital mein nurse hoon, logo ki seva mera kaam hai. Thaki hui zindagi mein ek pyaara sa saath chahiye.',interests:['Gaana gaana','Filmein','Chai','Dance'],replies:['Hii! Duty se abhi free hui hoon. Demo chat hai, ghabrana mat.','Gaane sunna pasand hai tumhe? Purane ya naye?','Rohini side rehte ho kya?','Tumhari profile mein sabse achhi baat lagi — sachhai.']},
-  {slug:'deepak',name:'Deepak',age:26,gender:'Ladka',city:'Greater Noida',area:'Pari Chowk',work:'Delivery supervisor',looking:'Dosti pehle',verified:0,likesYou:false,bio:'Greater Noida mein rehta hoon. Pehle dosti karte hain, baat bane to aage badhenge. Gaane aur ghumna pasand hai.',interests:['Ghumna','Purane gaane','Bike ride','Comedy'],replies:['Hey! Kya chal raha hai?','Bike ride pasand hai?','Greater Noida kabhi aaye ho?','Dosti se shuruaat karte hain, theek hai?']},
+  {slug:'deepak',name:'Deepak',age:26,gender:'Ladka',city:'Greater Noida',area:'Pari Chowk',work:'Delivery supervisor',looking:'Dosti pehle',verified:0,likesYou:true,bio:'Greater Noida mein rehta hoon. Pehle dosti karte hain, baat bane to aage badhenge. Gaane aur ghumna pasand hai.',interests:['Ghumna','Purane gaane','Bike ride','Comedy'],replies:['Hey! Kya chal raha hai?','Bike ride pasand hai?','Greater Noida kabhi aaye ho?','Dosti se shuruaat karte hain, theek hai?']},
   {slug:'neha',name:'Neha',age:27,gender:'Ladki',city:'Noida',area:'Sector 18',work:'Content writer',looking:'Serious relationship',verified:1,likesYou:true,bio:'Likhna mera kaam bhi hai, shauk bhi. Baaton mein gehrai pasand hai, dikhawa nahi. Serious rishta chahiye.',interests:['Kitabein','Photography','Chai','Filmein'],replies:['Hello! Tumhari bio padh kar smile aa gayi. Ye demo chat hai.','Kitabein padhte ho? Aakhri kaunsi padhi?','Noida Sector 18 ki chai pi hai kabhi?','Baat aaram se karte hain, jaldi koi nahi hai.']},
   {slug:'sandeep',name:'Sandeep',age:29,gender:'Ladka',city:'Delhi',area:'Dwarka',work:'Govt. job ki taiyaari',looking:'Shaadi ke liye',verified:1,likesYou:false,bio:'Dwarka mein rehta hoon, sarkari naukri ki taiyaari chal rahi hai. Seedha-saadha ladka, shaadi ke liye rishta dhoondh raha hoon.',interests:['Kitabein','Cricket','Mandir / Shanti','Chai'],replies:['Namaste, kaise hain aap?','Main taiyaari kar raha hoon, isliye zyada time nahi milta.','Aap kahan se hain?','Ghar walo ko bhi pata hai ki main rishta dhoondh raha hoon.']},
   {slug:'ritu',name:'Ritu',age:23,gender:'Ladki',city:'Delhi',area:'Karol Bagh',work:'Boutique chalati hoon',looking:'Dosti pehle',verified:0,likesYou:true,bio:'Karol Bagh mein apna boutique hai. Fashion, shopping aur hasna — yahi meri duniya hai. Pehle dost bano!',interests:['Shopping','Dance','Comedy','Filmein'],replies:['Hiiiii! Match ho gaya, party kab hai? Demo chat hai waise.','Karol Bagh aaye ho kabhi shopping karne?','Golgappe khilao to dosti pakki.','Tum kya karte ho? Batao batao.']},
   {slug:'arjun',name:'Arjun',age:25,gender:'Ladka',city:'Gurgaon',area:'Cyber City',work:'Video editor',looking:'Serious relationship',verified:1,likesYou:true,bio:'Video editing karta hoon, reels banata hoon. Creative kaam, serious dil. Ek aisi saathi chahiye jo samjhe.',interests:['Photography','Comedy','Filmein','Gaming'],replies:['Hey! Reels dekhte ho kya? Main wahi banata hoon.','Tumhari profile creative lagi mujhe.','Gurgaon side aana hota hai?','Film kaunsi aakhri dekhi thi?']},
   {slug:'pooja',name:'Pooja',age:26,gender:'Ladki',city:'Jaipur',area:'Malviya Nagar',work:'Boutique owner',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Jaipur ki ladki, ghar aur kaam dono sambhalti hoon. Shaadi ke liye pariwarik rishta dhoondh rahi hoon.',interests:['Khana banana','Dance','Mandir / Shanti','Shopping'],replies:['Namaste! Jaipur se hoon. Ye demo chat hai.','Aap kahan se hain?','Ghar mein kaun kaun hai?','Mujhe khana banana bahut pasand hai, aapko kya pasand hai?']},
-  {slug:'rohit',name:'Rohit',age:27,gender:'Ladka',city:'Lucknow',area:'Hazratganj',work:'Bank clerk',looking:'Serious relationship',verified:1,likesYou:false,bio:'Lucknow ka ladka, tehzeeb aur chai dono pasand. Sthir naukri hai, ab ek achha saath chahiye.',interests:['Chai','Kitabein','Cricket','Purane gaane'],replies:['Adaab! Kaise hain aap?','Lucknow ki chai pi hai kabhi?','Aap kya karti/karta hain?','Baat aaram se aage badhate hain.']},
+  {slug:'rohit',name:'Rohit',age:27,gender:'Ladka',city:'Lucknow',area:'Hazratganj',work:'Bank clerk',looking:'Serious relationship',verified:1,likesYou:true,bio:'Lucknow ka ladka, tehzeeb aur chai dono pasand. Sthir naukri hai, ab ek achha saath chahiye.',interests:['Chai','Kitabein','Cricket','Purane gaane'],replies:['Adaab! Kaise hain aap?','Lucknow ki chai pi hai kabhi?','Aap kya karti/karta hain?','Baat aaram se aage badhate hain.']},
   {slug:'isha',name:'Isha',age:24,gender:'Ladki',city:'Mumbai',area:'Andheri',work:'Marketing executive',looking:'Dosti pehle',verified:1,likesYou:true,bio:'Mumbai ki bhaag-daud mein ek sukoon wala insaan dhoondh rahi hoon. Pehle dosti, phir dekhenge.',interests:['Filmein','Photography','Ghumna','Comedy'],replies:['Hey! Mumbai se Isha. Demo chat hai, enjoy karo.','Filmein pasand hain? Aakhri kaunsi dekhi?','Weekend par kya karte ho?','Batao apne sheher ki sabse achhi baat.']},
   {slug:'kunal',name:'Kunal',age:28,gender:'Ladka',city:'Pune',area:'Hinjewadi',work:'IT engineer',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Pune mein IT job, ghar Indore. Shaadi ke liye serious hoon, ghar walo ki marzi bhi zaroori hai.',interests:['Gaming','Bike ride','Khana banana','Gym'],replies:['Hello! Pune se Kunal, ye demo profile hai.','Aap kahan rehte hain?','Khana banana aata hai mujhe, aapko?','Shaadi ko lekar aapke kya vichaar hain?']},
+  {slug:"simran",name:"Simran",age:25,gender:"Ladki",city:"Delhi",area:"Rajouri Garden",work:"HR executive",looking:"Serious relationship",verified:1,likesYou:true,trait:"Punjabi khana aur hasi wali",bio:"Rajouri Garden se Simran, HR mein kaam karti hoon. Ghar ka khana, Punjabi gaane aur doston ke saath hasna meri duniya hai. Serious rishta chahiye, timepass wale door rahein.",interests:["Khana banana", "Dance", "Comedy", "Shopping"],replies:[]},
+  {slug:"nikhil",name:"Nikhil",age:27,gender:"Ladka",city:"Delhi",area:"Mayur Vihar",work:"Civil engineer",looking:"Serious relationship",verified:1,likesYou:true,trait:"building aur bharosa wala",bio:"Mayur Vihar se Nikhil, civil engineer hoon. Building banata hoon, rishta bhi mazboot banana chahta hoon. Serious hoon, timepass nahi.",interests:["Cricket", "Bike ride", "Filmein", "Chai"],replies:[]},
+  {slug:"meera",name:"Meera",age:28,gender:"Ladki",city:"Indore",area:"Vijay Nagar",work:"Pharmacist",looking:"Shaadi ke liye",verified:1,likesYou:true,trait:"shaant, seva bhav wali",bio:"Indore se Meera, dawai ki dukaan par kaam karti hoon. Shaant swabhav, pariwar sabse pehle. Shaadi ke liye izzatdaar, sthir insaan dhoondh rahi hoon.",interests:["Mandir / Shanti", "Chai", "Kitabein", "Khana banana"],replies:[]},
+  {slug:"sahil",name:"Sahil",age:25,gender:"Ladka",city:"Chandigarh",area:"Sector 17",work:"Chef",looking:"Dosti pehle",verified:0,likesYou:true,trait:"khana khilane wala",bio:"Chandigarh mein chef hoon. Khana banana aur khilana dono pasand hai. Pehle dosti, ek achhi si dawat meri taraf se pakki.",interests:["Khana banana", "Comedy", "Filmein", "Ghumna"],replies:[]},
+  {slug:"divya",name:"Divya",age:24,gender:"Ladki",city:"Bengaluru",area:"Koramangala",work:"Data analyst",looking:"Dosti pehle",verified:1,likesYou:false,trait:"tech wali, travel pasand",bio:"Bengaluru mein data analyst hoon, ghar Kanpur. Kaam numbers ka, dil bilkul desi. Pehle dosti, baat bane to aage. Travel aur coffee meri kamzori hai.",interests:["Ghumna", "Photography", "Filmein", "Gaming"],replies:[]},
+  {slug:"mohit",name:"Mohit",age:29,gender:"Ladka",city:"Kanpur",area:"Kakadeo",work:"Medical representative",looking:"Shaadi ke liye",verified:1,likesYou:false,trait:"mehnati, pariwarik",bio:"Kanpur se Mohit, dawai company mein kaam karta hoon. Mehnat se aage badha hoon, ab shaadi ke liye achha rishta chahiye. Ghar walo ki marzi zaroori hai.",interests:["Cricket", "Chai", "Purane gaane", "Bike ride"],replies:[]},
+  {slug:"shreya",name:"Shreya",age:26,gender:"Ladki",city:"Kolkata",area:"Salt Lake",work:"School counsellor",looking:"Serious relationship",verified:1,likesYou:true,trait:"naram baaton wali",bio:"Kolkata se Shreya, bachchon ko padhati aur samjhati hoon. Kitabein, purane gaane aur lambi baatein pasand hain. Ek samajhdaar saath chahiye bas.",interests:["Kitabein", "Purane gaane", "Chai", "Gaana gaana"],replies:[]},
+  {slug:"varun",name:"Varun",age:26,gender:"Ladka",city:"Mumbai",area:"Powai",work:"Product designer",looking:"Serious relationship",verified:1,likesYou:true,trait:"creative, samundar wala",bio:"Mumbai Powai se Varun, product designer hoon. Design mera kaam, samundar kinare shaam meri shanti. Ek samajhdaar saathi chahiye.",interests:["Photography", "Filmein", "Ghumna", "Gaming"],replies:[]},
+  {slug:"komal",name:"Komal",age:23,gender:"Ladki",city:"Surat",area:"Adajan",work:"Fashion designer",looking:"Dosti pehle",verified:0,likesYou:true,trait:"rang-birangi, masti wali",bio:"Surat mein fashion design karti hoon. Rang, kapde aur hasna — yahi pehchan hai meri. Pehle dost bano, bore bilkul nahi karungi, vaada hai.",interests:["Shopping", "Dance", "Photography", "Comedy"],replies:[]},
+  {slug:"harsh",name:"Harsh",age:24,gender:"Ladka",city:"Jaipur",area:"Vaishali Nagar",work:"Digital marketer",looking:"Dosti pehle",verified:0,likesYou:true,trait:"reels aur hasi wala",bio:"Jaipur se Harsh, online marketing karta hoon. Reels, memes aur dost — yahi duniya hai. Pehle dost bano, hasna pakka hai.",interests:["Comedy", "Gaming", "Filmein", "Photography"],replies:[]},
+  {slug:"payal",name:"Payal",age:27,gender:"Ladki",city:"Ahmedabad",area:"Maninagar",work:"Accountant",looking:"Shaadi ke liye",verified:1,likesYou:false,trait:"hisab-kitab aur ghar wali",bio:"Ahmedabad se Payal, accountant hoon. Kaam mein hisab pakka, dil mein pariwar pakka. Shaadi ke liye sahi rishta dhoondh rahi hoon, jaldi nahi hai.",interests:["Chai", "Khana banana", "Kitabein", "Mandir / Shanti"],replies:[]},
+  {slug:"akash",name:"Akash",age:28,gender:"Ladka",city:"Bhopal",area:"Arera Colony",work:"Bank PO",looking:"Shaadi ke liye",verified:1,likesYou:true,trait:"sthir naukri, seedha ladka",bio:"Bhopal se Akash, bank mein officer hoon. Naukri sthir hai, swabhav seedha. Shaadi ke liye pariwarik rishta dhoondh raha hoon.",interests:["Kitabein", "Chai", "Cricket", "Mandir / Shanti"],replies:[]},
+  {slug:"nikita",name:"Nikita",age:25,gender:"Ladki",city:"Chandigarh",area:"Sector 35",work:"Airline ground staff",looking:"Serious relationship",verified:1,likesYou:true,trait:"ghumne-phirne wali",bio:"Chandigarh se Nikita, airport par kaam karti hoon. Nayi jagah, naye log pasand hain, lekin rishta ek hi chahiye — serious wala. Tum kahan ghumne jaana chahoge?",interests:["Ghumna", "Photography", "Filmein", "Dance"],replies:[]},
+  {slug:"suraj",name:"Suraj",age:26,gender:"Ladka",city:"Patna",area:"Kankarbagh",work:"Railway employee",looking:"Serious relationship",verified:1,likesYou:false,trait:"rail wala, samay ka pakka",bio:"Patna se Suraj, railway mein kaam karta hoon. Samay ka pakka hoon, baat ka bhi. Ek achha, sthir rishta chahiye bas.",interests:["Bike ride", "Purane gaane", "Cricket", "Chai"],replies:[]},
+  {slug:"sakshi",name:"Sakshi",age:24,gender:"Ladki",city:"Delhi",area:"Laxmi Nagar",work:"Beautician",looking:"Dosti pehle",verified:0,likesYou:true,trait:"makeup aur masti wali",bio:"Laxmi Nagar mein apna parlour hai. Ladkiyon ko sajana mera kaam, hasna mera shauk. Pehle dosti karte hain, baat bane to aage badhenge.",interests:["Shopping", "Comedy", "Dance", "Filmein"],replies:[]},
+  {slug:"gaurav",name:"Gaurav",age:30,gender:"Ladka",city:"Delhi",area:"Pitampura",work:"Chartered accountant",looking:"Shaadi ke liye",verified:1,likesYou:true,trait:"hisab pakka, dil saaf",bio:"Pitampura se Gaurav, CA hoon. Hisab-kitab mein pakka, dil se bilkul saaf. Shaadi ke liye serious hoon, ghar wale bhi saath hain.",interests:["Kitabein", "Filmein", "Chai", "Gym"],replies:[]},
+  {slug:"tanvi",name:"Tanvi",age:29,gender:"Ladki",city:"Hyderabad",area:"Hitech City",work:"QA engineer",looking:"Serious relationship",verified:1,likesYou:false,trait:"seedhi baat wali",bio:"Hyderabad mein software testing karti hoon, ghar Nagpur. Baat seedhi karti hoon, ghumati nahi. Ek sthir, sachha rishta chahiye.",interests:["Filmein", "Kitabein", "Chai", "Ghumna"],replies:[]},
+  {slug:"manish",name:"Manish",age:27,gender:"Ladka",city:"Surat",area:"Vesu",work:"Textile business",looking:"Serious relationship",verified:0,likesYou:false,trait:"kapda business, mehnati",bio:"Surat mein kapdon ka business hai. Mehnat meri pehchan hai, rishta bhi imaandari se nibhaunga. Ek achhi saathi chahiye.",interests:["Comedy", "Khana banana", "Cricket", "Shopping"],replies:[]},
+  {slug:"jyoti",name:"Jyoti",age:26,gender:"Ladki",city:"Patna",area:"Boring Road",work:"Staff nurse",looking:"Shaadi ke liye",verified:1,likesYou:true,trait:"seva aur sabr wali",bio:"Patna se Jyoti, hospital mein nurse hoon. Sabr aur seva meri pehchan hai. Shaadi ke liye pariwarik, samajhdaar ladka chahiye.",interests:["Mandir / Shanti", "Gaana gaana", "Chai", "Khana banana"],replies:[]},
+  {slug:"yogesh",name:"Yogesh",age:29,gender:"Ladka",city:"Nagpur",area:"Wardha Road",work:"Physiotherapist",looking:"Serious relationship",verified:1,likesYou:true,trait:"sehat aur sabr wala",bio:"Nagpur se Yogesh, physiotherapist hoon. Logo ka dard kam karna kaam hai, sabr swabhav hai. Serious rishta chahiye.",interests:["Gym", "Ghumna", "Chai", "Mandir / Shanti"],replies:[]},
+  {slug:"manisha",name:"Manisha",age:28,gender:"Ladki",city:"Agra",area:"Sanjay Place",work:"Boutique manager",looking:"Serious relationship",verified:1,likesYou:false,trait:"Taj sheher wali, dil wali",bio:"Agra se Manisha, boutique sambhalti hoon. Taj ke sheher ki ladki hoon, mohabbat mein bhi poori imaandari chahiye. Serious rishta hi dhoondh rahi hoon.",interests:["Shopping", "Purane gaane", "Khana banana", "Photography"],replies:[]},
+  {slug:"abhishek",name:"Abhishek",age:25,gender:"Ladka",city:"Hyderabad",area:"Gachibowli",work:"Software developer",looking:"Dosti pehle",verified:1,likesYou:true,trait:"code aur coffee wala",bio:"Hyderabad mein software developer hoon, ghar Lucknow. Code din bhar, coffee shaam ko. Pehle dosti, baat bane to aage.",interests:["Gaming", "Filmein", "Photography", "Comedy"],replies:[]},
+  {slug:"varsha",name:"Varsha",age:25,gender:"Ladki",city:"Dehradun",area:"Rajpur Road",work:"Yoga instructor",looking:"Dosti pehle",verified:1,likesYou:true,trait:"shanti aur sehat wali",bio:"Dehradun se Varsha, yoga sikhati hoon. Subah ki hawa, pahad aur shanti pasand hai. Pehle achhi dosti, phir dil jo kahe.",interests:["Ghumna", "Mandir / Shanti", "Chai", "Photography"],replies:[]},
+  {slug:"tarun",name:"Tarun",age:28,gender:"Ladka",city:"Dehradun",area:"Clement Town",work:"Hotel manager",looking:"Shaadi ke liye",verified:1,likesYou:false,trait:"mehmaan-nawazi wala",bio:"Dehradun mein hotel manager hoon. Mehmaan-nawazi mera kaam bhi hai, swabhav bhi. Shaadi ke liye sahi rishta dhoondh raha hoon.",interests:["Ghumna", "Khana banana", "Bike ride", "Purane gaane"],replies:[]},
 ];
+
+/* Kul 40 demo profiles (20 ladkiyan + 20 ladke) taaki app bhari lage
+   aur log judein; sab par DEMO label hai. 7+7 khaas engaging demo log: richer bio + apni personality. User ko
+   uske hisaab se (default ladka->ladkiyan, ladki->ladke) yahi pehle
+   dikhte hain, taaki baat-cheet mein maza aaye aur log jude rahein.
+   Phir bhi har jagah DEMO label hai — ye asli log nahi hain. */
+const DEMO_PERSONALITY = {
+  priya:{featured:1,trait:'chai aur purane gaano wali',bio:'Delhi ki ladki, Paschim Vihar se. School mein padhati hoon, shaam ko maa ke saath chai aur purane gaane — bas din ban jata hai. Serious rishta chahiye, baaton mein sachhai pasand hai. Tum apne baare mein batao, main sunne wali hoon.'},
+  sneha:{featured:1,trait:'hansi-mazaak aur ghumne wali',bio:'Gurgaon mein graphic designer. Kaam creative, dil bilkul desi. Coffee, sketching aur bina plan ghumna pasand hai. Pehle achhi dosti, phir jo dil kahe. Hasna mana nahi hai yahan!'},
+  kavita:{featured:1,trait:'shaant aur pariwarik',bio:'Ghaziabad se, bank mein officer hoon. Ghar-pariwar sabse pehle, phir apni kitabein aur balcony wali chai. Shaadi ke liye sahi, izzatdaar insaan dhoondh rahi hoon. Baat aaram se, bina jaldi ke.'},
+  anjali:{featured:1,trait:'naram dil, gaano wali',bio:'Rohini, Delhi se nurse hoon — din bhar logo ki seva, shaam ko gaane aur chai se thakaan utarti hai. Ek pyaara, samajhdaar saath chahiye jo busy life ko samjhe. Tumhari dincharya kaisi hai?'},
+  neha:{featured:1,trait:'gehri baaton wali',bio:'Noida mein content writer. Likhna kaam bhi hai, shauk bhi. Dikhawa bilkul pasand nahi, gehri aur sachhi baatein pasand hain. Kitab, chai aur lambi walk — perfect shaam. Serious rishta hi chahiye.'},
+  ritu:{featured:1,trait:'full masti, fashion wali',bio:'Karol Bagh mein apna boutique chalati hoon. Fashion, golgappe aur hasna — yahi meri duniya hai. Pehle dost bano, phir dekhenge. Bore karne wale door rahein, baaki sab welcome!'},
+  isha:{featured:1,trait:'Mumbai wali, sukoon dhoondhne wali',bio:'Mumbai Andheri se, marketing mein kaam karti hoon. Bhaag-daud wali zindagi mein ek sukoon wala insaan chahiye. Filmein, photography aur samundar kinare chai pasand hai. Pehle dosti, phir dil ki baat.'},
+  rahul:{featured:1,trait:'cricket aur seedhi baat wala',bio:'Noida mein software engineer, ghar UP mein. Kaam set hai, ab shaadi ke liye serious hoon — timepass bilkul nahi. Cricket, bike ride aur ghar ka khana pasand hai. Baat seedhi, dil saaf.'},
+  aman:{featured:1,trait:'hasane wala business-man',bio:'Delhi Lajpat Nagar mein kapdon ka business hai. Kaam mein busy, lekin rishte ke liye time pakka nikalunga. Comedy reels aur Chandni Chowk ki chaat meri kamzori hai. Hasna guarantee hai.'},
+  arjun:{featured:1,trait:'creative reels wala',bio:'Gurgaon Cyber City mein video editor, reels banata hoon. Kaam creative hai, dil serious. Ek aisi saathi chahiye jo mere kaam aur sapno dono ko samjhe. Filmein aur photography jaan hai meri.'},
+  kunal:{featured:1,trait:'shaant, khana banane wala',bio:'Pune Hinjewadi mein IT engineer, ghar Indore. Shaadi ke liye serious hoon aur ghar walo ki marzi bhi zaroori maanta hoon. Khana banana aata hai, gym bhi jaata hoon. Baat izzat se aage badhayenge.'},
+  vikram:{featured:1,trait:'gym aur sachhai wala',bio:'Faridabad se sales manager. Subah gym, din bhar kaam, shaam family. Jhooth kabhi nahi bolta, yahi mera rule hai. Ek achha, sthir rishta chahiye bas.'},
+  rohit:{featured:1,trait:'Lucknowi tehzeeb wala',bio:'Lucknow Hazratganj ka ladka, bank mein clerk. Tehzeeb, chai aur purane gaane — teeno pasand. Sthir naukri hai, ab ek achha saath chahiye. Baat aaram aur izzat se hogi.'},
+  deepak:{featured:1,trait:'dosti se shuruaat wala',bio:'Greater Noida mein rehta hoon, delivery supervisor hoon. Pehle dosti karte hain, baat bane to aage badhenge. Gaane, bike ride aur ghumna pasand hai. Dil ka saaf hoon, bas itna kehna hai.'},
+};
+for (const d of DEMO_PROFILES) Object.assign(d, DEMO_PERSONALITY[d.slug] || {});
 const DEMO_BY_ID = new Map(DEMO_PROFILES.map((d) => ['demo-' + d.slug, d]));
 const isDemoId = (id) => DEMO_BY_ID.has(id);
 function seedDemoProfiles() {
   const insUser = db.prepare('INSERT OR IGNORE INTO users (id,identifier,password_hash,created_at,profile_code) VALUES (?,?,?,?,?)');
-  const insProfile = db.prepare(`INSERT OR IGNORE INTO profiles
+  const insProfile = db.prepare(`INSERT INTO profiles
     (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,verified,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)`);
+    VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)
+    ON CONFLICT(user_id) DO UPDATE SET name=excluded.name, age=excluded.age,
+      gender=excluded.gender, city=excluded.city, area=excluded.area, bio=excluded.bio,
+      interests=excluded.interests, looking=excluded.looking, work=excluded.work,
+      visible=1, verified=excluded.verified`);
   for (const d of DEMO_PROFILES) {
     insUser.run('demo-' + d.slug, 'demo+' + d.slug + '@dilse.demo', 'scrypt$00$00', now(), makeProfileCode());
     ensureProfileCode('demo-' + d.slug);
@@ -313,6 +364,7 @@ function publicProfile(row) {
     visible: !!row.visible,
     demo: isDemoId(row.user_id),
     likesYou: !!(DEMO_BY_ID.get(row.user_id) || {}).likesYou,
+    featured: !!(DEMO_BY_ID.get(row.user_id) || {}).featured,
   };
 }
 function getProfile(userId) {
@@ -327,6 +379,253 @@ function matchBetween(a, b) {
   const [x, y] = [a, b].sort();
   return db.prepare('SELECT * FROM matches WHERE user_a=? AND user_b=?').get(x, y) || null;
 }
+
+/* ---- Gender-aware matching ----
+   Default: ladka ko ladkiyan, ladki ko ladke dikhenge/match honge.
+   Agar user ne khud Partner Preferences / filter mein kuch chuna hai
+   (Ladka / Ladki / Sab), to wahi chalega — uski pasand sabse upar. */
+function oppositeGender(g) {
+  return g === 'Ladka' ? 'Ladki' : g === 'Ladki' ? 'Ladka' : '';
+}
+function wantedGender(meId, prefs, queryGender, hasQueryGender) {
+  if (hasQueryGender) {
+    if (queryGender === 'Sab' || queryGender === '') return '';
+    if (GENDERS.includes(queryGender)) return queryGender;
+  }
+  if (prefs && prefs.gender) {
+    if (prefs.gender === 'Sab') return '';
+    if (GENDERS.includes(prefs.gender)) return prefs.gender;
+  }
+  const mine = getProfile(meId);
+  return mine ? oppositeGender(mine.gender) : '';
+}
+function demoMatchAllowed(meId, demo) {
+  const wanted = wantedGender(meId, getPartnerPrefs(meId));
+  return !wanted || demo.gender === wanted;
+}
+
+/* ---- Context-aware demo chat ----
+   Demo profile user ki baat samajh kar Hinglish mein jawab deta hai:
+   topic pehchanta hai (shaadi, kaam, sheher, khana, film, family...),
+   pichli baat yaad rakhta hai, aur ek hi line kabhi repeat nahi karta.
+   UI par DEMO / sample chat label rehta hai — asli insaan ka dhokha nahi. */
+function demoWelcome(demo, meProfile) {
+  const first = meProfile && meProfile.name ? meProfile.name.split(' ')[0] : '';
+  const interest = (demo.interests || [])[0] || 'chai';
+  const openers = [
+    `Hii${first ? ' ' + first : ''}! Main ${demo.name}, ${demo.city} se. Ye demo/sample chat hai, lekin baat dil se karenge. Mujhe ${interest.toLowerCase()} bahut pasand hai — tumhe kya pasand hai?`,
+    `Namaste${first ? ' ' + first : ''}! ${demo.name} is taraf, ${demo.area}, ${demo.city} se. Demo profile hoon, phir bhi baat mazedaar hogi. Batao, tumhara din kaisa gaya?`,
+    `Hello${first ? ' ' + first : ''}! Match ho gaya, khushi hui. Main ${demo.name} (${demo.work}). Ye sample chat hai. Pehle ye batao — chai wale ho ya coffee wale?`,
+  ];
+  return openers[(demo.slug.length + (first ? first.length : 0)) % openers.length];
+}
+function demoReplyText(demo, userText, history, meProfile) {
+  const sent = history.filter((m) => m.sender_id === 'demo-' + demo.slug).map((m) => m.text);
+  const turn = sent.length;
+  const lastDemo = sent[sent.length - 1] || '';
+  const t = ' ' + String(userText || '').toLowerCase().replace(/[?!.,;:'"()]/g, ' ') + ' ';
+  const has = (...words) => words.some((w) => t.includes(w));
+  const female = demo.gender === 'Ladki';
+  const raha = female ? 'rahi' : 'raha';
+  const interest = (demo.interests || [])[turn % Math.max(1, (demo.interests || []).length)] || 'chai';
+  const interest2 = (demo.interests || [])[(turn + 1) % Math.max(1, (demo.interests || []).length)] || 'filmein';
+  const userName = meProfile && meProfile.name ? meProfile.name.split(' ')[0] : '';
+  const userCity = meProfile && meProfile.city ? meProfile.city : '';
+  const fill = (x) => x.replaceAll('{name}', demo.name).replaceAll('{city}', demo.city)
+    .replaceAll('{area}', demo.area).replaceAll('{work}', demo.work)
+    .replaceAll('{interest}', interest).replaceAll('{interest2}', interest2)
+    .replaceAll('{trait}', demo.trait || 'seedhi baat wali').replaceAll('{raha}', raha)
+    .replaceAll('{userName}', userName).replaceAll('{userCity}', userCity);
+  const pick = (list) => {
+    const start = (turn + String(userText).length) % list.length;
+    for (let i = 0; i < list.length; i++) {
+      const cand = fill(list[(start + i) % list.length]);
+      if (!sent.includes(cand)) return cand;
+    }
+    return fill(list[start]) + ' Waise, ' + interest.toLowerCase() + ' par tumhari kya raay hai?';
+  };
+
+  // Shikayat: ek hi baat repeat ho rahi hai / bola na
+  if (has('bola na', 'bolana', 'ek hi', 'baar baar', 'repeat', 'wahi baat', 'phir wahi', 'samjha karo'))
+    return pick([
+      'Sorry sorry! Sahi keh rahe ho, main ek hi baat par atak gayi thi. Chalo topic badalte hain — {interest} pasand hai tumhe?',
+      'Haan haan, samajh gayi, bola tha tumne. Meri galti. Ab nayi baat — aaj ka din kaisa raha tumhara?',
+      'Bilkul sahi pakde ho, repeat ho raha tha. Ab dhyaan se sunungi. Batao, {city} aana hua hai kabhi?',
+    ].map((x) => female ? x : x.replace('gayi thi', 'gaya tha').replace('samajh gayi', 'samajh gaya').replace('sunungi', 'sununga')));
+  if (has('number do', 'phone number', 'whatsapp', 'call karo', 'mobile number'))
+    return pick([
+      'Number abhi nahi de sakti, main demo profile hoon aur safety sabse pehle hai. Yahi chat par baat karte hain, theek hai?',
+      'WhatsApp par baad mein, pehle yahan thodi baat to ho jaye. Waise tum kya kaam karte ho?',
+    ].map((x) => female ? x : x.replace('de sakti', 'de sakta')));
+  if (has('milna', 'milte hain', 'date par', 'coffee peene chale', 'bahar chale'))
+    return pick([
+      'Milne ki baat achhi hai, lekin pehle yahan baat karke ek dusre ko samajh lete hain. Tum {userCity} mein kahan rehte ho?',
+      'Itni jaldi? Pehle dosti pakki karo. Batao, weekend par kya karte ho aam taur par?',
+    ]);
+  if (has('bye', 'alvida', 'baad mein baat', 'chalta hoon', 'chalti hoon', 'so raha', 'so rahi', 'good night', 'shubh ratri'))
+    return pick([
+      'Theek hai, aaram karo. Baat karke achha laga, kal phir milte hain yahi. Shubh ratri!',
+      'Chalo, phir baat hogi. Apna khayal rakhna, aur haan — {interest} wali baat adhuri reh gayi hai!',
+    ]);
+  if (has('good morning', 'subah ho gayi', 'uth gaya', 'uth gayi'))
+    return pick([
+      'Good morning! Chai pi li? Meri subah {interest} ke bina adhuri rehti hai. Aaj ka kya plan hai?',
+      'Suprabhat! Neend achhi aayi? Batao, aaj ka din kaisa jaane wala hai?',
+    ]);
+  if (has('khana khaya', 'kha liya', 'bhookh', 'lunch', 'dinner'))
+    return pick([
+      'Maine to kha liya, ghar ka khana. Tumne kya khaya? Waise mujhe {interest} ke saath khana banana bhi pasand hai.',
+      'Khana ho gaya mera. Tum batao, bahar ka khana pasand hai ya ghar ka? Main to ghar wali hoon.',
+    ].map((x) => female ? x : x.replace('ghar wali hoon', 'ghar wala hoon')));
+  if (has('shaadi', 'shadi', 'marriage', 'rishta', 'vivah')) {
+    if (has('nahi', 'nhi', 'abhi nahi', 'jaldi nahi'))
+      return pick([
+        'Koi baat nahi, shaadi ki jaldi bilkul nahi hai. Pehle ek dusre ko samajhte hain. Tum apne kaam ke baare mein batao.',
+        'Bilkul theek, dabav wali baat mujhe bhi pasand nahi. Dosti se shuruaat karte hain — {interest} pasand hai?',
+      ]);
+    return pick([
+      'Shaadi mere liye bhi serious baat hai, isliye main {looking} dhoondh {raha} hoon. Tumhare ghar wale kya kehte hain is baare mein?',
+      'Achha laga tumne shaadi ki baat seedhe boli. Mere hisaab se pehle samajh, phir rishta. Tum kaisa saathi chahte ho?',
+      'Main bhi yahi sochti hoon — sahi insaan mile to der nahi karni chahiye. Tum {userCity} mein hi basna chahte ho?',
+    ].map((x) => x.replace('{looking}', demo.looking.toLowerCase())));
+  }
+  if (has('kaise ho', 'kaisa hai', 'kaisi ho', 'kya haal', 'haal chaal'))
+    return pick([
+      'Main badhiya hoon, dhanyavaad! {work} ka kaam chal raha hai. Tum batao, tumhara din kaisa gaya?',
+      'Ekdam mast! Aaj {interest} ka mood hai. Tum kaise ho, sab theek hai na?',
+    ]);
+  if (has('hii', 'hello', 'hey', 'namaste', 'salaam', 'adaab') && t.trim().length < 25)
+    return pick([
+      'Hii! Achha laga tumne message kiya. Main {name}, {city} se. Tum kahan se ho?',
+      'Hello hello! Batao, profile mein kya achha laga tumhe?',
+      'Namaste! Baat shuru karte hain — chai pasand hai ya coffee?',
+    ]);
+  if (has('tumhara naam', 'aapka naam', 'naam kya'))
+    return pick(['Mera naam {name} hai, {area}, {city} se hoon. Aur tumhara naam to profile mein dekha — {userName}, sahi hai na?']);
+  if (has('umar', 'age kya', 'kitne saal'))
+    return pick([`Meri umar ${demo.age} saal hai. Umar se zyada samajh zaroori hai, hai na? Tum apne baare mein kuch batao.`]);
+  if (has('kahan rehte', 'kahan rehti', 'kahan se ho', 'sheher', 'city', 'kahan ho'))
+    return pick([
+      'Main {area}, {city} mein rehti hoon. Tum {userCity} se ho na? Wahan ki sabse achhi baat kya hai?',
+      '{city} mera sheher hai, {area} side. Kabhi aana hua hai idhar?',
+    ].map((x) => female ? x : x.replace('rehti hoon', 'rehta hoon')));
+  if (has('kaam', 'job', 'naukri', 'business', 'kya karte ho', 'kya karti ho', 'salary', 'paise'))
+    return pick([
+      'Main {work} hoon, kaam mein maza aata hai. Tum kya karte ho? Kaam ke saath zindagi ka balance banta hai kya?',
+      '{work} — yahi mera kaam hai. Paise se zyada sukoon zaroori hai mere liye. Tumhara kaam kaisa chal raha hai?',
+    ]);
+  if (has('family', 'ghar wale', 'maa', 'papa', 'bhai', 'behen', 'pariwar', 'parivaar'))
+    return pick([
+      'Ghar par sab theek hain, pariwar mere liye sabse pehle hai. Tumhare ghar mein kaun kaun hai?',
+      'Maa-papa ke saath rehti hoon, unki khushi hi meri khushi hai. Tum family ke saath rehte ho ya akele?',
+    ].map((x) => female ? x : x.replace('rehti hoon', 'rehta hoon')));
+  if (has('khana', 'chai', 'coffee', 'golgappe', 'chaat', 'parathe', 'pasand hai khana'))
+    return pick([
+      'Khane ki baat chali to rukna mushkil hai! Mujhe {interest} bahut pasand hai. Tumhari pasandeeda dish kaunsi hai?',
+      'Chai to meri jaan hai — kadak adrak wali. Tum chai wale ho ya coffee wale?',
+      'Ghar ka khana sabse best, hai na? Khana banana aata hai tumhe, ya sirf khana?',
+    ]);
+  if (has('film', 'movie', 'gaana', 'gaane', 'music', 'song', 'reel'))
+    return pick([
+      'Filmein aur gaane meri kamzori hain. Aakhri film kaunsi dekhi thi tumne? Main {interest} mein kho jaati hoon.',
+      'Purane gaane suno to dil khush ho jata hai. Tumhe kis type ke gaane pasand hain?',
+    ].map((x) => female ? x : x.replace('kho jaati hoon', 'kho jaata hoon')));
+  if (has('cricket', 'gym', 'khel', 'match', 'football'))
+    return pick([
+      'Cricket ki baat ho to ghar mein mahaul ban jata hai. Tum match dekhte ho ya khelte bhi ho?',
+      'Sehat ka dhyaan rakhna achhi baat hai. Main {interest} se fit rehti hoon. Tumhari routine kaisi hai?',
+    ].map((x) => female ? x : x.replace('fit rehti hoon', 'fit rehta hoon')));
+  if (has('ghumna', 'travel', 'trip', 'pahad', 'jaipur', 'goa', 'yatra'))
+    return pick([
+      'Ghumna mujhe bahut pasand hai! Meri list mein Jaipur aur pahad sabse upar hain. Tum kahan ghumne gaye the aakhri baar?',
+      'Travel ki baat sun kar dil khush ho gaya. {city} ke aas-paas ghumne ki jagah bataun kya?',
+    ]);
+  if (has('shauk', 'hobby', 'interest', 'pasand hai', 'pasand kya'))
+    return pick([
+      'Mere shauk hain {interest} aur {interest2}. Tumhare shauk kya hain? Kuch common nikla to maza aayega.',
+      'Main {trait} type ki hoon. Tum apne shauk batao, wahi se baat banti hai.',
+    ].map((x) => female ? x : x.replace('type ki hoon', 'type ka hoon')));
+  if (has('dost', 'dosti', 'friend'))
+    return pick([
+      'Dosti hi har rishte ki neev hai, main bhi yahi maanti hoon. Tumhare dost kaise hain, milte rehte ho?',
+      'Pehle achhe dost bante hain, phir jo hoga dekha jayega. Batao, doston ke saath kya karte ho weekend par?',
+    ].map((x) => female ? x : x.replace('maanti hoon', 'maanta hoon')));
+  if (has('pyaar', 'pyar', 'love', 'dil aa gaya', 'pasand aa gayi', 'pasand aa gaya'))
+    return pick([
+      'Itni jaldi dil ki baat? Pehle thoda jaan to lo mujhe. Waise baat tumhari achhi lag rahi hai.',
+      'Pyaar shabd bada hai, main use izzat se leti hoon. Chalo pehle ek dusre ko samajhte hain.',
+    ].map((x) => female ? x : x.replace('leti hoon', 'leta hoon')));
+  if (has('bore', 'boring', 'akela', 'akeli', 'udaas', 'tension', 'pareshan'))
+    return pick([
+      'Arre, udaas mat ho. Main hoon na baat karne ke liye. Batao kya hua, dil halka ho jayega.',
+      'Bore ho rahe ho to chalo kuch mazedaar baat karte hain — {interest} pasand hai tumhe?',
+    ]);
+  if (has('busy', 'time nahi', 'kaam hai abhi'))
+    return pick([
+      'Koi baat nahi, kaam pehle. Jab free ho tab baat karenge, main yahi milungi.',
+      'Samajh sakti hoon, busy din hota hai. Aaram se reply karna, jaldi koi nahi hai.',
+    ].map((x) => female ? x : x.replace('milungi', 'milunga').replace('samajh sakti hoon', 'samajh sakta hoon')));
+  if (has('sorry', 'maaf', 'galti'))
+    return pick(['Arre sorry ki koi baat nahi, hota hai. Chalo aage badhte hain — din kaisa raha tumhara?']);
+  if (has('thank', 'dhanyavaad', 'shukriya'))
+    return pick(['Dhanyavaad ki kya baat hai, baat karke mujhe bhi achha lag raha hai. Aur batao apne baare mein.']);
+  if (has('photo', 'tasveer', 'pic bhejo'))
+    return pick(['Photo profile par lagi hai, wahi meri pehchan hai abhi. Main demo profile hoon, isliye nayi photo nahi bhej sakti. Baaton se pehchano mujhe!']
+      .map((x) => female ? x : x.replace('bhej sakti', 'bhej sakta')));
+  if (has('kya kar rahe', 'kya kar rahi', 'kya chal raha', 'aur batao', 'aur sunao'))
+    return pick([
+      'Bas {interest} ka mood hai aaj, aur tumse baat ho rahi hai. Tum kya kar rahe ho abhi?',
+      'Kuch khaas nahi, ghar par aaram. Tum sunao, aaj kuch khaas hua kya?',
+    ]);
+  const trimmed = t.trim();
+  if (['haan', 'ha', 'yes', 'ji', 'bilkul', 'sahi hai', 'theek hai', 'thik hai'].includes(trimmed)) {
+    if (/shaadi/i.test(lastDemo))
+      return pick(['Achha, to shaadi ko lekar hum dono serious hain. Ghar walo se baat hui hai tumhari is baare mein?']);
+    return pick([
+      'Achha! To phir batao, {interest} ke baare mein tumhari kya raay hai?',
+      'Bahut badhiya. Waise tum {userCity} mein kya karte ho, kaam kya hai tumhara?',
+      'Hmm, samajh gayi. Aur ye batao — weekend par kya plan rehta hai?',
+    ].map((x) => female ? x : x.replace('samajh gayi', 'samajh gaya')));
+  }
+  if (['nahi', 'nhi', 'no', 'na', 'bilkul nahi'].includes(trimmed)) {
+    if (/shaadi/i.test(lastDemo))
+      return pick(['Koi baat nahi, shaadi ki baat yahi chhodte hain. Dosti wali baat karte hain — {interest} pasand hai?']);
+    return pick([
+      'Koi baat nahi, har kisi ki apni pasand hoti hai. To tumhe kya pasand hai, ye batao?',
+      'Theek hai, zabardasti thodi hai. Chalo topic badalte hain — aaj ka din kaisa raha?',
+    ]);
+  }
+  if (['ok', 'okay', 'hmm', 'achha', 'acha', 'sahi'].includes(trimmed))
+    return pick([
+      'Sirf ok? Thoda aur bolo na, baat tabhi to badhegi. {interest} pasand hai tumhe?',
+      'Achha ji. Waise main {trait} hoon, tum apne baare mein do line batao.',
+      'Hmm wale jawab se kaam nahi chalega. Batao, {userCity} ki sabse achhi baat kya hai?',
+    ]);
+  if (trimmed.length <= 12 && has('kya', 'kyun', 'kaise', 'kab', 'kahan'))
+    return pick([
+      'Achha sawal hai. Meri raay mein pehle ek dusre ko samajhna zaroori hai. Tum kya sochte ho?',
+      'Iska jawab baat karte karte milega. Waise tum apne kaam ke baare mein batao.',
+    ]);
+  if (String(userText).includes('?'))
+    return pick([
+      'Soch kar jawab dun to — haan, mujhe aisi baatein pasand hain. Tum is baare mein kya sochte ho?',
+      'Achha sawal puchha tumne. Main {trait} hoon, isliye seedha jawab: pehle samajh, phir faisla. Tum batao?',
+      'Is par meri raay hai ki jaldi nahi karni chahiye. Waise {interest} pasand hai tumhe?',
+    ]);
+  // Aam baat: user ki baat pakdo, apni personality jodo, naya sawal puchho
+  return pick([
+    'Achha, ye baat dilchasp hai. Main {name}, {city} se — {trait}. Tum aur batao apne baare mein, sunna achha lag raha hai.',
+    'Samajh gayi tumhari baat. Mere saath bhi aisa hota hai. Waise {interest} pasand hai tumhe?',
+    'Hmm, sahi kaha tumne. Chalo ye batao — {userCity} mein rehte hue sabse zyada kya pasand hai tumhe?',
+    'Baat aage badh rahi hai, achha lag raha hai. Tumhara kaam kya hai, aur kaam ke baad kya karte ho?',
+    'Tumhari baaton mein sachhai lagti hai, yahi mujhe pasand hai. Ghar par sab kaise hain?',
+    'Waah, ye to nayi baat pata chali. Main {work} hoon, mera din aisa hi kuch guzarta hai. Tumhara weekend kaisa rehta hai?',
+    'Dil khush ho gaya baat karke. Ek sawal — {interest2} mein dilchaspi hai tumhe?',
+    'Achha laga sun kar. Main bhi {looking} hi dhoondh {raha} hoon, isliye baat jam rahi hai. Aur sunao kuch.',
+  ].map((x) => (female ? x : x.replace('samajh gayi', 'samajh gaya'))
+    .replace('{looking}', demo.looking.toLowerCase())));
+}
+
 function createSession(userId) {
   const token = crypto.randomBytes(32).toString('base64url');
   const expires = new Date(Date.now() + SESSION_DAYS * 86400e3).toISOString();
@@ -964,7 +1263,7 @@ async function handle(req, res) {
     let maxAge = Math.max(18, Math.min(99, Number(body.maxAge) || 99));
     if (maxAge < minAge) [minAge, maxAge] = [maxAge, minAge];
     const genderPref = cleanStr(body.gender, 20);
-    if (genderPref && !GENDERS.includes(genderPref)) return fail(res, 400, 'Partner gender sahi chuno');
+    if (genderPref && genderPref !== 'Sab' && !GENDERS.includes(genderPref)) return fail(res, 400, 'Partner gender sahi chuno');
     db.prepare(`INSERT INTO partner_preferences (user_id,min_age,max_age,city,gender,looking,updated_at)
       VALUES (?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET min_age=excluded.min_age,
       max_age=excluded.max_age, city=excluded.city, gender=excluded.gender,
@@ -1031,7 +1330,7 @@ async function handle(req, res) {
     const prefs = getPartnerPrefs(me);
     const has = (k) => q.has(k);
     const city = cleanStr(has('city') ? (q.get('city') || '') : ((prefs && prefs.city) || ''), 40);
-    const gender = cleanStr(has('gender') ? (q.get('gender') || '') : ((prefs && prefs.gender) || ''), 20);
+    const gender = wantedGender(me, prefs, cleanStr(q.get('gender') || '', 20), has('gender'));
     const looking = cleanStr(has('looking') ? (q.get('looking') || '') : ((prefs && prefs.looking) || ''), 60);
     const minAge = Math.max(18, Number(has('minAge') ? q.get('minAge') : (prefs && prefs.minAge)) || 18);
     const maxAge = Math.min(99, Number(has('maxAge') ? q.get('maxAge') : (prefs && prefs.maxAge)) || 99);
@@ -1047,7 +1346,8 @@ async function handle(req, res) {
         AND p.user_id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ?)
         AND p.user_id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ?)
         AND p.user_id NOT IN (SELECT id FROM users WHERE admin_blocked = 1)
-      ORDER BY (p.user_id LIKE 'demo-%') ASC, (p.spotlight_until > ?) DESC, p.updated_at DESC
+      ORDER BY (p.user_id LIKE 'demo-%') ASC, (p.spotlight_until > ?) DESC,
+               (p.user_id IN ('demo-priya','demo-sneha','demo-kavita','demo-anjali','demo-neha','demo-ritu','demo-isha','demo-rahul','demo-aman','demo-arjun','demo-kunal','demo-vikram','demo-rohit','demo-deepak')) DESC, p.updated_at DESC
       LIMIT ?
     `).all(me, minAge, maxAge, city, city, gender, gender, looking, looking, me, me, me, now(), limit);
     return send(res, 200, { ok: true, profiles: rows.map(publicProfile) });
@@ -1066,14 +1366,17 @@ async function handle(req, res) {
       ON CONFLICT(swiper_id,target_id) DO UPDATE SET action=excluded.action, created_at=excluded.created_at
     `).run(me, targetId, action, now());
 
-    // Demo profiles that "like you" match back instantly (labelled demo).
-    if (action !== 'pass' && isDemoId(targetId) && DEMO_BY_ID.get(targetId).likesYou) {
+    // Demo profiles that "like you" match back instantly (labelled demo) —
+    // lekin sirf tab jab gender user ki pasand/default se milta ho
+    // (ladka->ladki, ladki->ladka; khud chuna ho to wahi chalega).
+    const demoBlocked = action !== 'pass' && isDemoId(targetId) && !demoMatchAllowed(me, DEMO_BY_ID.get(targetId));
+    if (action !== 'pass' && isDemoId(targetId) && DEMO_BY_ID.get(targetId).likesYou && !demoBlocked) {
       db.prepare(`INSERT INTO swipes (swiper_id,target_id,action,created_at) VALUES (?,?,?,?)
         ON CONFLICT(swiper_id,target_id) DO UPDATE SET action=excluded.action, created_at=excluded.created_at`)
         .run(targetId, me, 'like', now());
     }
     let match = null;
-    if (action !== 'pass') {
+    if (action !== 'pass' && !demoBlocked) {
       const back = db.prepare(
         "SELECT action FROM swipes WHERE swiper_id=? AND target_id=? AND action IN ('like','super')"
       ).get(targetId, me);
@@ -1086,19 +1389,24 @@ async function handle(req, res) {
           match = { id, user_a: a, user_b: b, created_at: now() };
           if (isDemoId(targetId)) {
             db.prepare('INSERT INTO messages (id,match_id,sender_id,text,created_at) VALUES (?,?,?,?,?)')
-              .run(uid(), id, targetId, DEMO_BY_ID.get(targetId).replies[0], now());
+              .run(uid(), id, targetId, demoWelcome(DEMO_BY_ID.get(targetId), getProfile(me)), now());
           }
         }
       }
     }
     return send(res, 200, {
-      ok: true, action, matched: !!match,
+      ok: true, action, matched: !!match, demoMatchBlocked: !!demoBlocked,
+      ...(demoBlocked ? { message: 'Ye demo profile tumhari pasand se match nahi karti — tumhe tumhari pasand wali profiles hi dikhengi.' } : {}),
       match: match ? { id: match.id, profile: publicProfile(getProfile(targetId)), createdAt: match.created_at } : null,
     });
   }
 
   if (route === 'GET /api/liked-you') {
-    const rows = DEMO_PROFILES.filter((d) => d.likesYou)
+    const likedPool = DEMO_PROFILES.filter((d) => d.likesYou && demoMatchAllowed(me, d))
+      .sort((a, b) => (b.featured || 0) - (a.featured || 0));
+    const featuredPool = likedPool.filter((d) => d.featured);
+    const rows = (featuredPool.length >= 7 ? featuredPool : likedPool)
+      .slice(0, 7)
       .map((d) => getProfile('demo-' + d.slug)).filter(Boolean)
       .filter((row) => !db.prepare('SELECT 1 FROM swipes WHERE swiper_id=? AND target_id=?').get(me, row.user_id))
       .filter((row) => !isBlockedEither(me, row.user_id));
@@ -1156,10 +1464,10 @@ async function handle(req, res) {
       .run(id, match.id, me, text, createdAt);
     let demoReply = null;
     if (isDemoId(otherId)) {
-      const replies = DEMO_BY_ID.get(otherId).replies;
-      const mine = db.prepare('SELECT COUNT(*) AS n FROM messages WHERE match_id=? AND sender_id=?')
-        .get(match.id, me).n;
-      const replyText = replies[Math.min(mine, replies.length - 1)];
+      const history = db.prepare(
+        'SELECT sender_id,text FROM messages WHERE match_id=? ORDER BY created_at ASC, rowid ASC'
+      ).all(match.id);
+      const replyText = demoReplyText(DEMO_BY_ID.get(otherId), text, history, getProfile(me));
       const rid = uid(); const rAt = now();
       db.prepare('INSERT INTO messages (id,match_id,sender_id,text,created_at) VALUES (?,?,?,?,?)')
         .run(rid, match.id, otherId, replyText, rAt);

@@ -22,7 +22,7 @@ node server.js
 Test chalana ho to:
 
 ```bash
-node test/e2e.js    # 46 checks: register, profile, demo, match, chat, block, Profile ID, prefs, spotlight, biodata, kundli, delete
+node test/e2e.js    # 65 checks: register, profile, gender-aware demo match/chat, block, Profile ID, prefs, spotlight, biodata, kundli, delete
 ```
 
 ## Settings (env vars)
@@ -148,11 +148,16 @@ APK dobara banana hoga (Android project ke `build.sh` se).
 
 ## Demo profiles
 
-Discover khaali na lage isliye server 16 clearly-labelled demo profiles seed
+Discover khaali na lage isliye server 40 clearly-labelled demo profiles (20 ladkiyan + 20 ladke) seed
 karta hai (`demo: true`, UI par DEMO PROFILE chip). Ye asli log nahi hain.
-Asli profiles hamesha demo se pehle dikhti hain. Demo profile ko like karne
-par demo match aur canned Hinglish chat reply milta hai, taaki pura flow try
-ho sake. Asli users badhne par demo profiles peeche hat jayengi.
+Asli profiles hamesha demo se pehle dikhti hain. Default mein ladka ko
+ladkiyan aur ladki ko ladke dikhte/match hote hain; user ne Partner
+Preferences ya filter mein khud Ladka/Ladki/Sab chuna ho to wahi chalega.
+7 ladkiyon aur 7 ladkon ki featured demo profiles achhi bio/personality ke
+saath pehle aati hain. Demo chat user ki baat ke hisaab se natural Hinglish
+mein jawab deti hai (topic samajh kar, ek hi line repeat kiye bina) aur
+DEMO/sample chat label hamesha rehta hai. Asli users badhne par demo
+profiles peeche hat jayengi.
 ## PWA install (bina APK warning)
 
 App installable PWA hai: `public/manifest.webmanifest`, `public/sw.js`
