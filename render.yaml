@@ -11,3 +11,5 @@ services:
         value: "24"
       - key: DB_PATH
         value: /tmp/dilse.db
+      - key: SESSION_DAYS
+        value: "90"

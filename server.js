@@ -14,7 +14,7 @@ const { DatabaseSync } = require('node:sqlite');
 const PORT = Number(process.env.PORT || 8787);
 const HOST = process.env.HOST || '0.0.0.0';
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'data', 'dilse.db');
-const SESSION_DAYS = Number(process.env.SESSION_DAYS || 30);
+const SESSION_DAYS = Number(process.env.SESSION_DAYS || 90); // 90 din login yaad rahe
 const CORS_ORIGIN = process.env.CORS_ORIGIN || '*';
 // The app frontend lives next to this file; GET / serves it so the backend
 // URL itself opens the live app. Fixed path only — no user input, no traversal.
@@ -638,11 +638,23 @@ function createSession(userId) {
     .run(sha256(token), userId, expires, now());
   return token;
 }
+function sessionCookie(req, token) {
+  const secure = (req.headers['x-forwarded-proto'] || '').includes('https') || PUBLIC_BASE_URL.startsWith('https://');
+  const maxAge = token ? SESSION_DAYS * 86400 : 0;
+  return `dilse_session=${encodeURIComponent(token || '')}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+}
+function cookieToken(req) {
+  const m = String(req.headers.cookie || '').match(/(?:^|;\s*)dilse_session=([^;]+)/);
+  try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; }
+}
+function requestToken(req) {
+  const m = String(req.headers.authorization || '').match(/^Bearer\s+(.+)$/i);
+  return m ? m[1].trim() : cookieToken(req);
+}
 function authUser(req) {
-  const header = req.headers.authorization || '';
-  const m = header.match(/^Bearer\s+(.+)$/i);
-  if (!m) return null;
-  const row = db.prepare('SELECT * FROM sessions WHERE token_hash=?').get(sha256(m[1].trim()));
+  const token = requestToken(req);
+  if (!token) return null;
+  const row = db.prepare('SELECT * FROM sessions WHERE token_hash=?').get(sha256(token));
   if (!row) return null;
   if (new Date(row.expires_at).getTime() < Date.now()) {
     db.prepare('DELETE FROM sessions WHERE token_hash=?').run(row.token_hash);
@@ -890,22 +902,24 @@ function loginWithOAuth(provider, profile) {
     .run(provider, profile.id, userId, cleanStr(profile.email, 120), cleanStr(profile.name, 80), now());
   return { userId, token: createSession(userId), profile: publicProfile(getProfile(userId)), name: profile.name || '' };
 }
-function redirectHome(res, hash) {
-  res.writeHead(302, { Location: `/#${hash}`, 'Cache-Control': 'no-store' });
+function redirectHome(res, hash, cookie) {
+  const headers = { Location: `/#${hash}`, 'Cache-Control': 'no-store' };
+  if (cookie) headers['Set-Cookie'] = cookie;
+  res.writeHead(302, headers);
   res.end();
 }
 
 /* ---------------- HTTP plumbing ---------------- */
-function send(res, status, body) {
+function send(res, status, body, extraHeaders) {
   const data = JSON.stringify(body);
-  res.writeHead(status, {
+  res.writeHead(status, Object.assign({
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(data),
     'Access-Control-Allow-Origin': CORS_ORIGIN,
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Cache-Control': 'no-store',
-  });
+  }, extraHeaders || {}));
   res.end(data);
 }
 const fail = (res, status, error) => send(res, status, { ok: false, error });
@@ -1025,7 +1039,7 @@ async function handle(req, res) {
         profile_complete: result.profile ? '1' : '0',
         oauth_name: result.name || '',
       }).toString();
-      return redirectHome(res, hash);
+      return redirectHome(res, hash, sessionCookie(req, result.token));
     } catch (err) {
       console.error('OAuth callback fail:', provider, err.message);
       return redirectHome(res, 'oauth_error=' + encodeURIComponent(
@@ -1179,7 +1193,8 @@ async function handle(req, res) {
     const profileCode = makeProfileCode();
     db.prepare('INSERT INTO users (id,identifier,password_hash,created_at,profile_code) VALUES (?,?,?,?,?)')
       .run(id, identifier, hashPassword(password), now(), profileCode);
-    return send(res, 201, { ok: true, token: createSession(id), user: { id, identifier, profileCode } });
+    const token = createSession(id);
+    return send(res, 201, { ok: true, token, user: { id, identifier, profileCode } }, { 'Set-Cookie': sessionCookie(req, token) });
   }
 
   if (route === 'POST /api/auth/login') {
@@ -1192,12 +1207,13 @@ async function handle(req, res) {
       return fail(res, 401, 'Email/number ya password galat hai');
     }
     if (user.admin_blocked) return fail(res, 403, 'Tumhara account band kar diya gaya hai');
+    const token = createSession(user.id);
     return send(res, 200, {
-      ok: true, token: createSession(user.id),
+      ok: true, token,
       user: { id: user.id, identifier: user.identifier, profileCode: ensureProfileCode(user.id) },
       profile: publicProfile(getProfile(user.id)),
       partnerPreferences: getPartnerPrefs(user.id),
-    });
+    }, { 'Set-Cookie': sessionCookie(req, token) });
   }
 
   /* everything below needs a session */
@@ -1207,9 +1223,8 @@ async function handle(req, res) {
   if (meRow && meRow.admin_blocked) return fail(res, 403, 'Tumhara account band kar diya gaya hai');
 
   if (route === 'POST /api/auth/logout') {
-    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-    db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha256(token));
-    return send(res, 200, { ok: true });
+    db.prepare('DELETE FROM sessions WHERE token_hash=?').run(sha256(requestToken(req)));
+    return send(res, 200, { ok: true }, { 'Set-Cookie': sessionCookie(req, '') });
   }
 
   if (route === 'GET /api/me') {
@@ -1224,7 +1239,7 @@ async function handle(req, res) {
   if (route === 'DELETE /api/me') {
     // Account + profile + swipes + matches + messages + blocks all cascade.
     db.prepare('DELETE FROM users WHERE id=?').run(me);
-    return send(res, 200, { ok: true, deleted: true });
+    return send(res, 200, { ok: true, deleted: true }, { 'Set-Cookie': sessionCookie(req, '') });
   }
 
   /* ---- profile ---- */

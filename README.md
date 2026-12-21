@@ -32,7 +32,7 @@ node test/e2e.js    # 65 checks: register, profile, gender-aware demo match/chat
 | `PORT` | Server kis port par chalega (hosting wale khud dete hain) | `8787` |
 | `HOST` | Bind address | `0.0.0.0` |
 | `DB_PATH` | SQLite file kahan save hogi | `./data/dilse.db` |
-| `SESSION_DAYS` | Login kitne din chalega | `30` |
+| `SESSION_DAYS` | Login kitne din chalega (cookie + token) | `90` |
 | `CORS_ORIGIN` | Kaunsi website/app API use kar sakti hai | `*` (sab) |
 
 ## API list
