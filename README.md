@@ -22,7 +22,7 @@ node server.js
 Test chalana ho to:
 
 ```bash
-node test/e2e.js    # 29 checks: register, profile, match, chat, block, delete
+node test/e2e.js    # 32 checks: register, profile, demo, match, chat, block, delete
 ```
 
 ## Settings (env vars)
@@ -53,6 +53,7 @@ Sab jawab JSON mein aate hain: `{ ok: true, ... }` ya galti par
 | `GET /api/profile` | Meri profile |
 | `GET /api/discover?city=&gender=&looking=&minAge=&maxAge=&limit=` | Naye log dekho (khud ko, swipe kiye hue aur block wale nahi dikhte) |
 | `POST /api/swipe` | `{targetId, action: like/pass/super}` → dono ne pasand kiya to `matched: true` |
+| `GET /api/liked-you` | Tumhe pasand karne wale (abhi labelled demo profiles) |
 | `GET /api/matches` | Mere matches + aakhri message |
 | `GET /api/matches/:id/messages` | Match ke saath chat padho |
 | `POST /api/matches/:id/messages` | Message bhejo — `{text}` (sirf match ke saath) |
@@ -119,3 +120,12 @@ APK dobara banana hoga (Android project ke `build.sh` se).
   se pehle jodna hoga. Neela tick (verified) abhi sirf database se lagta hai.
 - Launch se pehle privacy policy + terms ka page aur Play Store ke
   dating-app rules (18+ rating, report/block, data deletion) pure karne honge.
+
+
+## Demo profiles
+
+Discover khaali na lage isliye server 16 clearly-labelled demo profiles seed
+karta hai (`demo: true`, UI par DEMO PROFILE chip). Ye asli log nahi hain.
+Asli profiles hamesha demo se pehle dikhti hain. Demo profile ko like karne
+par demo match aur canned Hinglish chat reply milta hai, taaki pura flow try
+ho sake. Asli users badhne par demo profiles peeche hat jayengi.

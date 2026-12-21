@@ -124,6 +124,47 @@ function cleanInterests(v) {
 }
 const GENDERS = ['Ladka', 'Ladki', 'Other'];
 
+/* ---- Demo/sample profiles ----
+   Clearly labelled demo profiles so discover never feels empty before real
+   users join. They are NOT real people: identifier demo+<slug>@dilse.demo,
+   publicProfile() adds demo:true and the UI shows a DEMO PROFILE chip.
+   Real profiles always sort before demo ones in discover. Liking a demo
+   profile marked likesYou creates a demo match with canned Hinglish replies
+   (labelled demo in the UI) so the flow can be tried end to end. */
+const DEMO_PROFILES = [
+  {slug:'priya',name:'Priya',age:26,gender:'Ladki',city:'Delhi',area:'Paschim Vihar',work:'School teacher',looking:'Serious relationship',verified:1,likesYou:true,bio:'Delhi ki ladki, chai aur purane gaano ki deewani. Family ke saath rehti hoon, serious rishta dhoondh rahi hoon.',interests:['Chai','Purane gaane','Kitabein','Khana banana'],replies:['Hii! Ye demo chat hai, lekin baat karne ka maza pura milega. Delhi mein kahan rehte ho?','Mujhe bhi chai bahut pasand hai. Tum kadak wali peete ho ya adrak wali?','Sunday ko kya karte ho aam taur par?','Baat karke achha laga. Asli users aate hi aisi hi chat hogi!']},
+  {slug:'rahul',name:'Rahul',age:28,gender:'Ladka',city:'Noida',area:'Sector 62',work:'Software engineer',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Noida mein job, ghar UP mein. Shaadi ke liye serious hoon, timepass bilkul nahi. Cricket aur bike ride pasand hai.',interests:['Cricket','Bike ride','Filmein','Gym'],replies:['Hello! Demo profile se baat ho rahi hai. Kaise ho?','Cricket dekhte ho? Kal ka match dekha tha?','Main shaadi ke liye serious hoon, isliye seedha bol raha hoon.','Tum apne baare mein kuch batao.']},
+  {slug:'sneha',name:'Sneha',age:24,gender:'Ladki',city:'Gurgaon',area:'Sector 29',work:'Graphic designer',looking:'Dosti pehle',verified:1,likesYou:true,bio:'Design wali ladki. Pehle dosti, phir jo hoga dekha jayega. Coffee, sketching aur nayi jagah ghumna pasand hai.',interests:['Photography','Ghumna','Dance','Shopping'],replies:['Heyy! Demo chat mein swagat hai. Kya haal hai?','Tumhe ghumna pasand hai? Meri list mein Jaipur sabse upar hai.','Weekend par kya plan rehta hai tumhara?','Design ki baatein karun to rukti nahi main, pehle bata rahi hoon.']},
+  {slug:'aman',name:'Aman',age:27,gender:'Ladka',city:'Delhi',area:'Lajpat Nagar',work:'Apna business',looking:'Serious relationship',verified:0,likesYou:true,bio:'Delhi mein kapdon ka business hai. Kaam mein busy, lekin rishte ke liye time pakka nikalunga. Comedy reels ka shaukeen.',interests:['Comedy','Filmein','Khana banana','Cricket'],replies:['Match ho gaya! Ye demo chat hai, maza lo. Kya haal hai?','Comedy pasand hai? Main to roz reels dekhta hoon.','Delhi mein ho to kabhi chaat khane chalte hain.','Business ki baat baad mein, pehle tum batao apne baare mein.']},
+  {slug:'kavita',name:'Kavita',age:29,gender:'Ladki',city:'Ghaziabad',area:'Indirapuram',work:'Bank officer',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Bank mein naukri, ghar Ghaziabad. Shaadi ke liye sahi insaan dhoondh rahi hoon. Kitabein aur shanti pasand hai.',interests:['Kitabein','Mandir / Shanti','Chai','Purane gaane'],replies:['Namaste. Ye demo profile hai, phir bhi izzat se baat karte hain.','Main shaadi ke liye serious hoon, isliye pehle hi saaf bol rahi hoon.','Aap kya kaam karte hain?','Ghar par sab kaise hain?']},
+  {slug:'vikram',name:'Vikram',age:30,gender:'Ladka',city:'Faridabad',area:'Sector 15',work:'Sales manager',looking:'Serious relationship',verified:1,likesYou:false,bio:'Faridabad se hoon, sales mein kaam karta hoon. Gym roz, jhooth kabhi nahi. Ek achha rishta chahiye bas.',interests:['Gym','Bike ride','Cricket','Gaming'],replies:['Hello, kaise ho? Demo chat hai ye.','Gym jaate ho kya? Main roz subah 6 baje.','Faridabad aana hua hai kabhi?','Batao, tumhe kaisa rishta chahiye?']},
+  {slug:'anjali',name:'Anjali',age:25,gender:'Ladki',city:'Delhi',area:'Rohini',work:'Nurse',looking:'Serious relationship',verified:1,likesYou:true,bio:'Hospital mein nurse hoon, logo ki seva mera kaam hai. Thaki hui zindagi mein ek pyaara sa saath chahiye.',interests:['Gaana gaana','Filmein','Chai','Dance'],replies:['Hii! Duty se abhi free hui hoon. Demo chat hai, ghabrana mat.','Gaane sunna pasand hai tumhe? Purane ya naye?','Rohini side rehte ho kya?','Tumhari profile mein sabse achhi baat lagi — sachhai.']},
+  {slug:'deepak',name:'Deepak',age:26,gender:'Ladka',city:'Greater Noida',area:'Pari Chowk',work:'Delivery supervisor',looking:'Dosti pehle',verified:0,likesYou:false,bio:'Greater Noida mein rehta hoon. Pehle dosti karte hain, baat bane to aage badhenge. Gaane aur ghumna pasand hai.',interests:['Ghumna','Purane gaane','Bike ride','Comedy'],replies:['Hey! Kya chal raha hai?','Bike ride pasand hai?','Greater Noida kabhi aaye ho?','Dosti se shuruaat karte hain, theek hai?']},
+  {slug:'neha',name:'Neha',age:27,gender:'Ladki',city:'Noida',area:'Sector 18',work:'Content writer',looking:'Serious relationship',verified:1,likesYou:true,bio:'Likhna mera kaam bhi hai, shauk bhi. Baaton mein gehrai pasand hai, dikhawa nahi. Serious rishta chahiye.',interests:['Kitabein','Photography','Chai','Filmein'],replies:['Hello! Tumhari bio padh kar smile aa gayi. Ye demo chat hai.','Kitabein padhte ho? Aakhri kaunsi padhi?','Noida Sector 18 ki chai pi hai kabhi?','Baat aaram se karte hain, jaldi koi nahi hai.']},
+  {slug:'sandeep',name:'Sandeep',age:29,gender:'Ladka',city:'Delhi',area:'Dwarka',work:'Govt. job ki taiyaari',looking:'Shaadi ke liye',verified:1,likesYou:false,bio:'Dwarka mein rehta hoon, sarkari naukri ki taiyaari chal rahi hai. Seedha-saadha ladka, shaadi ke liye rishta dhoondh raha hoon.',interests:['Kitabein','Cricket','Mandir / Shanti','Chai'],replies:['Namaste, kaise hain aap?','Main taiyaari kar raha hoon, isliye zyada time nahi milta.','Aap kahan se hain?','Ghar walo ko bhi pata hai ki main rishta dhoondh raha hoon.']},
+  {slug:'ritu',name:'Ritu',age:23,gender:'Ladki',city:'Delhi',area:'Karol Bagh',work:'Boutique chalati hoon',looking:'Dosti pehle',verified:0,likesYou:true,bio:'Karol Bagh mein apna boutique hai. Fashion, shopping aur hasna — yahi meri duniya hai. Pehle dost bano!',interests:['Shopping','Dance','Comedy','Filmein'],replies:['Hiiiii! Match ho gaya, party kab hai? Demo chat hai waise.','Karol Bagh aaye ho kabhi shopping karne?','Golgappe khilao to dosti pakki.','Tum kya karte ho? Batao batao.']},
+  {slug:'arjun',name:'Arjun',age:25,gender:'Ladka',city:'Gurgaon',area:'Cyber City',work:'Video editor',looking:'Serious relationship',verified:1,likesYou:true,bio:'Video editing karta hoon, reels banata hoon. Creative kaam, serious dil. Ek aisi saathi chahiye jo samjhe.',interests:['Photography','Comedy','Filmein','Gaming'],replies:['Hey! Reels dekhte ho kya? Main wahi banata hoon.','Tumhari profile creative lagi mujhe.','Gurgaon side aana hota hai?','Film kaunsi aakhri dekhi thi?']},
+  {slug:'pooja',name:'Pooja',age:26,gender:'Ladki',city:'Jaipur',area:'Malviya Nagar',work:'Boutique owner',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Jaipur ki ladki, ghar aur kaam dono sambhalti hoon. Shaadi ke liye pariwarik rishta dhoondh rahi hoon.',interests:['Khana banana','Dance','Mandir / Shanti','Shopping'],replies:['Namaste! Jaipur se hoon. Ye demo chat hai.','Aap kahan se hain?','Ghar mein kaun kaun hai?','Mujhe khana banana bahut pasand hai, aapko kya pasand hai?']},
+  {slug:'rohit',name:'Rohit',age:27,gender:'Ladka',city:'Lucknow',area:'Hazratganj',work:'Bank clerk',looking:'Serious relationship',verified:1,likesYou:false,bio:'Lucknow ka ladka, tehzeeb aur chai dono pasand. Sthir naukri hai, ab ek achha saath chahiye.',interests:['Chai','Kitabein','Cricket','Purane gaane'],replies:['Adaab! Kaise hain aap?','Lucknow ki chai pi hai kabhi?','Aap kya karti/karta hain?','Baat aaram se aage badhate hain.']},
+  {slug:'isha',name:'Isha',age:24,gender:'Ladki',city:'Mumbai',area:'Andheri',work:'Marketing executive',looking:'Dosti pehle',verified:1,likesYou:true,bio:'Mumbai ki bhaag-daud mein ek sukoon wala insaan dhoondh rahi hoon. Pehle dosti, phir dekhenge.',interests:['Filmein','Photography','Ghumna','Comedy'],replies:['Hey! Mumbai se Isha. Demo chat hai, enjoy karo.','Filmein pasand hain? Aakhri kaunsi dekhi?','Weekend par kya karte ho?','Batao apne sheher ki sabse achhi baat.']},
+  {slug:'kunal',name:'Kunal',age:28,gender:'Ladka',city:'Pune',area:'Hinjewadi',work:'IT engineer',looking:'Shaadi ke liye',verified:1,likesYou:true,bio:'Pune mein IT job, ghar Indore. Shaadi ke liye serious hoon, ghar walo ki marzi bhi zaroori hai.',interests:['Gaming','Bike ride','Khana banana','Gym'],replies:['Hello! Pune se Kunal, ye demo profile hai.','Aap kahan rehte hain?','Khana banana aata hai mujhe, aapko?','Shaadi ko lekar aapke kya vichaar hain?']},
+];
+const DEMO_BY_ID = new Map(DEMO_PROFILES.map((d) => ['demo-' + d.slug, d]));
+const isDemoId = (id) => DEMO_BY_ID.has(id);
+function seedDemoProfiles() {
+  const insUser = db.prepare('INSERT OR IGNORE INTO users (id,identifier,password_hash,created_at) VALUES (?,?,?,?)');
+  const insProfile = db.prepare(`INSERT OR IGNORE INTO profiles
+    (user_id,name,age,gender,city,area,bio,interests,looking,work,visible,verified,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,1,?,?)`);
+  for (const d of DEMO_PROFILES) {
+    insUser.run('demo-' + d.slug, 'demo+' + d.slug + '@dilse.demo', 'scrypt$00$00', now());
+    insProfile.run('demo-' + d.slug, d.name, d.age, d.gender, d.city, d.area, d.bio,
+      JSON.stringify(d.interests), d.looking, d.work, d.verified, now());
+  }
+}
+seedDemoProfiles();
+
+
 function publicProfile(row) {
   if (!row) return null;
   return {
@@ -139,6 +180,8 @@ function publicProfile(row) {
     work: row.work,
     verified: !!row.verified,
     visible: !!row.visible,
+    demo: isDemoId(row.user_id),
+    likesYou: !!(DEMO_BY_ID.get(row.user_id) || {}).likesYou,
   };
 }
 function getProfile(userId) {
@@ -333,7 +376,7 @@ async function handle(req, res) {
         AND p.user_id NOT IN (SELECT target_id FROM swipes WHERE swiper_id = ?)
         AND p.user_id NOT IN (SELECT blocked_id FROM blocks WHERE blocker_id = ?)
         AND p.user_id NOT IN (SELECT blocker_id FROM blocks WHERE blocked_id = ?)
-      ORDER BY p.updated_at DESC
+      ORDER BY (p.user_id LIKE 'demo-%') ASC, p.updated_at DESC
       LIMIT ?
     `).all(me, minAge, maxAge, city, city, gender, gender, looking, looking, me, me, me, limit);
     return send(res, 200, { ok: true, profiles: rows.map(publicProfile) });
@@ -352,6 +395,12 @@ async function handle(req, res) {
       ON CONFLICT(swiper_id,target_id) DO UPDATE SET action=excluded.action, created_at=excluded.created_at
     `).run(me, targetId, action, now());
 
+    // Demo profiles that "like you" match back instantly (labelled demo).
+    if (action !== 'pass' && isDemoId(targetId) && DEMO_BY_ID.get(targetId).likesYou) {
+      db.prepare(`INSERT INTO swipes (swiper_id,target_id,action,created_at) VALUES (?,?,?,?)
+        ON CONFLICT(swiper_id,target_id) DO UPDATE SET action=excluded.action, created_at=excluded.created_at`)
+        .run(targetId, me, 'like', now());
+    }
     let match = null;
     if (action !== 'pass') {
       const back = db.prepare(
@@ -364,6 +413,10 @@ async function handle(req, res) {
           const id = uid();
           db.prepare('INSERT INTO matches (id,user_a,user_b,created_at) VALUES (?,?,?,?)').run(id, a, b, now());
           match = { id, user_a: a, user_b: b, created_at: now() };
+          if (isDemoId(targetId)) {
+            db.prepare('INSERT INTO messages (id,match_id,sender_id,text,created_at) VALUES (?,?,?,?,?)')
+              .run(uid(), id, targetId, DEMO_BY_ID.get(targetId).replies[0], now());
+          }
         }
       }
     }
@@ -371,6 +424,14 @@ async function handle(req, res) {
       ok: true, action, matched: !!match,
       match: match ? { id: match.id, profile: publicProfile(getProfile(targetId)), createdAt: match.created_at } : null,
     });
+  }
+
+  if (route === 'GET /api/liked-you') {
+    const rows = DEMO_PROFILES.filter((d) => d.likesYou)
+      .map((d) => getProfile('demo-' + d.slug)).filter(Boolean)
+      .filter((row) => !db.prepare('SELECT 1 FROM swipes WHERE swiper_id=? AND target_id=?').get(me, row.user_id))
+      .filter((row) => !isBlockedEither(me, row.user_id));
+    return send(res, 200, { ok: true, profiles: rows.map(publicProfile) });
   }
 
   if (route === 'GET /api/matches') {
@@ -422,7 +483,18 @@ async function handle(req, res) {
     const createdAt = now();
     db.prepare('INSERT INTO messages (id,match_id,sender_id,text,created_at) VALUES (?,?,?,?,?)')
       .run(id, match.id, me, text, createdAt);
-    return send(res, 201, { ok: true, message: { id, text, createdAt, fromMe: true, senderId: me } });
+    let demoReply = null;
+    if (isDemoId(otherId)) {
+      const replies = DEMO_BY_ID.get(otherId).replies;
+      const mine = db.prepare('SELECT COUNT(*) AS n FROM messages WHERE match_id=? AND sender_id=?')
+        .get(match.id, me).n;
+      const replyText = replies[Math.min(mine, replies.length - 1)];
+      const rid = uid(); const rAt = now();
+      db.prepare('INSERT INTO messages (id,match_id,sender_id,text,created_at) VALUES (?,?,?,?,?)')
+        .run(rid, match.id, otherId, replyText, rAt);
+      demoReply = { id: rid, text: replyText, createdAt: rAt, fromMe: false, senderId: otherId };
+    }
+    return send(res, 201, { ok: true, message: { id, text, createdAt, fromMe: true, senderId: me }, demoReply });
   }
 
   /* ---- report / block ---- */
