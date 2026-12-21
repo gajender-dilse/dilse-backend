@@ -1240,7 +1240,7 @@ function vbadge(){return '<span class="vbadge" title="Verified"><svg width="13" 
    https://dilse-backend-p768.onrender.com/ ), otherwise the Render URL
    (standalone file / APK). No ?api= or stored override, so a crafted link
    cannot send passwords/tokens to another server. No backend -> DEMO. */
-var LIVE = { api:"", on:false, token:"", meId:null, matchIds:{} };
+var LIVE = { api:"", on:false, token:"", meId:null, matchIds:{}, ownerKey:"" };
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -1379,6 +1379,11 @@ function clearObError(){$("ob-err").classList.remove("show")}
 var WIZ={mode:"register",method:"mobile",step:"welcome",history:[],identifier:"",password:"",editing:false};
 var WIZ_ORDER=["welcome","mobile","password","name","dob","gender","city","avatar","interests"];
 function wizShow(step,push){
+  /* Login + complete profile wale ko registration steps kabhi mat dikhao */
+  if(state.onboarded&&!WIZ.editing&&profileIsComplete(state.me)
+     &&["name","dob","gender","city","avatar","interests"].indexOf(step)>-1){
+    showScreen("discover");return;
+  }
   if(push!==false&&WIZ.step!==step)WIZ.history.push(WIZ.step);
   WIZ.step=step;clearObError();
   document.querySelectorAll(".wiz-step").forEach(function(el){
@@ -1607,7 +1612,7 @@ function saveMyPhoto(photo){
     avatar:me.avatar||"",photo:photo,visible:me.visible!==false
   }}).then(function(j){
     if(j.profile){var code=me.profileCode,show=me.show;state.me=meFromLive(j.profile,code);state.me.show=show;}
-    selectedPhoto=state.me.photo||"";renderPhotoPreview();renderProfile();renderDrawer();
+    selectedPhoto=state.me.photo||"";saveSnapshot(state.me);renderPhotoPreview();renderProfile();renderDrawer();
     toast(photo?"Photo save ho gayi. Ab front card par dikhegi.":"Photo hata di.");
   }).catch(function(e){
     state.me.photo=previous;selectedPhoto=previous;renderPhotoPreview();renderProfile();renderDrawer();
@@ -1667,12 +1672,73 @@ function restoreDraft(){
   if(d.method)WIZ.method=d.method;
   return d;
 }
+
+/* Completed profile snapshot: free hosting par server data reset ho jaye to
+   dobara login par profile apne aap wapas lag jati hai, refill nahi karna padta.
+   Snapshot sirf is phone par rehta hai; password kabhi save nahi hota. */
+function profileIsComplete(pr){
+  return !!(pr&&pr.name&&pr.gender&&((pr.age&&pr.age>=18)||(pr.dob&&ageFromDobStr(pr.dob)>=18)));
+}
+function saveSnapshot(me){
+  if(!profileIsComplete(me)||me.name==="Guest")return;
+  var snap={v:1,ownerKey:LIVE.ownerKey||"",at:Date.now(),
+    profile:{name:me.name,age:me.age,dob:me.dob||"",city:me.city||"",area:me.area||"",
+      work:me.work||"",gender:me.gender,show:me.show||"",looking:me.looking||"",
+      interests:me.interests||[],avatar:me.avatar||"",
+      photo:validPhoto(me.photo)?me.photo:"",bio:me.bio||"",visible:me.visible!==false},
+    prefs:state.prefs||null};
+  lsSet("dilse_profile_snapshot",JSON.stringify(snap));
+}
+function loadSnapshot(){
+  var snap=null;try{snap=JSON.parse(lsGet("dilse_profile_snapshot")||"null")}catch(e){}
+  if(!snap||!profileIsComplete(snap.profile))return null;
+  /* Dusre aadmi ke login par purani profile na lage */
+  if(snap.ownerKey&&LIVE.ownerKey&&snap.ownerKey!==LIVE.ownerKey)return null;
+  return snap;
+}
+function fillFormFromSnapshot(){
+  var snap=loadSnapshot();if(!snap)return null;
+  var pr=snap.profile;
+  $("ob-name").value=pr.name||"";if(pr.dob)$("ob-dob").value=pr.dob;
+  if(pr.city)$("ob-city").value=pr.city;$("ob-area").value=pr.area||"";
+  $("ob-work").value=pr.work||"";$("ob-bio").value=pr.bio||"";
+  setChip("ob-gender",pr.gender);setChip("ob-show",pr.show||oppositeShow(pr.gender));
+  setChip("ob-looking",pr.looking);
+  $("ob-interests").querySelectorAll(".chip").forEach(function(c){
+    c.classList.toggle("on",(pr.interests||[]).indexOf(c.getAttribute("data-v"))>-1);});
+  if(pr.avatar){selectedAvatar=pr.avatar;renderAvatarOpts();}
+  if(validPhoto(pr.photo)){selectedPhoto=pr.photo;renderPhotoPreview();}
+  $("ob-adult").classList.add("on");
+  return snap;
+}
+/* Server profile khaali ho aur snapshot ho to chup-chaap PUT karke restore karo.
+   Return: Promise<profile|null> */
+function maybeRestoreProfile(serverProfile,profileCode){
+  if(profileIsComplete(serverProfile))return Promise.resolve(serverProfile);
+  var snap=loadSnapshot();
+  if(!snap)return Promise.resolve(null);
+  var body=Object.assign({},snap.profile);
+  var put=function(b){return api("/api/profile",{method:"PUT",body:b});};
+  return put(body).catch(function(e){
+      if(e&&e.status===413&&body.photo){body.photo="";return put(body);}
+      throw e;
+    }).then(function(j){
+      var prefs=snap.prefs;
+      var done=function(){
+        toast("Tumhari purani profile wapas lag gayi — dobara bharna nahi pada.");
+        return j.profile;
+      };
+      if(prefs)return api("/api/partner-preferences",{method:"PUT",body:prefs})
+        .then(function(j2){state.prefs=j2.partnerPreferences||prefs;}).catch(function(){}).then(done);
+      return done();
+    }).catch(function(){return null;});
+}
 ["wiz-mobile","wiz-email","ob-name","ob-dob","ob-city","ob-area","ob-work","ob-bio"].forEach(function(id){
   $(id).addEventListener("input",saveDraft);$(id).addEventListener("change",saveDraft);
 });
 $("scr-onboard").addEventListener("click",function(){setTimeout(saveDraft,0)});
 function startApp(me){
-  clearDraft();
+  clearDraft();saveSnapshot(me);
   state.me=me;state.onboarded=true;
   state.filter.show=me.show||oppositeShow(me.gender);
   if(state.prefs){
@@ -1714,14 +1780,17 @@ function doLogin(){
   api("/api/auth/login",{method:"POST",body:{identifier:WIZ.identifier,password:WIZ.password}})
     .then(function(j){
       saveToken(j.token); LIVE.meId=j.user.id;
+      LIVE.ownerKey=(j.user&&j.user.identifier)||WIZ.identifier||"";
       state.prefs=j.partnerPreferences||null;
       rememberLogin(WIZ.method,WIZ.identifier);
-      if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
-      toast("Login ho gaya! Ab apni profile banao.");
-      WIZ.mode="register";WIZ.history=[];
-      $("ob-start").textContent="Profile banao";
-      var d=restoreDraft();
-      wizShow(d&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
+      return maybeRestoreProfile(j.profile,j.user.profileCode).then(function(pr){
+        if(pr)return enterLive(meFromLive(pr,j.user.profileCode));
+        toast("Login ho gaya! Ab apni profile banao.");
+        WIZ.mode="register";WIZ.history=[];
+        $("ob-start").textContent="Profile banao";
+        var d=restoreDraft()||fillFormFromSnapshot();
+        wizShow(d&&d.step&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
+      });
     })
     .catch(function(e){ showObError(e.message); });
 }
@@ -1774,6 +1843,7 @@ $("ob-start").addEventListener("click",function(){
         identifier:WIZ.identifier,password:WIZ.password,age:me.age,dob:me.dob}})
       .then(function(j){
         saveToken(j.token); LIVE.meId=j.user.id; me.profileCode=j.user.profileCode||"";
+        LIVE.ownerKey=(j.user&&j.user.identifier)||WIZ.identifier||"";
         rememberLogin(WIZ.method,WIZ.identifier);
         return saveProfile();
       });
@@ -2499,7 +2569,7 @@ var MENU_PAGES={
     $("set-delete").addEventListener("click",function(){
       if(!confirm("Pakka account delete karna hai? Profile, match aur chat sab mit jayega."))return;
       var done=function(){
-        saveToken("");showLastLogin();
+        saveToken("");lsDel("dilse_profile_snapshot");clearDraft();showLastLogin();
         state.onboarded=false;state.me=null;
         $("nav").classList.remove("show");$("btn-drawer").style.display="none";
         $("ov-menu").classList.remove("show");closeDrawer();
@@ -2673,23 +2743,28 @@ checkBackend().then(function(on){
     return api("/api/me").then(function(j){
       LIVE.on=true;setModeUI();
       LIVE.meId=j.user.id;
+      LIVE.ownerKey=(j.user&&j.user.identifier)||"";
       state.prefs=j.partnerPreferences||null;
       if(j.user&&j.user.identifier&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(j.user.identifier))
         rememberLogin("email",j.user.identifier);
       else if(j.user&&/^\d{10}$/.test(j.user.identifier||""))
         rememberLogin("mobile",j.user.identifier);
-      if(j.profile)return enterLive(meFromLive(j.profile,j.user.profileCode));
-      toast("Login ho gaya! Ab apni profile banao.");
-      WIZ.mode="register";WIZ.history=[];
-      var d=restoreDraft();
-      wizShow(d&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
+      return maybeRestoreProfile(j.profile,j.user.profileCode).then(function(pr){
+        if(pr)return enterLive(meFromLive(pr,j.user.profileCode));
+        toast("Login ho gaya! Ab apni profile banao.");
+        WIZ.mode="register";WIZ.history=[];
+        var d=restoreDraft()||fillFormFromSnapshot();
+        wizShow(d&&d.step&&DRAFT_STEPS.indexOf(d.step)>-1?d.step:"name",false);
+      });
     }).catch(function(e){
       if(e&&e.status===401){
         /* Token server par nahi mila: free hosting par server restart se
            data reset ho sakta hai. Draft + last-login phone par bache hain. */
         var hadToken=!!saved;
         saveToken("");
-        if(hadToken)toast("Purana login nahi mila. Dobara login karo — bhari hui profile is phone par save hai.");
+        if(hadToken)toast(loadSnapshot()
+          ?"Server par purana login nahi mila (free hosting reset ho sakta hai). Wahi Google/mobile se dobara login karo — tumhari profile is phone par save hai, apne aap wapas lag jayegi, dobara bharna nahi padega."
+          :"Server par purana login nahi mila (free hosting reset ho sakta hai). Dobara login karo — bhari hui profile is phone par save hai.");
         showLastLogin();
         return;
       }
