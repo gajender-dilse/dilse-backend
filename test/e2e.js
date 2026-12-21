@@ -227,6 +227,12 @@ async function main() {
       && homeHtml.includes('autocomplete="username tel-national"')
       && homeHtml.includes('e.status===401') && homeHtml.includes('90 din tak save'));
 
+    check('professional polish: DEMO badge hai, AI-sounding copy nahi, version/support hai',
+      homeHtml.includes('DEMO PROFILE') && homeHtml.includes('DilSe v1.0')
+      && homeHtml.includes('sedel0866@gmail.com') && homeHtml.includes('/privacy')
+      && !homeHtml.includes('SAB FREE') && !homeHtml.includes('bilkul free')
+      && !homeHtml.includes('Server jaag raha hai') && !homeHtml.includes('Backend check ho raha hai'));
+
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
     check('account delete works', del.status === 200 && del.json.deleted === true, del);
