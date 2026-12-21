@@ -61,6 +61,11 @@ const STATIC_FILES = {
   '/icon-maskable-512.png': ['icon-maskable-512.png', 'image/png'],
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
   '/wallpaper.webp': ['wallpaper.webp', 'image/webp'],
+  // Public legal pages — Google OAuth publish ke liye /privacy zaroori hai.
+  '/privacy': ['privacy.html', 'text/html; charset=utf-8'],
+  '/privacy.html': ['privacy.html', 'text/html; charset=utf-8'],
+  '/terms': ['terms.html', 'text/html; charset=utf-8'],
+  '/terms.html': ['terms.html', 'text/html; charset=utf-8'],
 };
 const STATIC_CACHE = {};
 for (const [route, [file]] of Object.entries(STATIC_FILES)) {
