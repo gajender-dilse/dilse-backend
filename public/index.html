@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>DilSe — Dating App</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#fff5f7; --surface:#ffffff; --surface2:#ffeef3; --ink:#2b1220; --muted:#7d5a6b;
@@ -22,9 +19,9 @@
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
-  body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  h1,h2,h3,.disp{font-family:'Outfit',sans-serif}
+  h1,h2,h3,.disp{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
   button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:36px}
   input,select,textarea{font-family:inherit;color:inherit}
   ::-webkit-scrollbar{width:0;height:0}
@@ -38,7 +35,7 @@
   }
   .brand{display:flex;align-items:center;gap:12px}
   .brand .logo{width:52px;height:52px;border-radius:16px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:var(--shadow)}
-  .brand .name{font-family:'Outfit';font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .brand .name{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:34px;font-weight:800;letter-spacing:-.5px}
   .brand .name span{color:var(--rose)}
   .side h1{font-size:52px;line-height:1.06;letter-spacing:-1px;margin:34px 0 16px}
   .side h1 em{font-style:normal;color:var(--rose)}
@@ -50,7 +47,7 @@
   .feat p{margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
   .steps{display:flex;gap:10px;margin:0 0 26px}
   .step{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
-  .step .n{font-family:'Outfit';font-weight:800;color:var(--rose);font-size:20px}
+  .step .n{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;color:var(--rose);font-size:20px}
   .step p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
   .demo-note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--muted);
     border:1px dashed var(--line);border-radius:14px;padding:13px 15px;background:var(--surface)}
@@ -65,7 +62,7 @@
   }
   .appbar{display:flex;align-items:center;gap:10px;padding:14px 18px 8px}
   .appbar .logo{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff}
-  .appbar .name{font-family:'Outfit';font-size:24px;font-weight:800}
+  .appbar .name{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:24px;font-weight:800}
   .appbar .name span{color:var(--rose)}
   .free-pill{margin-left:auto;background:var(--surface2);color:var(--rose-dark);font-weight:800;font-size:12px;
     padding:6px 11px;border-radius:999px;border:1px solid var(--line)}
@@ -101,7 +98,7 @@
   .age-confirm .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
   .age-confirm.on{border-color:var(--rose)}
   .age-confirm.on .box{background:var(--rose);border-color:var(--rose)}
-  .cta{width:100%;background:var(--grad);color:#fff;font-family:'Outfit';font-weight:700;font-size:17px;
+  .cta{width:100%;background:var(--grad);color:#fff;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:700;font-size:17px;
     padding:16px;border-radius:16px;box-shadow:var(--shadow);min-height:54px}
   .cta:active{transform:scale(.985)}
   .cta[disabled]{opacity:.45;box-shadow:none}
@@ -124,7 +121,7 @@
   .card .shade{position:absolute;inset:auto 0 0 0;height:58%;
     background:linear-gradient(transparent,rgba(20,4,12,.82))}
   .card .info{position:absolute;left:0;right:0;bottom:0;padding:18px;color:#fff}
-  .card .nm{font-family:'Outfit';font-size:29px;font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.1}
+  .card .nm{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:29px;font-weight:800;display:flex;align-items:center;gap:8px;line-height:1.1}
   .vbadge{flex:none;width:22px;height:22px;border-radius:50%;background:#0ea5e9;display:grid;place-items:center;color:#fff}
   .card .meta{font-size:14.5px;font-weight:700;opacity:.95;margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .card .bio{font-size:14.5px;line-height:1.5;margin:8px 0 10px;opacity:.96}
@@ -133,7 +130,7 @@
     padding:5px 10px;border-radius:999px}
   .demo-chip{position:absolute;top:14px;left:14px;background:rgba(20,4,12,.55);color:#fff;font-size:11.5px;
     font-weight:800;letter-spacing:.4px;padding:6px 10px;border-radius:999px;backdrop-filter:blur(4px)}
-  .stamp{position:absolute;top:26px;font-family:'Outfit';font-weight:800;font-size:30px;letter-spacing:2px;
+  .stamp{position:absolute;top:26px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;font-size:30px;letter-spacing:2px;
     padding:4px 14px;border:4px solid;border-radius:12px;opacity:0;pointer-events:none}
   .stamp.like{left:20px;color:#22c55e;border-color:#22c55e;transform:rotate(-14deg)}
   .stamp.nope{right:20px;color:#f43f5e;border-color:#f43f5e;transform:rotate(14deg)}
@@ -213,7 +210,7 @@
   .my-card .bio{line-height:1.6;font-size:15px;margin:10px 0 12px}
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
   .stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
-  .stat b{font-family:'Outfit';font-size:24px;display:block;color:var(--rose)}
+  .stat b{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:24px;display:block;color:var(--rose)}
   .stat span{font-size:12.5px;font-weight:800;color:var(--muted)}
   .menu{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
   .menu button,.menu .mrow{display:flex;align-items:center;gap:13px;width:100%;text-align:left;padding:15px 16px;
@@ -227,7 +224,7 @@
   .switch.on{background:var(--rose)}
   .switch.on::after{left:25px}
   .safety{background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:16px}
-  .safety h4{margin:0 0 9px;font-family:'Outfit';font-size:16.5px;display:flex;gap:8px;align-items:center;color:var(--rose-dark)}
+  .safety h4{margin:0 0 9px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16.5px;display:flex;gap:8px;align-items:center;color:var(--rose-dark)}
   @media (prefers-color-scheme: dark){.safety h4{color:#fda4c0}}
   .safety ul{margin:0;padding-left:19px;line-height:1.65;font-size:14px;color:var(--ink)}
 
@@ -271,6 +268,29 @@
     color:#fff;font-weight:700;font-size:14px;padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;
     transition:.25s;z-index:60;max-width:88%;text-align:center;line-height:1.4;box-shadow:0 12px 30px rgba(0,0,0,.3)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* Loading skeleton / cold start */
+  .boot{position:absolute;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center}
+  .boot.hide{display:none}
+  .boot .heart{width:76px;height:76px;border-radius:24px;background:var(--grad);display:grid;place-items:center;color:#fff;animation:pulse 1.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  @media (prefers-reduced-motion: reduce){.boot .heart{animation:none}}
+  .boot h2{margin:0;font-size:26px}.boot p{margin:0;color:var(--muted);line-height:1.6;font-weight:600}
+  .skel{width:min(320px,86%);height:14px;border-radius:99px;background:linear-gradient(90deg,var(--surface2),var(--line),var(--surface2));background-size:200% 100%;animation:shim 1.3s linear infinite}
+  @keyframes shim{to{background-position:-200% 0}}
+  /* Discover hero + search */
+  .hero-strip{background:var(--grad);color:#fff;border-radius:20px;padding:14px 16px;margin-bottom:12px}
+  .hero-strip b{font-size:17px;display:block}.hero-strip span{font-size:13px;opacity:.94;font-weight:600;line-height:1.45;display:block;margin-top:2px}
+  .searchbar{display:flex;gap:8px;margin-bottom:12px}
+  .searchbar input{flex:1;min-width:0;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:11px 16px;font-size:15px;outline:none;min-height:46px}
+  .searchbar input:focus{border-color:var(--rose)}
+  .searchbar button{flex:none;background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:0 16px;font-weight:800;font-size:13.5px;min-height:46px}
+  .searchbar button.on{background:var(--rose);color:#fff;border-color:var(--rose)}
+  .short-btn{position:absolute;left:14px;bottom:16px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);color:#2b1220;display:grid;place-items:center;z-index:3}
+  .short-btn.on{color:#f59e0b}
+  .demo-banner{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:14px;padding:10px 13px;font-size:13px;font-weight:700;line-height:1.5;margin-bottom:12px}
+  @media (prefers-color-scheme: dark){.demo-banner{background:#2a1f08;border-color:#713f12;color:#fcd34d}}
 </style>
 </head>
 <body>
@@ -305,6 +325,12 @@
 
   <!-- App -->
   <div class="phone" id="phone">
+    <div class="boot" id="boot">
+      <div class="heart"><svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <h2>DilSe khul raha hai…</h2>
+      <p id="boot-msg">Server jaag raha hai, bas kuch second. Free server sota hai, isliye pehli baar thoda time lagta hai.</p>
+      <div class="skel"></div><div class="skel" style="width:min(240px,70%)"></div>
+    </div>
     <div class="appbar">
       <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
       <div class="name">Dil<span>Se</span></div>
@@ -378,6 +404,10 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>
           </button>
         </div>
+        <div class="hero-strip"><b id="hero-title">Aaj ke rishte tumhara intezaar kar rahe hain</b>
+          <span>Sab free hai — pasand karo, match banao, chat karo. Demo profiles par DEMO likha hoga.</span></div>
+        <div class="searchbar"><input id="disc-search" type="search" placeholder="Naam, sheher, kaam ya shauk dhoondho…">
+          <button type="button" id="btn-shortlist">Shortlist</button></div>
         <div class="deck" id="deck"></div>
         <div class="actions" id="deck-actions">
           <button class="act undo" id="act-undo" aria-label="Wapas lao">
@@ -618,8 +648,9 @@ var state = {
   me:null, verified:false, queue:[], swiped:{}, history:[],
   matches:[], chats:{}, unread:{}, replyIdx:{},
   likes:0, supers:0, filter:{show:"Sab",city:"",maxAge:40,looking:""},
-  threadId:null, onboarded:false
+  threadId:null, onboarded:false, shortlist:{}, search:"", onlyShort:false
 };
+try{ state.shortlist = JSON.parse(localStorage.getItem("dilse_shortlist")||"{}"); }catch(e){}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var toastTimer=null;
@@ -722,8 +753,10 @@ function artFor(p){
 function liveProfile(p){
   return { id:String(p.id), name:p.name, age:p.age, gender:p.gender,
     city:p.city||"", area:p.area||p.city||"", dist:"—", work:p.work||"",
-    looking:p.looking||"", verified:!!p.verified, likesYou:false, demo:false,
-    bio:p.bio||"", interests:p.interests||[], prompts:[], replies:[], art:artFor(p) };
+    looking:p.looking||"", verified:!!p.verified, likesYou:!!p.likesYou, demo:!!p.demo,
+    bio:p.bio||"", interests:p.interests||[],
+    prompts:p.demo?[["Demo profile","Ye sample profile hai taaki app ka maza le sako. Asli users judte hi unki profiles upar aayengi."]]:[],
+    replies:[], art:artFor(p) };
 }
 function loadLiveData(){
   var f = state.filter;
@@ -731,7 +764,8 @@ function loadLiveData(){
     + (f.city ? "&city="+encodeURIComponent(f.city) : "")
     + (f.show && f.show!=="Sab" ? "&gender="+encodeURIComponent(f.show) : "")
     + (f.looking ? "&looking="+encodeURIComponent(f.looking) : "");
-  return Promise.all([ api("/api/discover"+qs), api("/api/matches") ]).then(function(res){
+  return Promise.all([ api("/api/discover"+qs), api("/api/matches"),
+      api("/api/liked-you").catch(function(){return {profiles:[]}}) ]).then(function(res){
     var discovered = res[0].profiles.map(liveProfile);
     var matches = res[1].matches;
     LIVE.matchIds = {};
@@ -745,11 +779,20 @@ function loadLiveData(){
       if(!state.chats[p.id]) state.chats[p.id] = m.lastMessage
         ? [{from: m.lastMessage.fromMe ? "me" : "them", text: m.lastMessage.text}] : [];
     });
+    (res[2].profiles||[]).forEach(function(lp){
+      var p=liveProfile(lp);
+      if(!merged.some(function(x){return x.id===p.id})) merged.push(p);
+    });
     PROFILES.length = 0;
     merged.forEach(function(p){ PROFILES.push(p); });
     state.swiped = {}; state.history = [];
   });
 }
+function hideBoot(){var b=$("boot");if(b)b.classList.add("hide");}
+setTimeout(function(){var m=$("boot-msg");
+  if(m&&!$("boot").classList.contains("hide"))
+    m.textContent="Server jaag raha hai… free hosting par pehli baar 30-40 second lag sakte hain. Ruko, app khul jayegi.";},4000);
+setTimeout(hideBoot,12000);
 function checkBackend(){
   LIVE.api = apiBase();
   if(!LIVE.api){ LIVE.on=false; setModeUI(); return Promise.resolve(false); }
@@ -760,10 +803,10 @@ function checkBackend(){
     .then(function(j){
       if(timer) clearTimeout(timer);
       LIVE.on = !!(j && j.ok);
-      setModeUI();
+      setModeUI(); hideBoot();
       return LIVE.on;
     })
-    .catch(function(){ if(timer) clearTimeout(timer); LIVE.on=false; setModeUI(); return false; });
+    .catch(function(){ if(timer) clearTimeout(timer); LIVE.on=false; setModeUI(); hideBoot(); return false; });
 }
 
 /* ---------- Onboarding ---------- */
@@ -900,9 +943,28 @@ function buildQueue(){
     if(f.city&&p.city!==f.city)return false;
     if(p.age>f.maxAge)return false;
     if(f.looking&&p.looking!==f.looking)return false;
+    if(state.onlyShort&&!state.shortlist[p.id])return false;
+    if(state.search){
+      var hay=(p.name+" "+p.city+" "+p.area+" "+p.work+" "+p.looking+" "+p.interests.join(" ")).toLowerCase();
+      if(hay.indexOf(state.search)===-1)return false;
+    }
     return true;
   });
 }
+function toggleShort(id){
+  if(state.shortlist[id]){delete state.shortlist[id];toast("Shortlist se hataya.");}
+  else{state.shortlist[id]=1;toast("Shortlist mein add ho gaya. Matches page par milega.");}
+  try{localStorage.setItem("dilse_shortlist",JSON.stringify(state.shortlist))}catch(e){}
+  renderDeck();
+}
+$("disc-search").addEventListener("input",function(){
+  state.search=this.value.trim().toLowerCase();buildQueue();renderDeck();
+});
+$("btn-shortlist").addEventListener("click",function(){
+  state.onlyShort=!state.onlyShort;this.classList.toggle("on",state.onlyShort);
+  buildQueue();renderDeck();
+  if(state.onlyShort&&!state.queue.length)toast("Shortlist khaali hai — card par star dabakar add karo.");
+});
 function cardHTML(p){
   return '<div class="art">'+avatarSVG(p.art)+'</div><div class="shade"></div>'
     +(p.demo===false?'':'<div class="demo-chip">DEMO PROFILE</div>')
@@ -913,15 +975,19 @@ function cardHTML(p){
     +'<div class="tags"><span class="tag">'+esc(p.looking)+'</span>'
     +p.interests.slice(0,3).map(function(i){return '<span class="tag">'+esc(i)+'</span>'}).join("")
     +'</div></div>'
+    +'<button class="short-btn'+(state.shortlist[p.id]?' on':'')+'" data-short="'+p.id+'" aria-label="Shortlist karo">'
+    +'<svg width="20" height="20" viewBox="0 0 24 24" fill="'+(state.shortlist[p.id]?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></button>'
     +'<button class="info-btn" data-info="'+p.id+'" aria-label="Poori profile dekho">'
     +'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 11v6M12 7.5h.01"/></svg></button>';
 }
 function renderDeck(){
   var deck=$("deck");
-  $("disc-sub").textContent=(state.filter.city||"Delhi NCR")+" · "+state.queue.length+(LIVE.on?" asli profiles":" demo profiles bache");
+  var demoCount=state.queue.filter(function(p){return p.demo!==false}).length;
+  $("disc-sub").textContent=(state.filter.city||"Delhi NCR")+" · "+state.queue.length+" profiles"
+    +(LIVE.on&&demoCount?" ("+demoCount+" demo)":"");
   if(!state.queue.length){
     deck.innerHTML='<div class="empty"><div class="ring"><svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
-      +'<h3>Abhi ke liye bas itne hi</h3><p>Is filter mein aur profiles nahi bachi. Filter badlo, ya deck dobara shuru karo. Real launch par roz naye log judenge.</p>'
+      +'<h3>Abhi ke liye bas itne hi</h3><p>Is filter/search mein aur profiles nahi bachi. Search saaf karo, filter badlo, ya deck dobara shuru karo.</p>'
       +'<button class="cta" id="deck-reset">Deck dobara shuru karo</button></div>';
     $("deck-actions").style.visibility="hidden";
     var r=$("deck-reset");if(r)r.addEventListener("click",function(){
@@ -994,7 +1060,7 @@ function attachDrag(card){
   var startX=0,startY=0,dx=0,dragging=false,moved=false;
   var like=card.querySelector(".stamp.like"),nope=card.querySelector(".stamp.nope");
   card.addEventListener("pointerdown",function(e){
-    if(e.target.closest(".info-btn"))return;
+    if(e.target.closest(".info-btn")||e.target.closest(".short-btn"))return;
     dragging=true;moved=false;startX=e.clientX;startY=e.clientY;dx=0;
     card.setPointerCapture(e.pointerId);card.style.transition="none";
   });
@@ -1018,6 +1084,8 @@ function attachDrag(card){
   card.addEventListener("pointercancel",end);
 }
 $("deck").addEventListener("click",function(e){
+  var sh=e.target.closest("[data-short]");
+  if(sh){toggleShort(sh.getAttribute("data-short"));return}
   var b=e.target.closest("[data-info]");if(!b)return;
   var p=profileById(b.getAttribute("data-info"));
   if(p)openDetail(p);
@@ -1088,7 +1156,8 @@ function showMatch(p){
   $("match-avas").innerHTML='<div class="ava">'+avatarSVG(myArt())+'</div>'
     +'<div class="mh"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>'
     +'<div class="ava b">'+avatarSVG(p.art)+'</div>';
-  $("match-text").textContent="Tumne aur "+p.name+" ne ek doosre ko pasand kiya. Ab chat bilkul free hai — pehla message tum bhejo!";
+  $("match-text").textContent="Tumne aur "+p.name+" ne ek doosre ko pasand kiya. "
+    +(p.demo?"Ye demo match hai — chat karke maza lo, asli users aate hi asli match hoga.":"Ab chat bilkul free hai — pehla message tum bhejo!");
   $("ov-match").classList.add("show");
 }
 $("match-more").addEventListener("click",function(){$("ov-match").classList.remove("show")});
@@ -1105,7 +1174,7 @@ function lastMsg(id){
   return "Chat shuru karo — salaam bolo!";
 }
 function renderMatches(){
-  var liked=LIVE.on?[]:PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"});
+  var liked=PROFILES.filter(function(p){return p.likesYou&&state.matches.indexOf(p.id)===-1&&state.swiped[p.id]!=="block"});
   $("liked-wrap").innerHTML=liked.length
     ?'<h3 style="margin:2px 0 10px;font-size:16.5px">Tumhe pasand karne wale <span style="color:var(--rose)">('+liked.length+')</span></h3>'
      +'<p style="margin:-4px 0 10px;font-size:13px;color:var(--muted);font-weight:600">Ye doosri apps mein paise se dikhta hai — DilSe mein free hai. Inhe pasand karo, match pakka.</p>'
@@ -1113,6 +1182,13 @@ function renderMatches(){
         return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+avatarSVG(p.art)+'</button><span>'+esc(p.name)+'</span></div>';
       }).join("")+'</div>'
     :"";
+  var shorted=PROFILES.filter(function(p){return state.shortlist[p.id]});
+  if(shorted.length){
+    $("liked-wrap").innerHTML += '<h3 style="margin:2px 0 10px;font-size:16.5px">Meri shortlist <span style="color:var(--amber)">('+shorted.length+')</span></h3>'
+      +'<div class="liked-row">'+shorted.map(function(p){
+        return '<div class="liked-item"><button class="ava" data-liked="'+p.id+'" aria-label="'+esc(p.name)+' ki profile">'+avatarSVG(p.art)+'</button><span>'+esc(p.name)+'</span></div>';
+      }).join("")+'</div>';
+  }
   var list=$("match-list");
   if(!state.matches.length){
     list.innerHTML='<div class="empty"><div class="ring"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg></div>'
@@ -1166,7 +1242,7 @@ function openThread(id){
   }
   $("thread-ava").innerHTML=avatarSVG(p.art);
   $("thread-name").innerHTML=esc(p.name)+(p.verified?vbadge():"");
-  $("thread-sub").textContent=p.area+", "+p.city+(LIVE.on?" · LIVE chat":" · Demo profile");
+  $("thread-sub").textContent=p.area+", "+p.city+(p.demo?" · DEMO profile — sample chat":(LIVE.on?" · LIVE chat":" · Demo profile"));
   renderMsgs();renderIce();
   showScreen("thread");
 }
@@ -1196,6 +1272,15 @@ function sendMsg(text){
   if(LIVE.on){
     if(!LIVE.matchIds[id]){toast("Match ki jaankari nahi mili — Matches page se chat kholo.");return;}
     api("/api/matches/"+LIVE.matchIds[id]+"/messages",{method:"POST",body:{text:text}})
+      .then(function(j){
+        if(j.demoReply){
+          setTimeout(function(){
+            state.chats[id].push({from:"them",text:j.demoReply.text});
+            if(state.threadId===id&&$("scr-thread").classList.contains("active"))renderMsgs();
+            else{state.unread[id]=(state.unread[id]||0)+1;updateBadges();}
+          },900);
+        }
+      })
       .catch(function(e){toast("Message nahi gaya: "+e.message)});
     return;
   }
