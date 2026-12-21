@@ -207,6 +207,14 @@ async function main() {
     const dobProf = await api('PUT', '/api/profile', { token: dobOk.json.token, body: { name: 'Dob User', dob: '2000-06-15', gender: 'Other', city: 'Delhi', avatar: 'curly|#7c3aed|#ede9fe', interests: ['Chai'] } });
     check('profile from DOB computes age + avatar', dobProf.status === 200 && dobProf.json.profile.age >= 25 && dobProf.json.profile.avatar.startsWith('curly|'), dobProf);
 
+    // regression: screenshot wala profile submit (5 interests, chhota bio, avatar khaali)
+    const shot = await api('POST', '/api/auth/register', { body: { identifier: 'shotuser@example.com', password: 'secret1', age: 26, dob: '2000-01-15' } });
+    const shotProf = await api('PUT', '/api/profile', { token: shot.json.token, body: { name: 'Gajender', age: 26, dob: '2000-01-15', city: 'Delhi', area: 'Paschim Vihar', work: '', gender: 'Ladka', show: 'Ladki', looking: 'Serious relationship', interests: ['Cricket', 'Khana banana', 'Kitabein', 'Bike ride', 'Photography'], avatar: '', bio: 'Delhi we hu' } });
+    check('screenshot profile (5 interests, bio, no avatar) save hoti hai', shotProf.status === 200 && shotProf.json.profile.interests.length === 5, shotProf);
+    const homeHtml = await (await fetch(BASE + '/')).text();
+    check('frontend submit loading + visible error + default avatar hai',
+      homeHtml.includes('Profile ban rahi hai') && homeHtml.includes('toast(msg)') && homeHtml.includes('step==="avatar"&&!selectedAvatar'));
+
     // account deletion
     const del = await api('DELETE', '/api/me', { token: c.json.token });
     check('account delete works', del.status === 200 && del.json.deleted === true, del);
