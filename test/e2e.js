@@ -136,6 +136,8 @@ async function main() {
     check('male default discover sirf Ladki profiles', discMale.json.profiles.length > 0 && discMale.json.profiles.every((x) => x.gender === 'Ladki'), discMale.json.profiles.map((x) => x.name + '/' + x.gender));
     const discFemale = await api('GET', '/api/discover?limit=50', { token: tokenB });
     check('female default discover sirf Ladka profiles', discFemale.json.profiles.length > 0 && discFemale.json.profiles.every((x) => x.gender === 'Ladka'), discFemale.json.profiles.map((x) => x.name + '/' + x.gender));
+    check('40 demo: male ko 19+ ladki demo (Priya swipe ke baad)', discMale.json.profiles.filter((x) => x.demo && x.gender === 'Ladki').length >= 19, discMale.json.profiles.length);
+    check('40 demo: female ko 20 ladke demo profiles', discFemale.json.profiles.filter((x) => x.demo && x.gender === 'Ladka').length >= 20, discFemale.json.profiles.length);
     const likedMale = await api('GET', '/api/liked-you', { token: tokenA });
     check('male liked-you sirf ladkiyan, max 7 featured', likedMale.json.profiles.length > 0 && likedMale.json.profiles.length <= 7 && likedMale.json.profiles.every((x) => x.gender === 'Ladki' && x.featured), likedMale.json.profiles.map((x) => x.name));
     const likedFemale = await api('GET', '/api/liked-you', { token: tokenB });
